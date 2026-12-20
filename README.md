@@ -1,6 +1,6 @@
 # Dame / Checkers
 
-[Beispielseite / Live demo](https://netreal.de/dame/) · [Spiel herunterladen / Download](https://github.com/antiproton/dame/archive/refs/heads/main.zip)
+Beispielseite / Live demo · <https://netreal.de/dame/>
 
 ## Deutsch
 

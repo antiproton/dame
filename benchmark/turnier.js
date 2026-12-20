@@ -1,4 +1,4 @@
-// Fixed 1.2.2 search for A. B adds positional bonuses. No game UI state.
+// Fixed 1.4.0 search for A. B adds positional bonuses. No game UI state.
 function tournament(){
  function randomStream(seed){
   return ()=>{
@@ -8,23 +8,7 @@ function tournament(){
    return ((a^(a>>>14))>>>0)/4294967296
   }
  }
- function evaluate(g,strategy){
-  let v=0
-  g.b.forEach((p,i)=>{
-   if(!p)return
-   const x=i%8,y=i>>3,s=Math.sign(p),rank=p>0?7-y:y
-   let value=Math.abs(p)===2?265:100+4*rank
-   if(strategy){
-    if(x>=2&&x<=5&&y>=2&&y<=5)value+=6
-    if(rank===0&&Math.abs(p)===1)value+=7
-    if(x>0&&g.b[i+8*s-1]*s>0)value+=3
-    if(x<7&&g.b[i+8*s+1]*s>0)value+=3
-   }
-   v+=s*value
-  })
-  return g.s*v
- }
- function pick(g,ms,bot,rand,stat){
+ function pick(g,ms,bot,rand,stat,weights){
   const start=performance.now(), stop=start+bot.ms, timeout={}
   function score(g,d,lo,hi){
    stat.nodes++
@@ -32,7 +16,7 @@ function tournament(){
    const list=moves(g.b,g.s,g.only)
    if(!list.length)return -10000-d
    if(g.q>=80)return 0
-   if(d<=0&&g.only<0)return evaluate(g,bot.id==='B')
+   if(d<=0&&g.only<0)return g.s*g.b.reduce((v,p,i)=>p?v+Math.sign(p)*(Math.abs(p)===2?265:100+4*(p>0?side-1-row(i):row(i))):v,0)
    for(const m of list){
     const n=after(g,m)
     const v=n.s===g.s?score(n,d,lo,hi):-score(n,d-1,-hi,-lo)
@@ -42,6 +26,9 @@ function tournament(){
    return lo
   }
   function search(d){
+   if(bot.id==='B')return strategy(g,ms,d,rand,stat,bot.ms?()=>{
+    if(performance.now()>=stop)throw timeout
+   }:null,weights)
    let best=-Infinity,choice
    for(const m of ms){
     const n=after(g,m)
@@ -63,7 +50,7 @@ function tournament(){
  function pair(cfg,index){
   const seed=(cfg.seed+Math.imul(index,0x9e3779b9))>>>0
   const rng=randomStream(seed)
-  let initial={b:Array.from({length:64},(_,i)=>(i%8+(i>>3))%2?(i<24?-1:i>=40?1:0):0),s:1,only:-1,q:0}
+  let initial={b:Array.from({length:side*side},(_,i)=>(i%side+row(i))%2?(row(i)<side/2-1?-1:row(i)>side/2?1:0):0),s:1,only:-1,q:0}
   const book=[],history=[]
   const key=g=>g.b.join(',')+':'+g.s
   for(let turn=0;turn<6;turn++){
@@ -90,7 +77,7 @@ function tournament(){
      if(count>=3||g.q>=80)return 2
      seen.set(k,count)
     }
-    g=after(g,pick(g,list,cfg.bots[player],streams[player],metrics[player]))
+    g=after(g,pick(g,list,cfg.bots[player],streams[player],metrics[player],cfg.weights))
    }
   }
   return {seed,book,results:[game(0),game(1)],metrics}
@@ -108,4 +95,11 @@ function estimate(wins,draws,n){
 function work(){
  const engine=tournament()
  onmessage=e=>postMessage(engine.pair(e.data.cfg,e.data.index))
+}
+
+function workerSource(v){
+ if(!['de','en','int'].includes(v))throw Error('Variante')
+ const setup="const variant='"+v+"',international=variant==='int',side=international?10:8;"
+ return setup+'const row='+row.toString()+';'+
+  [moves,after,mobile,parameters,positionValue,strategy,tournament,work].join('\n')+'\nwork()'
 }

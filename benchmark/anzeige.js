@@ -1,7 +1,7 @@
 'use strict'
 const $=id=>document.getElementById(id)
 const labels={A:'A · Referenz (1.500 Elo)',B:'B · Strategie',R:'R · Zufall'}
-const storageKey='dame.benchmark.1.3.0'
+const storageKey='dame.benchmark.1.4.1'
 for(const id of ['first','second']){
  for(const [code,label] of Object.entries(labels))$(id).add(new Option(label,code))
 }
@@ -22,7 +22,7 @@ function config(){
   const id=$(key).value
   return {id,depth:id==='A'?3:id==='R'?0:+$('depth').value,ms:id==='B'?+$('budget').value:0}
  })
- return {bots,seed:+$('seed').value,games:+$('games').value}
+ return {variant:$('discipline').value,weights:parameters(),bots,seed:+$('seed').value,games:+$('games').value}
 }
 function persist(){
  try{
@@ -35,7 +35,7 @@ function render(){
  const estimate1=n?estimate(m[0].wins,result.draws,n):null
  $('one').textContent='1 · '+cfg.bots[0].id
  $('two').textContent='2 · '+cfg.bots[1].id
- $('counter').textContent=fmt(n)+' / '+fmt(cfg.games)+' Partien'
+ $('counter').textContent=({de:'Deutsch',int:'International',en:'Englisch'})[cfg.variant]+' · '+fmt(n)+' / '+fmt(cfg.games)+' Partien'
  $('elapsed').textContent=fmt((result?.elapsed||0)/1000,1)+' s'
  $('bar').max=cfg.games
  $('bar').value=n
@@ -93,7 +93,7 @@ function run(){
  $('status').textContent='Läuft'
  // A self-contained worker also allows opening benchmark.html from disk.
  try{
-  const source=[moves,after,tournament,work].map(fn=>fn.toString()).join('\n')+'\nwork()'
+  const source=workerSource(result.cfg.variant)
   const url=URL.createObjectURL(new Blob([source],{type:'text/javascript'}))
   worker=new Worker(url)
   URL.revokeObjectURL(url)
@@ -124,7 +124,7 @@ function run(){
 $('setup').onsubmit=e=>{
  e.preventDefault()
  if(active)return
- result={version:'1.3.0',cfg:config(),n:0,draws:0,elapsed:0,outcomes:'',legend:'0 = Bot 1, 1 = Bot 2, 2 = Remis. Paarweise, zuerst Bot 1 weiß.',metrics:[0,1].map(()=>({wins:0,ms:0,nodes:0,timeouts:0,turns:0}))}
+ result={version:'1.4.1',cfg:config(),n:0,draws:0,elapsed:0,outcomes:'',legend:'0 = Bot 1, 1 = Bot 2, 2 = Remis. Paarweise, zuerst Bot 1 weiß.',metrics:[0,1].map(()=>({wins:0,ms:0,nodes:0,timeouts:0,turns:0}))}
  render();run();persist()
 }
 $('pause').onclick=()=>{
@@ -138,15 +138,16 @@ $('export').onclick=()=>{
  render()
  const a=document.createElement('a')
  a.href=URL.createObjectURL(new Blob([JSON.stringify(result,null,2)],{type:'application/json'}))
- a.download='dame-'+result.cfg.seed+'-'+result.n+'.json'
+ a.download='dame-'+result.cfg.variant+'-'+result.cfg.seed+'-'+result.n+'.json'
  a.click()
  setTimeout(()=>URL.revokeObjectURL(a.href),30000)
 }
 window.addEventListener('pagehide',()=>{if(worker)halt('Pausiert',true)})
 try{
  const old=JSON.parse(localStorage.getItem(storageKey))
- if(old?.version==='1.3.0'&&old.cfg.bots.length===2&&old.n===old.outcomes.length&&old.n<=old.cfg.games){
+ if(old?.version==='1.4.1'&&old.cfg.bots.length===2&&old.n===old.outcomes.length&&old.n<=old.cfg.games){
   const c=old.cfg,b=c.bots.find(x=>x.id==='B')
+  $('discipline').value=c.variant
   $('first').value=c.bots[0].id
   $('second').value=c.bots[1].id
   $('games').value=c.games

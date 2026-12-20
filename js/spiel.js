@@ -1,0 +1,144 @@
+let g,historyList,notes,ms,sel,last,duel=false,paused=false,timer,end
+function mode(v){if(v!==duel){duel=v;resetGame()}}
+function resetGame(){
+ g={b:Array.from({length:64},(_,i)=>(i%8+(i>>3))%2?(i<24?-1:i>=40?1:0):0),s:1,only:-1,q:0}
+ historyList=[];notes=[];sel=-1;last=[];paused=false;draw()
+}
+let audioCtx, enabled=true
+const soundButton=document.getElementById('sound')
+try{enabled=localStorage.getItem('dame.sound')!=='off'}catch{}
+function soundLabel(){
+ soundButton.textContent=enabled?'Ton an':'Ton aus'
+ soundButton.setAttribute('aria-pressed',String(enabled))
+}
+soundLabel()
+function unlock(){
+ if(!enabled)return
+ try{
+  audioCtx??=new AudioContext()
+  if(audioCtx.state==='suspended')audioCtx.resume().catch(()=>{})
+ }catch{}
+}
+document.addEventListener('click',unlock,true)
+document.addEventListener('keydown',unlock,true)
+function tone(...notes){
+ if(!enabled||!audioCtx)return
+ try{
+ notes.forEach((hz,i)=>{
+  const t=audioCtx.currentTime+i*.12, osc=audioCtx.createOscillator(), gain=audioCtx.createGain()
+  osc.type='sine'
+  osc.frequency.value=hz
+  gain.gain.setValueAtTime(0,t)
+  gain.gain.linearRampToValueAtTime(.14,t+.006)
+  gain.gain.exponentialRampToValueAtTime(.0001,t+.16)
+  osc.connect(gain).connect(audioCtx.destination)
+  osc.start(t);osc.stop(t+.17)
+ })
+ }catch{}
+}
+function toggleSound(){
+ enabled=!enabled
+ soundLabel()
+ try{localStorage.setItem('dame.sound',enabled?'on':'off')}catch{}
+ if(enabled){unlock();tone(660)}
+}
+function play(m){
+ const before=g.b[m[0]]
+ if(g.only<0){historyList.push({g,last});notes.push(nameOf(m[0]))}
+ notes[notes.length-1]+=(m[2]<0?'–':'×')+nameOf(m[1])
+ g=after(g,m);sel=g.only;last=m;draw()
+ if(end)end==='Remis'?tone(440,440):tone(523,659,784,1047)
+ else if(Math.abs(before)<Math.abs(g.b[m[1]]))tone(523,784,1047)
+ else if(m[2]>=0)tone(340,190)
+ else tone(260)
+}
+function back(){
+ if(!historyList.length)return
+ do{({g,last}=historyList.pop());notes.pop()}while(!duel&&g.s<0&&historyList.length)
+ paused=duel;sel=-1;draw()
+}
+function clickCell(i){
+ if(end||paused||duel||g.s<0)return
+ let m=ms.find(x=>x[0]===sel&&x[1]===i)
+ if(m)return play(m)
+ if(g.only<0){sel=ms.some(x=>x[0]===i)&&i!==sel?i:-1;draw()}
+}
+function draw(){
+ clearTimeout(timer)
+ ms=moves(g.b,g.s,g.only)
+ let repeat=g.only<0&&historyList.filter(h=>h.g.s===g.s&&h.g.b.join()==g.b.join()).length>=2
+ end=!ms.length?(g.s>0?'Rot':'Weiß')+' gewinnt!':repeat||g.q>=80?'Remis':''
+ let auto=duel||g.s<0
+ human.className=duel?'':'on';bots.className=duel?'on':''
+ tempo.hidden=!duel
+ undo.disabled=!historyList.length;pause.disabled=!!end
+ pause.textContent=paused?'Weiter':'Pause'
+ red.textContent='Bot · Rot';ivory.textContent=(duel?'Bot':'Du')+' · Weiß'
+ rc.textContent=g.b.filter(p=>p<0).length+' Steine';wc.textContent=g.b.filter(p=>p>0).length+' Steine'
+ rt.textContent=!end&&!paused&&g.s<0?'Am Zug':'';wt.textContent=!end&&!paused&&g.s>0?'Am Zug':''
+ hint.textContent=end||(paused?'Partie pausiert':auto?'Bot berechnet den nächsten Zug …':g.only>=0?'Mit demselben Stein weiterschlagen.':sel>=0?'Wähle ein markiertes Zielfeld.':ms[0][2]>=0?'Schlagpflicht – wähle einen markierten Stein.':'Wähle einen weißen Stein.')
+ board.replaceChildren()
+ g.b.forEach((p,i)=>{
+ let el=document.createElement('button'),can=ms.some(m=>m[0]===i),target=!auto&&ms.some(m=>m[0]===sel&&m[1]===i)
+ el.className=[(i%8+(i>>3))%2?'dark':'',last.slice(0,2).includes(i)?'last':'',i===sel||!auto&&sel<0&&can&&ms[0][2]>=0?'chosen':'',target?'target':'',can&&!auto?'can':''].join(' ')
+ el.setAttribute('aria-label',nameOf(i)+(p?(p>0?' Weiß':' Rot')+(Math.abs(p)==2?' Dame':''):target?' Ziel':''))
+ el.tabIndex=!auto&&(can||target)?0:-1
+ el.onclick=()=>clickCell(i)
+ if(p)el.innerHTML='<i class="'+(p>0?'white':'')+'">'+(Math.abs(p)==2?'<svg><use href="#c"/></svg>':'')+'</i>'
+ board.append(el)
+ })
+ count.textContent=notes.length+(notes.length===1?' Zug':' Züge')
+ log.innerHTML=notes.length?'':'<p>Noch keine Züge</p>'
+ for(let i=0;i<notes.length;i+=2)log.innerHTML+='<div><span>'+(1+i/2)+'.</span><b>'+notes[i]+'</b><span>'+(notes[i+1]||'')+'</span></div>'
+ log.scrollTop=log.scrollHeight
+ saveGame()
+ if(!end&&!paused&&auto)timer=setTimeout(()=>play((g.s===1?weissBot:rotBot)(g,ms,+level.value)),duel?+speed.value:720)
+}
+const slot='dame.game.v1'
+const slider=document.getElementById('sizeSlider')
+let preferred=0
+function resizeBoard(){
+ const width=Math.max(1,Math.floor(document.querySelector('main').clientWidth))
+ const max=Math.min(800,width)
+ const initial=Math.min(608,Math.max(440,window.innerHeight-274),width>=770?width-370:width)
+ slider.min=Math.min(260,max)
+ slider.max=max
+ slider.value=Math.min(max,preferred||initial)
+ paintSize()
+}
+function paintSize(){
+ document.documentElement.style.setProperty('--size',slider.value+'px')
+ document.getElementById('sizeValue').textContent=slider.value+' px'
+}
+function saveGame(){
+ try{
+  localStorage.setItem(slot,JSON.stringify({g,historyList,notes,sel,last,duel,paused,preferred,level:level.value,speed:speed.value}))
+  storageWarning.hidden=true
+ }catch{storageWarning.hidden=false}
+}
+function restoreGame(){
+ try{
+  const v=JSON.parse(localStorage.getItem(slot))
+  const valid=p=>p&&Array.isArray(p.b)&&p.b.length===64&&p.b.every(x=>[-2,-1,0,1,2].includes(x))&&
+   [1,-1].includes(p.s)&&Number.isInteger(p.only)&&p.only>=-1&&p.only<64&&Number.isInteger(p.q)
+  if(!v||!valid(v.g)||!Array.isArray(v.last)||!Array.isArray(v.notes)||
+   !v.notes.every(n=>typeof n==='string'&&/^[a-h][1-8]([–×][a-h][1-8])+$/.test(n))||
+   !Array.isArray(v.historyList)||v.historyList.length!==v.notes.length||
+   !v.historyList.every(h=>valid(h.g)&&Array.isArray(h.last))||
+   !['1','3','5'].includes(v.level)||!['270','950','2000'].includes(v.speed))return false
+  ;({g,historyList,notes,sel,last,duel,paused}=v)
+  level.value=v.level
+  speed.value=v.speed
+  preferred=Math.min(800,Number(v.preferred)||0)
+  return true
+ }catch{return false}
+}
+slider.oninput=()=>{preferred=+slider.value;paintSize()}
+slider.onchange=saveGame
+window.addEventListener('resize',resizeBoard)
+level.onchange=saveGame
+speed.onchange=draw
+const restored=restoreGame()
+resizeBoard()
+if(restored)draw()
+else resetGame()

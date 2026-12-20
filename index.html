@@ -6,9 +6,11 @@ button,select{font:600 14px system-ui;color:inherit;cursor:pointer;background:#f
 i{display:grid;place-items:center;border-radius:50%;width:77%;aspect-ratio:1;background:radial-gradient(circle at 38% 27%,#ff7662,#ce302b 58%,#901519);box-shadow:inset 0 2px 2px #ffc0a5,inset 0 -2px 2px #750812,0 4px #670b10,0 6px 6px #260b0adb;position:relative;z-index:1;transform:translateY(-3%);color:#ffe59c}i.white{background:radial-gradient(circle at 38% 27%,#fffef6,#ffeccd 68%,#d19f6b);box-shadow:inset 0 2px 2px white,inset 0 -2px 2px #cb976b,0 4px #a36943,0 6px 6px #260b0adb;color:#9e582a}i:before{content:'';position:absolute;inset:13%;border-radius:50%;box-shadow:inset 0 2px 3px #4e0b0059,0 1px 2px #fff9;border:1px solid #67250f42}i svg{width:52%;height:auto}.player i{width:25px}.player i:before{inset:15%}
 aside{width:334px;flex-shrink:0;display:grid;gap:18px;margin-top:8px}article,dialog{background:#322328;border:1px solid #ffffff1c;border-radius:16px;padding:22px;color:inherit;box-shadow:0 8px 26px #0002}h2{font-size:25px}label{display:block;color:#dbc7c0;font-size:14px;margin:18px 0 8px}.pair{background:#1e1419;padding:4px;border-radius:10px}.pair button{font-size:14px;border:0;padding:10px 0;flex:1;color:#d9bdba}.pair .on{background:#664047;color:#fff3dd}select{width:100%;font-weight:500;background:#281a20}option{background:#281a20}.gold,.gold:hover{width:100%;background:linear-gradient(115deg,#ffd995,#e9ad62);color:#341f19;margin:22px 0 10px;font-size:16px}.gold:hover{filter:brightness(1.08)}.row{justify-content:space-between;gap:9px}.row button{flex:1;padding:10px 4px}#hint{font-size:14px;color:#edc58e;margin-top:17px}#log{height:105px;overflow:auto;margin-top:14px;border-top:1px solid #ffffff20;font-size:14px;color:#dcc7bf;scrollbar-width:thin}#log div{display:grid;grid-template-columns:15% 42% 43%;padding:7px 0}#log b{color:#fff3da;font-weight:500}#log div:last-child{background:#ffffff07}dialog{max-width:min(440px,94%);line-height:1.55}dialog::backdrop{background:#100811b8}[hidden]{display:none!important}#count{color:#dfb887;font-size:14px}
 @media(max-width:820px){main{flex-direction:column;align-items:center;gap:12px}section,aside{width:min(100%,550px)}header{width:min(94%,550px);margin-bottom:6px;padding:10px 0}article{padding:16px}aside{margin:0}h1{font-size:32px}.player{height:39px}#board{border-width:5px}}
+header{gap:10px;flex-wrap:wrap}h1{margin-right:auto}footer{text-align:center;color:#dbc7c0;padding:0 12px 22px;font-size:14px}#sound[aria-pressed=true]{color:#ffd595}
+@media(max-width:480px){header button{padding:9px 7px}header h1{font-size:26px;gap:4px}header svg{display:none}}
 </style>
 <svg style="display:none"><symbol id="c" viewBox="0 0 24 24"><path d="M4 17 2 6l6 5 4-8 4 8 6-5-2 11Z M5 21h14"/></symbol></svg>
-<header><h1><svg><use href="#c"/></svg>Dame</h1><button onclick="rules.showModal()"><svg viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>Spielregeln</button></header>
+<header><h1><svg><use href="#c"/></svg>Dame</h1><button id="sound" aria-pressed="true" onclick="toggleSound()">Ton an</button><button onclick="rules.showModal()"><svg viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>Spielregeln</button></header>
 <main><section><div class="player"><i></i><span id="red"></span><small id="rc"></small><em id="rt"></em></div><div id="board"></div><div class="player"><i class="white"></i><span id="ivory"></span><small id="wc"></small><em id="wt"></em></div></section>
 <aside><article><h2>Partie</h2><label>Spielmodus</label><div class="pair"><button id="human" onclick="mode(false)">Mensch vs. Bot</button><button id="bots" onclick="mode(true)">Bot vs. Bot</button></div>
 <label for="level">Spielstärke</label><select id="level"><option value="1">Leicht</option><option value="3" selected>Mittel</option><option value="5">Schwer</option></select>
@@ -16,6 +18,7 @@ aside{width:334px;flex-shrink:0;display:grid;gap:18px;margin-top:8px}article,dia
 <button class="gold" onclick="resetGame()"><svg viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></svg>Neue Partie</button>
 <div class="row"><button id="undo" onclick="back()"><svg viewBox="0 0 24 24"><path d="m8 4-6 6 6 6M2 10h13a6 6 0 0 1 6 6v3"/></svg>Zurück</button><button id="pause" onclick="paused=!paused;draw()"></button></div><div id="hint" role="status"></div></article>
 <article><div class="row"><h2>Zugverlauf</h2><span id="count"></span></div><div id="log"></div></article></aside></main>
+<footer>Dame · Version 1.1.0 · Erstellt von ChatGPT mit Dr. R. Urban</footer>
 <dialog id="rules"><h2>Unsere Spielregeln</h2><p>Weiß beginnt unten. Ein einfacher Stein zieht ein Feld schräg vorwärts und schlägt vorwärts durch Überspringen.</p><p>Schlagen ist Pflicht. Bei mehreren Möglichkeiten wählst du frei. Kann derselbe Stein weiterschlagen, muss er das tun.</p><p>Am gegenüberliegenden Rand wird der Stein zur Dame. Der Zug endet dort. Damen ziehen diagonal beliebig weit und landen beim Schlagen direkt hinter dem übersprungenen Stein.</p><p>Wer keinen Zug mehr hat, verliert. Dreimal dieselbe Stellung mit gleicher Zugfarbe oder 80 Halbzüge ohne Schlag oder Beförderung ergeben ein Remis.</p><button class="gold" onclick="rules.close()">Verstanden</button></dialog>
 <script>
 const nameOf=i=>'abcdefgh'[i%8]+(8-(i>>3))
@@ -77,10 +80,53 @@ function resetGame(){
  g={b:Array.from({length:64},(_,i)=>(i%8+(i>>3))%2?(i<24?-1:i>=40?1:0):0),s:1,only:-1,q:0}
  historyList=[];notes=[];sel=-1;last=[];paused=false;draw()
 }
+let audioCtx, enabled=true
+const soundButton=document.getElementById('sound')
+try{enabled=localStorage.getItem('dame.sound')!=='off'}catch{}
+function soundLabel(){
+ soundButton.textContent=enabled?'Ton an':'Ton aus'
+ soundButton.setAttribute('aria-pressed',String(enabled))
+}
+soundLabel()
+function unlock(){
+ if(!enabled)return
+ try{
+  audioCtx??=new AudioContext()
+  if(audioCtx.state==='suspended')audioCtx.resume().catch(()=>{})
+ }catch{}
+}
+document.addEventListener('click',unlock,true)
+document.addEventListener('keydown',unlock,true)
+function tone(...notes){
+ if(!enabled||!audioCtx)return
+ try{
+ notes.forEach((hz,i)=>{
+  const t=audioCtx.currentTime+i*.12, osc=audioCtx.createOscillator(), gain=audioCtx.createGain()
+  osc.type='sine'
+  osc.frequency.value=hz
+  gain.gain.setValueAtTime(0,t)
+  gain.gain.linearRampToValueAtTime(.14,t+.006)
+  gain.gain.exponentialRampToValueAtTime(.0001,t+.16)
+  osc.connect(gain).connect(audioCtx.destination)
+  osc.start(t);osc.stop(t+.17)
+ })
+ }catch{}
+}
+function toggleSound(){
+ enabled=!enabled
+ soundLabel()
+ try{localStorage.setItem('dame.sound',enabled?'on':'off')}catch{}
+ if(enabled){unlock();tone(660)}
+}
 function play(m){
+ const before=g.b[m[0]]
  if(g.only<0){historyList.push({g,last});notes.push(nameOf(m[0]))}
  notes[notes.length-1]+=(m[2]<0?'–':'×')+nameOf(m[1])
  g=after(g,m);sel=g.only;last=m;draw()
+ if(end)end==='Remis'?tone(440,440):tone(523,659,784,1047)
+ else if(Math.abs(before)<Math.abs(g.b[m[1]]))tone(523,784,1047)
+ else if(m[2]>=0)tone(340,190)
+ else tone(260)
 }
 function back(){
  if(!historyList.length)return

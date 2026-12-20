@@ -8,26 +8,32 @@ aside{width:334px;flex-shrink:0;display:grid;gap:18px;margin-top:8px}article,dia
 @media(max-width:820px){main{flex-direction:column;align-items:center;gap:12px}section,aside{width:min(100%,550px)}header{width:min(94%,550px);margin-bottom:6px;padding:10px 0}article{padding:16px}aside{margin:0}h1{font-size:32px}.player{height:39px}#board{border-width:5px}}
 header{gap:10px;flex-wrap:wrap}h1{margin-right:auto}footer{text-align:center;color:#dbc7c0;padding:0 12px 22px;font-size:14px}#sound[aria-pressed=true]{color:#ffd595}
 @media(max-width:480px){header button{padding:9px 7px}header h1{font-size:26px;gap:4px}header svg{display:none}}
-main{width:min(94%,1220px)}
-section{width:min(100%,var(--size,608px));flex-shrink:1}
+html{scrollbar-gutter:stable;overflow-anchor:none}
+main{width:min(94%,1470px);flex-wrap:wrap}
+.sizing{order:2;width:100%;max-width:520px;margin:auto}
+.sizing label{margin:0}
+header{margin-bottom:10px;padding:12px 0}
+@media(min-width:900px){.sizing{order:0;width:38%;margin:0 auto}h1{margin-right:0}header button{order:1}}
+@media(min-width:821px){main{row-gap:12px}main section{flex:none}aside{max-width:100%}}
+section{width:min(100%,var(--size,608px));flex-shrink:0}
 #sizeSlider{width:100%;margin:8px 0 0;accent-color:#efbc71;cursor:pointer}
 #sizeValue{float:right;color:#ffd595}
 #storageWarning{font-size:14px;color:#ffbeac}
 @media(max-width:820px){section{width:min(100%,var(--size,550px))}}
 </style>
 <svg style="display:none"><symbol id="c" viewBox="0 0 24 24"><path d="M4 17 2 6l6 5 4-8 4 8 6-5-2 11Z M5 21h14"/></symbol></svg>
-<header><h1><svg><use href="#c"/></svg>Dame</h1><button id="sound" aria-pressed="true" onclick="toggleSound()">Ton an</button><button onclick="rules.showModal()"><svg viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>Spielregeln</button></header>
+<header><h1><svg><use href="#c"/></svg>Dame</h1><button id="sound" aria-pressed="true" onclick="toggleSound()">Ton an</button><button onclick="rules.showModal()"><svg viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>Spielregeln</button><div class="sizing"><label for="sizeSlider">Spielfeldgröße <output id="sizeValue" for="sizeSlider"></output></label>
+<input id="sizeSlider" type="range" min="260" max="1100" step="1" value="560"></div></header>
 <main><section><div class="player"><i></i><span id="red"></span><small id="rc"></small><em id="rt"></em></div><div id="board"></div><div class="player"><i class="white"></i><span id="ivory"></span><small id="wc"></small><em id="wt"></em></div></section>
 <aside><article><h2>Partie</h2><label>Spielmodus</label><div class="pair"><button id="human" onclick="mode(false)">Mensch vs. Bot</button><button id="bots" onclick="mode(true)">Bot vs. Bot</button></div>
 <label for="level">Spielstärke</label><select id="level"><option value="1">Leicht</option><option value="3" selected>Mittel</option><option value="5">Schwer</option></select>
-<label for="sizeSlider">Spielfeldgröße <output id="sizeValue" for="sizeSlider"></output></label>
-<input id="sizeSlider" type="range" min="260" max="840" step="1" value="560">
+
 <div role="status" id="storageWarning" hidden>Browser-Speicher nicht verfügbar. Die Partie bleibt nur bis zum Neuladen erhalten.</div>
 <div id="tempo" hidden><label for="speed">Zugtempo</label><select id="speed"><option value="2000">Langsam</option><option value="950" selected>Normal</option><option value="270">Schnell</option></select></div>
 <button class="gold" onclick="resetGame()"><svg viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></svg>Neue Partie</button>
 <div class="row"><button id="undo" onclick="back()"><svg viewBox="0 0 24 24"><path d="m8 4-6 6 6 6M2 10h13a6 6 0 0 1 6 6v3"/></svg>Zurück</button><button id="pause" onclick="paused=!paused;draw()"></button></div><div id="hint" role="status"></div></article>
 <article><div class="row"><h2>Zugverlauf</h2><span id="count"></span></div><div id="log"></div></article></aside></main>
-<footer>Dame · Version 1.2.0 · Erstellt von ChatGPT mit Dr. R. Urban</footer>
+<footer>Dame · Version 1.2.1 · Erstellt von ChatGPT mit Dr. R. Urban</footer>
 <dialog id="rules"><h2>Unsere Spielregeln</h2><p>Weiß beginnt unten. Ein einfacher Stein zieht ein Feld schräg vorwärts und schlägt vorwärts durch Überspringen.</p><p>Schlagen ist Pflicht. Bei mehreren Möglichkeiten wählst du frei. Kann derselbe Stein weiterschlagen, muss er das tun.</p><p>Am gegenüberliegenden Rand wird der Stein zur Dame. Der Zug endet dort. Damen ziehen diagonal beliebig weit und landen beim Schlagen direkt hinter dem übersprungenen Stein.</p><p>Wer keinen Zug mehr hat, verliert. Dreimal dieselbe Stellung mit gleicher Zugfarbe oder 80 Halbzüge ohne Schlag oder Beförderung ergeben ein Remis.</p><button class="gold" onclick="rules.close()">Verstanden</button></dialog>
 <script>
 const nameOf=i=>'abcdefgh'[i%8]+(8-(i>>3))
@@ -183,12 +189,15 @@ const slot='dame.game.v1'
 const slider=document.getElementById('sizeSlider')
 let preferred=0
 function resizeBoard(){
- const mobile=window.matchMedia('(max-width:820px)').matches
- const available=document.querySelector('main').clientWidth-(mobile?0:370)
- const max=Math.min(840,Math.max(1,available))
+ const width=Math.max(1,Math.floor(document.querySelector('main').clientWidth))
+ const max=Math.min(1100,width)
+ const initial=Math.min(608,Math.max(440,window.innerHeight-274),width>=770?width-370:width)
  slider.min=Math.min(260,max)
  slider.max=max
- slider.value=Math.min(max,preferred||Math.min(608,Math.max(440,window.innerHeight-248)))
+ slider.value=Math.min(max,preferred||initial)
+ paintSize()
+}
+function paintSize(){
  document.documentElement.style.setProperty('--size',slider.value+'px')
  document.getElementById('sizeValue').textContent=slider.value+' px'
 }
@@ -215,7 +224,8 @@ function restoreGame(){
   return true
  }catch{return false}
 }
-slider.oninput=()=>{preferred=+slider.value;resizeBoard();saveGame()}
+slider.oninput=()=>{preferred=+slider.value;paintSize()}
+slider.onchange=saveGame
 window.addEventListener('resize',resizeBoard)
 level.onchange=saveGame
 speed.onchange=draw

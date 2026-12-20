@@ -19,3 +19,16 @@ if(!i)assert.equal(m.length,7)
 if(!m.length||g.q>=80||(seen[key]=(seen[key]||0)+1)>=3){console.log(j,i);break}
 g=after(g,(g.s===1?weissBot:rotBot)(g,m,j===0?5:3));assert(i<499)
 }}
+for(const v of ['en','int']){
+ const api=vm.runInNewContext(engine+'\n;({moves,after,side})',{location:{pathname:'/',search:'?v='+v},URLSearchParams})
+ const b=Array(api.side**2).fill(0)
+ if(v==='en'){
+  b[40]=2;assert.equal(api.moves(b,1).length,2)
+ }else{
+  b[61]=1;b[52]=b[34]=b[72]=-1
+  assert.deepEqual(api.moves(b,1),[[61,43,52]])
+  b[34]=0;assert.equal(api.moves(b,1).length,2)
+  b.fill(0);b[61]=2;b[43]=-1
+  assert.equal(api.moves(b,1).length,4)
+ }
+}

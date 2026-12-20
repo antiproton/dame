@@ -4,7 +4,7 @@
 <header><h1><svg><use href="#c"/></svg>Dame</h1><button id="sound" aria-pressed="true" onclick="toggleSound()">Ton an</button><button onclick="rules.showModal()"><svg viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>Spielregeln</button><div class="sizing"><label for="sizeSlider">Spielfeldgröße <output id="sizeValue" for="sizeSlider"></output></label>
 <input id="sizeSlider" type="range" min="260" max="800" step="1" value="560"></div></header>
 <main><section><div class="player"><i></i><span id="red"></span><small id="rc"></small><em id="rt"></em></div><div id="board"></div><div class="player"><i class="white"></i><span id="ivory"></span><small id="wc"></small><em id="wt"></em></div></section>
-<aside><article><h2>Partie</h2><label>Spielmodus</label><div class="pair"><button id="human" onclick="mode(false)">Mensch vs. Bot</button><button id="bots" onclick="mode(true)">Bot vs. Bot</button></div>
+<aside><article><h2>Partie</h2><select aria-label="Variante" id="variant" style="width:100%;margin-bottom:12px"><option value="de">Deutsche Dame · 8×8</option><option value="int">Internationale Dame · 10×10</option><option value="en">Englische Dame · 8×8</option></select><label>Spielmodus</label><div class="pair"><button id="human" onclick="mode(false)">Mensch vs. Bot</button><button id="bots" onclick="mode(true)">Bot vs. Bot</button></div>
 <label for="level">Spielstärke</label><select id="level"><option value="1">Leicht</option><option value="3" selected>Mittel</option><option value="5">Schwer</option></select>
 
 <div role="status" id="storageWarning" hidden>Browser-Speicher nicht verfügbar. Die Partie bleibt nur bis zum Neuladen erhalten.</div>
@@ -12,7 +12,7 @@
 <button class="gold" onclick="resetGame()"><svg viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></svg>Neue Partie</button>
 <div class="row"><button id="undo" onclick="back()"><svg viewBox="0 0 24 24"><path d="m8 4-6 6 6 6M2 10h13a6 6 0 0 1 6 6v3"/></svg>Zurück</button><button id="pause" onclick="paused=!paused;draw()"></button></div><div id="hint" role="status"></div></article>
 <article><div class="row"><h2>Zugverlauf</h2><span id="count"></span></div><div id="log"></div></article></aside></main>
-<footer>Dame · Version 1.3.0 · Erstellt von ChatGPT mit Dr. R. Urban · <a style="color:#ffd595" href="benchmark.html">Bot-Benchmark</a></footer>
+<footer>Dame · Version 1.4.0 · Erstellt von ChatGPT mit Dr. R. Urban · <a style="color:#ffd595" href="benchmark.html">Bot-Benchmark (Deutsch)</a></footer>
 <dialog id="rules"><h2>Unsere Spielregeln</h2><p>Weiß beginnt unten. Ein einfacher Stein zieht ein Feld schräg vorwärts und schlägt vorwärts durch Überspringen.</p><p>Schlagen ist Pflicht. Bei mehreren Möglichkeiten wählst du frei. Kann derselbe Stein weiterschlagen, muss er das tun.</p><p>Am gegenüberliegenden Rand wird der Stein zur Dame. Der Zug endet dort. Damen ziehen diagonal beliebig weit und landen beim Schlagen direkt hinter dem übersprungenen Stein.</p><p>Wer keinen Zug mehr hat, verliert. Dreimal dieselbe Stellung mit gleicher Zugfarbe oder 80 Halbzüge ohne Schlag oder Beförderung ergeben ein Remis.</p><button class="gold" onclick="rules.close()">Verstanden</button></dialog>
 <script src="js/regeln.js"></script>
 <script src="bots/suche.js"></script>

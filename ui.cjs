@@ -1,0 +1,31 @@
+const vm=require('vm'),assert=require('assert'),html=require('fs').readFileSync('index.html','utf8'),data={}
+function boot(v='de'){
+ const el=()=>({setAttribute(){},append(){},replaceChildren(){}})
+ const c={URLSearchParams,location:{pathname:'/',search:'?v='+v},localStorage:{getItem:k=>data[k],setItem:(k,v)=>data[k]=v},document:{querySelectorAll:()=>[{}, {}, {}],getElementById:k=>c[k],addEventListener(){},createElement:el,querySelector:()=>({clientWidth:1200}),documentElement:{style:{setProperty(){}}}},window:{matchMedia:()=>({matches:false}),innerHeight:900,addEventListener(){}},clearTimeout(){},setTimeout(){c.timerCount++},timerCount:0}
+ for(let m of html.matchAll(/ id="(\w+)"/g))c[m[1]]=el()
+ c.level.value='3';c.speed.value='950'
+ vm.createContext(c)
+ vm.runInContext([...html.matchAll(/<script src="([^"]+)"/g)].map(m=>require("fs").readFileSync(m[1],"utf8")).join(";"),c)
+ return s=>vm.runInContext(s,c)
+}
+let f=boot()
+f('clickCell(42);clickCell(35);slider.value="500";slider.oninput();slider.onchange()')
+f=boot();assert(f('notes[0]==="c3–d4"&&g.s===-1&&preferred===500&&timerCount===1'))
+f('back();mode(true);paused=true;draw()')
+f=boot();assert(f('duel&&paused&&!timerCount&&!notes.length'))
+f('mode(false);g.b.fill(0);g.b[40]=1;g.b[33]=-1;g.b[19]=-1;draw();clickCell(40);clickCell(26)')
+f=boot();assert(f('sel===26&&g.only===26'));f('clickCell(12)');assert(f('end==="Weiß gewinnt!"'));f=boot();assert(f('end==="Weiß gewinnt!"'));console.log('ok')
+for(const width of [350,768,1050,1200,1440]){
+ f('document.querySelector=()=>({clientWidth:'+width+'});resizeBoard()')
+ assert.equal(f('slider.max'),Math.min(800,width))
+ for(let i=260;i<=Math.min(800,width);i+=5){
+ assert.equal(f('slider.value='+i+';slider.oninput();sizeValue.textContent'),i+' px')
+ }
+}
+for(const v of ['int','en']){
+ const run=boot(v)
+ assert.equal(run('g.b.length'),v==='int'?100:64)
+ assert.equal(run('ms.length'),v==='int'?9:7)
+ run('clickCell(ms[0][0]);clickCell(ms[0][1])')
+ assert.equal(boot(v)('notes.length'),1)
+}

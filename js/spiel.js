@@ -1,7 +1,17 @@
+const selector=document.getElementById('variant')
+selector.value=variant
+selector.onchange=()=>location.search='?v='+selector.value
+document.documentElement.style.setProperty('--side',side)
+if(international||variant==='en'){
+ const paragraphs=document.querySelectorAll('#rules p')
+ paragraphs[0].textContent='Weiß beginnt unten. Einfache Steine ziehen ein Feld diagonal vorwärts und schlagen '+(international?'vorwärts und rückwärts.':'vorwärts.')
+ paragraphs[1].textContent='Schlagen und Weiterschlagen sind Pflicht. '+(international?'Wähle die Folge mit den meisten geschlagenen Steinen. Geschlagene Steine blockieren bis zum Zugende.':'Bei mehreren Schlagfolgen wählst du frei.')
+ paragraphs[2].textContent='Wer den Zug am gegnerischen Rand beendet, wird Dame. Damen '+(international?'ziehen diagonal beliebig weit und dürfen hinter dem Gegner auf jedem freien Feld bis zum nächsten Hindernis landen.':'ziehen ein Feld diagonal in beide Richtungen und überspringen direkt benachbarte Gegner.')
+}
 let g,historyList,notes,ms,sel,last,duel=false,paused=false,timer,end
 function mode(v){if(v!==duel){duel=v;resetGame()}}
 function resetGame(){
- g={b:Array.from({length:64},(_,i)=>(i%8+(i>>3))%2?(i<24?-1:i>=40?1:0):0),s:1,only:-1,q:0}
+ g={b:Array.from({length:side*side},(_,i)=>(i%side+row(i))%2?(row(i)<side/2-1?-1:row(i)>side/2?1:0):0),s:1,only:-1,q:0}
  historyList=[];notes=[];sel=-1;last=[];paused=false;draw()
 }
 let audioCtx, enabled=true
@@ -74,13 +84,14 @@ function draw(){
  undo.disabled=!historyList.length;pause.disabled=!!end
  pause.textContent=paused?'Weiter':'Pause'
  red.textContent='Bot · Rot';ivory.textContent=(duel?'Bot':'Du')+' · Weiß'
- rc.textContent=g.b.filter(p=>p<0).length+' Steine';wc.textContent=g.b.filter(p=>p>0).length+' Steine'
+ rc.textContent=g.b.filter(p=>p<0).length+' Steine';wc.textContent=g.b.filter(p=>p>0&&p!==3).length+' Steine'
  rt.textContent=!end&&!paused&&g.s<0?'Am Zug':'';wt.textContent=!end&&!paused&&g.s>0?'Am Zug':''
  hint.textContent=end||(paused?'Partie pausiert':auto?'Bot berechnet den nächsten Zug …':g.only>=0?'Mit demselben Stein weiterschlagen.':sel>=0?'Wähle ein markiertes Zielfeld.':ms[0][2]>=0?'Schlagpflicht – wähle einen markierten Stein.':'Wähle einen weißen Stein.')
  board.replaceChildren()
  g.b.forEach((p,i)=>{
+ if(p===3)p=0
  let el=document.createElement('button'),can=ms.some(m=>m[0]===i),target=!auto&&ms.some(m=>m[0]===sel&&m[1]===i)
- el.className=[(i%8+(i>>3))%2?'dark':'',last.slice(0,2).includes(i)?'last':'',i===sel||!auto&&sel<0&&can&&ms[0][2]>=0?'chosen':'',target?'target':'',can&&!auto?'can':''].join(' ')
+ el.className=[(i%side+row(i))%2?'dark':'',last.slice(0,2).includes(i)?'last':'',i===sel||!auto&&sel<0&&can&&ms[0][2]>=0?'chosen':'',target?'target':'',can&&!auto?'can':''].join(' ')
  el.setAttribute('aria-label',nameOf(i)+(p?(p>0?' Weiß':' Rot')+(Math.abs(p)==2?' Dame':''):target?' Ziel':''))
  el.tabIndex=!auto&&(can||target)?0:-1
  el.onclick=()=>clickCell(i)
@@ -94,7 +105,7 @@ function draw(){
  saveGame()
  if(!end&&!paused&&auto)timer=setTimeout(()=>play((g.s===1?weissBot:rotBot)(g,ms,+level.value)),duel?+speed.value:720)
 }
-const slot='dame.game.v1'
+const slot=variant==='de'?'dame.game.v1':'dame.game.v1.'+variant
 const slider=document.getElementById('sizeSlider')
 let preferred=0
 function resizeBoard(){
@@ -119,10 +130,10 @@ function saveGame(){
 function restoreGame(){
  try{
   const v=JSON.parse(localStorage.getItem(slot))
-  const valid=p=>p&&Array.isArray(p.b)&&p.b.length===64&&p.b.every(x=>[-2,-1,0,1,2].includes(x))&&
-   [1,-1].includes(p.s)&&Number.isInteger(p.only)&&p.only>=-1&&p.only<64&&Number.isInteger(p.q)
+  const valid=p=>p&&Array.isArray(p.b)&&p.b.length===side*side&&p.b.every(x=>[-2,-1,0,1,2,3].includes(x))&&
+   [1,-1].includes(p.s)&&Number.isInteger(p.only)&&p.only>=-1&&p.only<side*side&&Number.isInteger(p.q)
   if(!v||!valid(v.g)||!Array.isArray(v.last)||!Array.isArray(v.notes)||
-   !v.notes.every(n=>typeof n==='string'&&/^[a-h][1-8]([–×][a-h][1-8])+$/.test(n))||
+   !v.notes.every(n=>typeof n==='string'&&/^[a-j](?:10|[1-9])([–×][a-j](?:10|[1-9]))+$/.test(n))||
    !Array.isArray(v.historyList)||v.historyList.length!==v.notes.length||
    !v.historyList.every(h=>valid(h.g)&&Array.isArray(h.last))||
    !['1','3','5'].includes(v.level)||!['270','950','2000'].includes(v.speed))return false

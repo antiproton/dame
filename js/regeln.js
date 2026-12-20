@@ -1,28 +1,53 @@
-const nameOf=i=>'abcdefgh'[i%8]+(8-(i>>3))
+const variant=typeof location==='undefined'||!location.pathname.endsWith('/')&&!location.pathname.endsWith('index.html')?'de':new URLSearchParams(location.search).get('v')||'de'
+const international=variant==='int',side=international?10:8
+const row=i=>Math.floor(i/side)
+const nameOf=i=>'abcdefghij'[i%side]+(side-row(i))
 function moves(b,s,only=-1){
- let jumps=[],steps=[]
- for(let a=0;a<64;a++){
-  if(b[a]*s<=0||only>=0&&a!==only)continue
-  let king=Math.abs(b[a])===2
-  for(let dy of king?[-1,1]:[-s])for(let dx of [-1,1]){
-   let x=a%8,y=a>>3
+ let jumps=[],steps=[],best=0
+ function capture(a,t,k){
+  let length=1
+  if(international){
+   const next=b.slice()
+   next[t]=next[a];next[a]=0;next[k]=3
+   const rest=moves(next,s,t)
+   length+=rest.depth||0
+  }
+  if(length>best){best=length;jumps=[]}
+  if(length===best)jumps.push([a,t,k])
+ }
+ for(let a=0;a<b.length;a++){
+  if(b[a]===3||b[a]*s<=0||only>=0&&a!==only)continue
+  const king=Math.abs(b[a])===2,fly=king&&variant!=='en'
+  for(let dy of king||international?[-1,1]:[-s])for(let dx of [-1,1]){
+   let x=a%side,y=row(a),victim=-1
    while(true){
     x+=dx;y+=dy
-    if(x<0||x>7||y<0||y>7)break
-    let t=y*8+x
-    if(!b[t]){if(only<0)steps.push([a,t,-1]);if(king)continue;break}
-    if(b[t]*s<0&&x+dx>=0&&x+dx<8&&y+dy>=0&&y+dy<8&&!b[t+dy*8+dx])jumps.push([a,t+dy*8+dx,t])
-    break
+    if(x<0||x>=side||y<0||y>=side)break
+    let t=y*side+x
+    if(b[t]){
+     if(victim>=0||b[t]===3||b[t]*s>0)break
+     victim=t
+    }else if(victim>=0){
+     capture(a,t,victim)
+     if(!international||!king)break
+    }else{
+     if(only<0&&(king||dy===-s))steps.push([a,t,-1])
+     if(!fly)break
+    }
    }
   }
  }
+ if(international&&best)Object.defineProperty(jumps,'depth',{value:best})
  return jumps.length?jumps:steps
 }
 function after(g,[a,t,k]){
  let b=g.b.slice(),s=g.s
- b[t]=b[a];b[a]=0;if(k>=0)b[k]=0
- let crown=b[t]===s&&(t>>3)===(s===1?0:7)
- if(crown)b[t]*=2
- let more=k>=0&&!crown&&moves(b,s,t).length>0
+ b[t]=b[a];b[a]=0;if(k>=0)b[k]=international?3:0
+ let crown=b[t]===s&&row(t)===(s===1?0:side-1)
+ let more=k>=0&&(international||!crown)&&moves(b,s,t).length>0
+ if(!more){
+  if(crown)b[t]*=2
+  if(international)b=b.map(p=>p===3?0:p)
+ }
  return {b,s:more?s:-s,only:more?t:-1,q:k>=0||crown?0:g.q+1}
 }

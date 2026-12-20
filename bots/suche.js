@@ -4,7 +4,7 @@ function score(g,d,lo,hi){
  if(g.q>=80)return 0
  if(d<=0&&g.only<0){
   let v=0
-  g.b.forEach((p,i)=>{if(p)v+=Math.sign(p)*(Math.abs(p)==2?265:100+4*(p>0?7-(i>>3):i>>3))})
+  g.b.forEach((p,i)=>{if(p)v+=Math.sign(p)*(Math.abs(p)==2?265:100+4*(p>0?side-1-row(i):row(i)))})
   return g.s*v
  }
  for(let m of ms){

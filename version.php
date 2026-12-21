@@ -7,5 +7,6 @@
  * Änderung / Change: 21.12.2026 | 1.4.2 | Neu angelegt / Created
  * Änderung / Change: 21.12.2026 | 1.4.3 | Partieübersicht / Game summary
  * Änderung / Change: 21.12.2026 | 1.4.4 | Remis bei Dame gegen Dame / King vs king draw
+ * Änderung / Change: 21.12.2026 | 1.4.5 | Ergebnisfenster und Cache / Result dialog and cache
  */
-const DAME_VERSION = '1.4.4';
+const DAME_VERSION = '1.4.5';

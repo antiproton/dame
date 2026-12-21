@@ -76,9 +76,32 @@ function clickCell(i){
 // 21.12.2026 · 1.4.3 · Partieübersicht / Game summary
 const summary=document.getElementById('resultDialog')
 const showResultButton=document.getElementById('showResult')
-showResultButton.onclick=()=>summary.showModal()
-document.getElementById('reviewGame').onclick=()=>summary.close()
-document.getElementById('restartGame').onclick=()=>{summary.close();resetGame()}
+const shade=document.getElementById('resultShade')
+function openResult(){
+ if(summary.open)return
+ try{
+  summary.showModal()
+  if(summary.open)return
+ }catch{}
+ // Embedded browsers may lack a working native dialog.
+ shade.hidden=false
+ summary.setAttribute('open','')
+ summary.setAttribute('aria-modal','true')
+ document.getElementById('reviewGame').focus()
+}
+function closeResult(){
+ if(!shade.hidden){
+  shade.hidden=true
+  summary.removeAttribute('open')
+  summary.removeAttribute('aria-modal')
+ }else if(summary.open)summary.close()
+}
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&!shade.hidden)closeResult()
+})
+showResultButton.onclick=openResult
+document.getElementById('reviewGame').onclick=closeResult
+document.getElementById('restartGame').onclick=()=>{closeResult();resetGame()}
 function displayResult(repeat,kings){
  const set=(id,value)=>{document.getElementById(id).textContent=value}
  const loser=g.s>0?'Weiß':'Rot'
@@ -105,7 +128,7 @@ function displayResult(repeat,kings){
  line('Steine übrig',s=>g.b.filter(p=>p*s>0).length)
  line('Davon Damen',s=>g.b.filter(p=>p===2*s).length)
  set('lastMove',notes.length?'Letzter Zug · '+notes[notes.length-1]:'')
- summary.showModal()
+ openResult()
 }
 function draw(){
  clearTimeout(timer)
@@ -141,7 +164,7 @@ function draw(){
  saveGame()
  showResultButton.hidden=!end
  if(end&&!previousEnd)displayResult(repeat,kings)
- if(!end&&summary.open)summary.close()
+ if(!end)closeResult()
  if(!end&&!paused&&auto)timer=setTimeout(()=>play((g.s===1?weissBot:rotBot)(g,ms,+level.value)),duel?+speed.value:720)
 }
 const slot=variant==='de'?'dame.game.v1':'dame.game.v1.'+variant

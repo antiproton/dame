@@ -1,11 +1,11 @@
 const vm=require('vm'),assert=require('assert'),html=require('fs').readFileSync('index.php','utf8'),data={}
 function boot(v='de'){
- const el=()=>({children:[],setAttribute(){},append(x){this.children.push(x)},replaceChildren(){this.children=[]},showModal(){assert(!this.open);this.open=true},close(){this.open=false}})
+ const el=()=>({children:[],hidden:true,focus(){},setAttribute(k){if(k==="open")this.open=true},removeAttribute(k){if(k==="open")this.open=false},append(x){this.children.push(x)},replaceChildren(){this.children=[]},showModal(){assert(!this.open);this.open=true},close(){this.open=false}})
  const c={URLSearchParams,location:{pathname:'/dame/index.php',search:'?v='+v},localStorage:{getItem:k=>data[k],setItem:(k,v)=>data[k]=v},document:{querySelectorAll:()=>[{}, {}, {}],getElementById:k=>c[k],addEventListener(){},createElement:el,querySelector:()=>({clientWidth:1200}),documentElement:{style:{setProperty(){}}}},window:{matchMedia:()=>({matches:false}),innerHeight:900,addEventListener(){}},clearTimeout(){},setTimeout(){c.timerCount++},timerCount:0}
  for(let m of html.matchAll(/ id="(\w+)"/g))c[m[1]]=el()
  c.level.value='3';c.speed.value='950'
  vm.createContext(c)
- vm.runInContext([...html.matchAll(/<script src="([^"]+)"/g)].map(m=>require("fs").readFileSync(m[1],"utf8")).join(";"),c)
+ vm.runInContext([...html.matchAll(/<script src="([^"]+)"/g)].map(m=>require("fs").readFileSync(m[1].split("?")[0],"utf8")).join(";"),c)
  return s=>vm.runInContext(s,c)
 }
 let f=boot()
@@ -63,3 +63,21 @@ for(const v of ['de','en','int']){
  assert(run('!end'))
 }
 console.log('King draws OK')
+// Final capture b4 × d2, red also has a man on h6.
+for(const fallback of [false,true]){
+ const run=boot()
+ run('resetGame();mode(true);g.b.fill(0);g.b[33]=-2;g.b[42]=1;g.b[23]=-1;g.s=-1;draw()')
+ if(fallback)run('summary.showModal=()=>{throw Error("unsupported")}')
+ run('play(ms.find(m=>m[1]===51))')
+ assert(run('summary.open && resultTitle.textContent==="Rot gewinnt!" && wc.textContent==="0 Steine" && rc.textContent==="2 Steine"'))
+ assert.equal(run('!shade.hidden'),fallback)
+ run('reviewGame.onclick();draw()')
+ assert(run('shade.hidden && !summary.open'))
+ run('showResult.onclick()')
+ assert(run('summary.open'))
+ const reload=boot()
+ assert(reload('summary.open && end==="Rot gewinnt!"'))
+ run('restartGame.onclick()')
+ assert(run('!summary.open && shade.hidden && !end'))
+}
+console.log('Final capture, fallback and reload OK')

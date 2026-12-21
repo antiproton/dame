@@ -6,12 +6,14 @@
  * PHP-Datei erstellt / PHP file created: 21.12.2026
  * Ursprung / Original: benchmark.html, 20.12.2026 (Git)
  * Änderung / Change: 21.12.2026 | 1.4.2 | HTML → PHP, zentrale Version / shared version
+ * Änderung / Change: 21.12.2026 | 1.4.5 | Ergebnisfenster und Cache / Result dialog and cache
  */
 require_once __DIR__ . '/version.php';
+header('Cache-Control: no-cache');
 header('Content-Type: text/html; charset=UTF-8');
 ?>
 <!doctype html><html lang="de" data-version="<?= DAME_VERSION ?>"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bot-Benchmark · Dame</title><link rel="stylesheet" href="benchmark/stil.css">
+<title>Bot-Benchmark · Dame</title><link rel="stylesheet" href="benchmark/stil.css?v=<?= DAME_VERSION ?>">
 <header><a href="index.php">← Zurück zu Dame</a><span>Version <?= DAME_VERSION ?></span></header>
 <h1>Bot-Benchmark</h1>
 <p>Eine Eröffnung, zwei Partien mit Farbwechsel. Jeder Sieg zählt einen Punkt, jedes Remis einen halben.</p>
@@ -38,4 +40,4 @@ header('Content-Type: text/html; charset=UTF-8');
 <p>Jeder Paar-Seed erzeugt sechs zufällige Halbzüge. Beide Partien beginnen mit derselben Zugfolge. Die Statistik zählt ab dem siebten Halbzug, einschließlich aller Sprünge pro Zug. Knoten sind Aufrufe der Suchfunktion. Das optionale Zeitbudget gilt pro Entscheidung für B, auch bei Folgesprüngen.</p>
 <p>Elo-Differenz = 400 × log₁₀(p / (1 − p)) für die Punktequote p. Die 95-%-Grenzen nutzen die Hoeffding-Ungleichung für unabhängige Paare bei festem Stichprobenumfang. Bei Zwischenständen sind sie nur eine Orientierung. Eine reine Sieg- oder Niederlagenserie liefert keinen endlichen Elo-Wert.</p>
 <p>Bis zu 50.000 Partien. Der letzte Stand bleibt lokal gespeichert, solange der Browser Speicher zulässt. Ein neues Turnier ersetzt ihn. Für lange Läufe das Fenster offen lassen.</p></details>
-<script src="js/regeln.js"></script><script src="bots/suche.js"></script><script src="benchmark/turnier.js"></script><script src="benchmark/anzeige.js"></script></html>
+<script src="js/regeln.js?v=<?= DAME_VERSION ?>"></script><script src="bots/suche.js?v=<?= DAME_VERSION ?>"></script><script src="benchmark/turnier.js?v=<?= DAME_VERSION ?>"></script><script src="benchmark/anzeige.js?v=<?= DAME_VERSION ?>"></script></html>

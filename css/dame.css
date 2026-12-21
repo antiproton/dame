@@ -30,3 +30,6 @@ section{max-width:800px;width:min(100%,var(--size,608px));flex-shrink:0}
 #resultDialog tbody th{font-weight:400}
 #resultDialog .row{flex-wrap:wrap}
 #resultDialog button{flex:1}
+#resultShade:not([hidden]){position:fixed;inset:0;background:#100811b8;z-index:9998}
+#resultShade:not([hidden]) + #resultDialog[open]{display:block;position:fixed;inset:0;margin:auto;height:fit-content;z-index:9999}
+#resultDialog:not([open]){display:none}

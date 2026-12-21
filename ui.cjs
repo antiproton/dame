@@ -46,3 +46,20 @@ for(const v of ['de','en','int']){
  assert(run('!summary.open && !end'))
 }
 console.log('UI OK')
+for(const v of ['de','en','int']){
+ const run=boot(v)
+ // b6 vs c3 on 8x8, same offsets on 10x10
+ run('resetGame();g.b.fill(0);g.b[2*side+1]=-2;g.b[5*side+2]=2;draw()')
+ assert(run('end==="Remis" && summary.open && resultTitle.textContent==="Remis – Dame gegen Dame"'))
+ run('resetGame();g.b.fill(0);g.b[2*side+1]=-2;g.b[3*side+2]=2;draw()')
+ assert(run('!end && !summary.open && ms[0][2]>=0'))
+ run('play(ms[0])')
+ assert(run('end==="Weiß gewinnt!"'))
+ run('resetGame();g.b.fill(0);g.b[1]=-2;g.b[side+2]=2;draw()')
+ assert(run('!end && ms[0][2]===-1 && moves(g.b,-1)[0][2]>=0'))
+ run('g.b[1]=0;g.b[4*side+5]=-2;draw()')
+ assert.equal(run('end==="Remis"'),v==='en')
+ run('g.b[side*side-2]=1;draw()')
+ assert(run('!end'))
+}
+console.log('King draws OK')

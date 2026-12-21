@@ -42,10 +42,10 @@ function strategy(g,ms,depth,random,stat,check,w=parameters()){
  function visit(g,d,alpha,beta){
   if(stat)stat.nodes++
   if(check)check()
-  if(d<=0&&g.only<0)return !mobile(g.b,g.s)?-10000-d:g.q>=80?0:positionValue(g,w)
+  if(d<=0&&g.only<0)return !mobile(g.b,g.s)?-10000-d:g.q>=80||kingDraw(g)?0:positionValue(g,w)
   const list=moves(g.b,g.s,g.only)
   if(!list.length)return -10000-d
-  if(g.q>=80)return 0
+  if(g.q>=80||kingDraw(g,list))return 0
   if(d>=2)list.sort((a,b)=>priority(b)-priority(a))
   for(const m of list){
    const n=after(g,m)

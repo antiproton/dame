@@ -15,7 +15,7 @@ function tournament(){
    if(bot.ms&&performance.now()>=stop)throw timeout
    const list=moves(g.b,g.s,g.only)
    if(!list.length)return -10000-d
-   if(g.q>=80)return 0
+   if(g.q>=80||kingDraw(g,list))return 0
    if(d<=0&&g.only<0)return g.s*g.b.reduce((v,p,i)=>p?v+Math.sign(p)*(Math.abs(p)===2?265:100+4*(p>0?side-1-row(i):row(i))):v,0)
    for(const m of list){
     const n=after(g,m)
@@ -74,7 +74,7 @@ function tournament(){
     if(!list.length)return 1-player
     if(g.only<0){
      const k=key(g),count=(seen.get(k)||0)+1
-     if(count>=3||g.q>=80)return 2
+     if(count>=3||g.q>=80||kingDraw(g,list))return 2
      seen.set(k,count)
     }
     g=after(g,pick(g,list,cfg.bots[player],streams[player],metrics[player],cfg.weights))
@@ -101,5 +101,5 @@ function workerSource(v){
  if(!['de','en','int'].includes(v))throw Error('Variante')
  const setup="const variant='"+v+"',international=variant==='int',side=international?10:8;"
  return setup+'const row='+row.toString()+';'+
-  [moves,after,mobile,parameters,positionValue,strategy,tournament,work].join('\n')+'\nwork()'
+  [moves,after,kingDraw,mobile,parameters,positionValue,strategy,tournament,work].join('\n')+'\nwork()'
 }

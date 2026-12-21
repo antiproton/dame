@@ -2,8 +2,8 @@
 const $=id=>document.getElementById(id)
 const labels={A:'A · Referenz (1.500 Elo)',B:'B · Strategie',R:'R · Zufall'}
 const release=document.documentElement.dataset.version
-// Keep the 1.4.1 storage format for ongoing tournaments.
-const storageKey='dame.benchmark.1.4.1'
+// Keep results under the previous draw rules separate.
+const storageKey='dame.benchmark.1.4.4'
 for(const id of ['first','second']){
  for(const [code,label] of Object.entries(labels))$(id).add(new Option(label,code))
 }
@@ -147,7 +147,7 @@ $('export').onclick=()=>{
 window.addEventListener('pagehide',()=>{if(worker)halt('Pausiert',true)})
 try{
  const old=JSON.parse(localStorage.getItem(storageKey))
- if(['1.4.1','1.4.2',release].includes(old?.version)&&old.cfg.bots.length===2&&old.n===old.outcomes.length&&old.n<=old.cfg.games){
+ if(old?.version===release&&old.cfg.bots.length===2&&old.n===old.outcomes.length&&old.n<=old.cfg.games){
   const c=old.cfg,b=c.bots.find(x=>x.id==='B')
   $('discipline').value=c.variant
   $('first').value=c.bots[0].id

@@ -6,5 +6,6 @@
  * PHP-Datei erstellt / PHP file created: 21.12.2026
  * Änderung / Change: 21.12.2026 | 1.4.2 | Neu angelegt / Created
  * Änderung / Change: 21.12.2026 | 1.4.3 | Partieübersicht / Game summary
+ * Änderung / Change: 21.12.2026 | 1.4.4 | Remis bei Dame gegen Dame / King vs king draw
  */
-const DAME_VERSION = '1.4.3';
+const DAME_VERSION = '1.4.4';

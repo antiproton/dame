@@ -79,14 +79,15 @@ const showResultButton=document.getElementById('showResult')
 showResultButton.onclick=()=>summary.showModal()
 document.getElementById('reviewGame').onclick=()=>summary.close()
 document.getElementById('restartGame').onclick=()=>{summary.close();resetGame()}
-function displayResult(repeat){
+function displayResult(repeat,kings){
  const set=(id,value)=>{document.getElementById(id).textContent=value}
  const loser=g.s>0?'Weiß':'Rot'
  const names={de:'Deutsche Dame',en:'Englische Dame',int:'Internationale Dame'}
  set('matchType',(names[variant]||names.de)+' · '+(duel?'Bot vs. Bot':'Mensch vs. Bot'))
- set('resultTitle',end)
+ set('resultTitle',kings?'Remis – Dame gegen Dame':end)
  set('reason',!ms.length
   ?loser+(g.b.some(p=>p*g.s>0)?' kann nicht mehr ziehen.':' hat keine Steine mehr.')
+  :kings?'Keine der beiden Damen kann sofort schlagen.'
   :repeat?'Dieselbe Stellung trat dreimal mit derselben Zugfarbe auf.':'80 Halbzüge ohne Schlag oder Beförderung.')
  const stats=document.getElementById('resultStats')
  stats.replaceChildren()
@@ -110,8 +111,9 @@ function draw(){
  clearTimeout(timer)
  ms=moves(g.b,g.s,g.only)
  let repeat=g.only<0&&historyList.filter(h=>h.g.s===g.s&&h.g.b.join()==g.b.join()).length>=2
+ const kings=kingDraw(g,ms)
  const previousEnd=end
- end=!ms.length?(g.s>0?'Rot':'Weiß')+' gewinnt!':repeat||g.q>=80?'Remis':''
+ end=!ms.length?(g.s>0?'Rot':'Weiß')+' gewinnt!':kings||repeat||g.q>=80?'Remis':''
  let auto=duel||g.s<0
  human.className=duel?'':'on';bots.className=duel?'on':''
  tempo.hidden=!duel
@@ -138,7 +140,7 @@ function draw(){
  log.scrollTop=log.scrollHeight
  saveGame()
  showResultButton.hidden=!end
- if(end&&!previousEnd)displayResult(repeat)
+ if(end&&!previousEnd)displayResult(repeat,kings)
  if(!end&&summary.open)summary.close()
  if(!end&&!paused&&auto)timer=setTimeout(()=>play((g.s===1?weissBot:rotBot)(g,ms,+level.value)),duel?+speed.value:720)
 }

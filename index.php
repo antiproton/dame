@@ -7,6 +7,7 @@
  * Ursprung / Original: index.html, 20.12.2026 (Git)
  * Änderung / Change: 21.12.2026 | 1.4.2 | HTML → PHP, zentrale Version / shared version
  * Änderung / Change: 21.12.2026 | 1.4.3 | Partieübersicht / Game summary
+ * Änderung / Change: 21.12.2026 | 1.4.4 | Remis bei Dame gegen Dame / King vs king draw
  */
 require_once __DIR__ . '/version.php';
 header('Content-Type: text/html; charset=UTF-8');
@@ -37,7 +38,7 @@ header('Content-Type: text/html; charset=UTF-8');
  <p id="lastMove"></p>
  <div class="row"><button id="reviewGame" autofocus>Brett ansehen</button><button class="gold" id="restartGame">Neue Partie</button></div>
 </dialog>
-<dialog id="rules"><h2>Unsere Spielregeln</h2><p>Weiß beginnt unten. Ein einfacher Stein zieht ein Feld schräg vorwärts und schlägt vorwärts durch Überspringen.</p><p>Schlagen ist Pflicht. Bei mehreren Möglichkeiten wählst du frei. Kann derselbe Stein weiterschlagen, muss er das tun.</p><p>Am gegenüberliegenden Rand wird der Stein zur Dame. Der Zug endet dort. Damen ziehen diagonal beliebig weit und landen beim Schlagen direkt hinter dem übersprungenen Stein.</p><p>Wer keinen Zug mehr hat, verliert. Dreimal dieselbe Stellung mit gleicher Zugfarbe oder 80 Halbzüge ohne Schlag oder Beförderung ergeben ein Remis.</p><button class="gold" onclick="rules.close()">Verstanden</button></dialog>
+<dialog id="rules"><h2>Unsere Spielregeln</h2><p>Weiß beginnt unten. Ein einfacher Stein zieht ein Feld schräg vorwärts und schlägt vorwärts durch Überspringen.</p><p>Schlagen ist Pflicht. Bei mehreren Möglichkeiten wählst du frei. Kann derselbe Stein weiterschlagen, muss er das tun.</p><p>Am gegenüberliegenden Rand wird der Stein zur Dame. Der Zug endet dort. Damen ziehen diagonal beliebig weit und landen beim Schlagen direkt hinter dem übersprungenen Stein.</p><p>Wer keinen Zug mehr hat, verliert. Hausregel für alle Varianten: Bleibt auf jeder Seite nur eine Dame und kann keine der beiden sofort schlagen, endet die Partie remis. Dreimal dieselbe Stellung mit gleicher Zugfarbe oder 80 Halbzüge ohne Schlag oder Beförderung ergeben ein Remis.</p><button class="gold" onclick="rules.close()">Verstanden</button></dialog>
 <script src="js/regeln.js"></script>
 <script src="bots/suche.js"></script>
 <script src="bots/weiss/bot.js"></script>

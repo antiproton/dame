@@ -1,6 +1,6 @@
 const vm=require('vm'),assert=require('assert'),html=require('fs').readFileSync('index.php','utf8'),data={}
 function boot(v='de'){
- const el=()=>({setAttribute(){},append(){},replaceChildren(){}})
+ const el=()=>({children:[],setAttribute(){},append(x){this.children.push(x)},replaceChildren(){this.children=[]},showModal(){assert(!this.open);this.open=true},close(){this.open=false}})
  const c={URLSearchParams,location:{pathname:'/dame/index.php',search:'?v='+v},localStorage:{getItem:k=>data[k],setItem:(k,v)=>data[k]=v},document:{querySelectorAll:()=>[{}, {}, {}],getElementById:k=>c[k],addEventListener(){},createElement:el,querySelector:()=>({clientWidth:1200}),documentElement:{style:{setProperty(){}}}},window:{matchMedia:()=>({matches:false}),innerHeight:900,addEventListener(){}},clearTimeout(){},setTimeout(){c.timerCount++},timerCount:0}
  for(let m of html.matchAll(/ id="(\w+)"/g))c[m[1]]=el()
  c.level.value='3';c.speed.value='950'
@@ -14,7 +14,7 @@ f=boot();assert(f('notes[0]==="c3–d4"&&g.s===-1&&preferred===500&&timerCount==
 f('back();mode(true);paused=true;draw()')
 f=boot();assert(f('duel&&paused&&!timerCount&&!notes.length'))
 f('mode(false);g.b.fill(0);g.b[40]=1;g.b[33]=-1;g.b[19]=-1;draw();clickCell(40);clickCell(26)')
-f=boot();assert(f('sel===26&&g.only===26'));f('clickCell(12)');assert(f('end==="Weiß gewinnt!"'));f=boot();assert(f('end==="Weiß gewinnt!"'));console.log('ok')
+f=boot();assert(f('sel===26&&g.only===26'));f('clickCell(12)');assert(f('end==="Weiß gewinnt!"'));f=boot();assert(f('end==="Weiß gewinnt!"'))
 for(const width of [350,768,1050,1200,1440]){
  f('document.querySelector=()=>({clientWidth:'+width+'});resizeBoard()')
  assert.equal(f('slider.max'),Math.min(800,width))
@@ -29,3 +29,20 @@ for(const v of ['int','en']){
  run('clickCell(ms[0][0]);clickCell(ms[0][1])')
  assert.equal(boot(v)('notes.length'),1)
 }
+assert(f('summary.open && resultStats.children[1].children[1].textContent===2'))
+f('reviewGame.onclick();draw()')
+assert(f('!summary.open && !showResult.hidden'))
+f('showResult.onclick();restartGame.onclick()')
+assert(f('!summary.open && showResult.hidden && !notes.length'))
+for(const v of ['de','en','int']){
+ const run=boot(v)
+ run('resetGame();g.b.fill(0);g.b[side-1]=1;g.b[side]= -1;draw()')
+ assert(run('summary.open && end==="Rot gewinnt!" && reason.textContent.includes("ziehen")'))
+ run('restartGame.onclick();mode(true);g.q=80;draw()')
+ assert(run('summary.open && end==="Remis" && reason.textContent.includes("80")'))
+ run('restartGame.onclick();historyList=[{g,last},{g,last}];draw()')
+ assert(run('summary.open && reason.textContent.includes("dreimal")'))
+ run('back()')
+ assert(run('!summary.open && !end'))
+}
+console.log('UI OK')

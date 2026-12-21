@@ -73,10 +73,44 @@ function clickCell(i){
  if(m)return play(m)
  if(g.only<0){sel=ms.some(x=>x[0]===i)&&i!==sel?i:-1;draw()}
 }
+// 21.12.2026 · 1.4.3 · Partieübersicht / Game summary
+const summary=document.getElementById('resultDialog')
+const showResultButton=document.getElementById('showResult')
+showResultButton.onclick=()=>summary.showModal()
+document.getElementById('reviewGame').onclick=()=>summary.close()
+document.getElementById('restartGame').onclick=()=>{summary.close();resetGame()}
+function displayResult(repeat){
+ const set=(id,value)=>{document.getElementById(id).textContent=value}
+ const loser=g.s>0?'Weiß':'Rot'
+ const names={de:'Deutsche Dame',en:'Englische Dame',int:'Internationale Dame'}
+ set('matchType',(names[variant]||names.de)+' · '+(duel?'Bot vs. Bot':'Mensch vs. Bot'))
+ set('resultTitle',end)
+ set('reason',!ms.length
+  ?loser+(g.b.some(p=>p*g.s>0)?' kann nicht mehr ziehen.':' hat keine Steine mehr.')
+  :repeat?'Dieselbe Stellung trat dreimal mit derselben Zugfarbe auf.':'80 Halbzüge ohne Schlag oder Beförderung.')
+ const stats=document.getElementById('resultStats')
+ stats.replaceChildren()
+ function line(label,measure){
+  const tr=document.createElement('tr')
+  for(const item of [label,measure(1),measure(-1)]){
+   const cell=document.createElement(typeof item==='string'?'th':'td')
+   cell.textContent=item
+   tr.append(cell)
+  }
+  stats.append(tr)
+ }
+ line('Züge',s=>historyList.filter(h=>h.g.s===s).length)
+ line('Geschlagen',s=>notes.reduce((n,m,i)=>n+(historyList[i].g.s===s?m.split('×').length-1:0),0))
+ line('Steine übrig',s=>g.b.filter(p=>p*s>0).length)
+ line('Davon Damen',s=>g.b.filter(p=>p===2*s).length)
+ set('lastMove',notes.length?'Letzter Zug · '+notes[notes.length-1]:'')
+ summary.showModal()
+}
 function draw(){
  clearTimeout(timer)
  ms=moves(g.b,g.s,g.only)
  let repeat=g.only<0&&historyList.filter(h=>h.g.s===g.s&&h.g.b.join()==g.b.join()).length>=2
+ const previousEnd=end
  end=!ms.length?(g.s>0?'Rot':'Weiß')+' gewinnt!':repeat||g.q>=80?'Remis':''
  let auto=duel||g.s<0
  human.className=duel?'':'on';bots.className=duel?'on':''
@@ -103,6 +137,9 @@ function draw(){
  for(let i=0;i<notes.length;i+=2)log.innerHTML+='<div><span>'+(1+i/2)+'.</span><b>'+notes[i]+'</b><span>'+(notes[i+1]||'')+'</span></div>'
  log.scrollTop=log.scrollHeight
  saveGame()
+ showResultButton.hidden=!end
+ if(end&&!previousEnd)displayResult(repeat)
+ if(!end&&summary.open)summary.close()
  if(!end&&!paused&&auto)timer=setTimeout(()=>play((g.s===1?weissBot:rotBot)(g,ms,+level.value)),duel?+speed.value:720)
 }
 const slot=variant==='de'?'dame.game.v1':'dame.game.v1.'+variant

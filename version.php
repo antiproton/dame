@@ -5,5 +5,6 @@
  * Projekt / Project: Dame – Dr. R. Urban & ChatGPT
  * PHP-Datei erstellt / PHP file created: 21.12.2026
  * Änderung / Change: 21.12.2026 | 1.4.2 | Neu angelegt / Created
+ * Änderung / Change: 21.12.2026 | 1.4.3 | Partieübersicht / Game summary
  */
-const DAME_VERSION = '1.4.2';
+const DAME_VERSION = '1.4.3';

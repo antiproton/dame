@@ -2,9 +2,11 @@
 
 
 ## Deutsch
+Nach Spielende öffnet sich die Partieübersicht. „Brett ansehen“ schließt sie. Über „Partieübersicht“ lässt sie sich wieder öffnen.
+
 Deutsch, International und Englisch sind getrennt gespeichert. Alle nutzen vereinfachte Remisregeln. Der Benchmark unterstützt alle drei Varianten. Bot B bewertet Deckung, Zentrum und im Endspiel den Weg zur Dame sowie den Abstand zum Gegner. Der JSON-Export enthält die Bewertungsgewichte für spätere Trainingsvergleiche. Der Bot lernt noch nicht selbstständig.
 
-Version 1.4.2 speichert Partie und Spielfeldgröße automatisch im selben Browser auf derselben Website. „Neue Partie“ oder ein Moduswechsel ersetzt die Partie. Dafür muss der lokale Browser-Speicher verfügbar sein.
+Version 1.4.3 speichert Partie und Spielfeldgröße automatisch im selben Browser auf derselben Website. „Neue Partie“ oder ein Moduswechsel ersetzt die Partie. Dafür muss der lokale Browser-Speicher verfügbar sein.
 
 Für die Installation `index.php`, `version.php`, `css/`, `js/`, `bots/`, `benchmark.php` und `benchmark/` gemeinsam übertragen. Das Brett ist maximal 800 px breit. Weiß und Rot nutzen eigene Bot-Dateien und eine gemeinsame Suche.
 
@@ -15,9 +17,11 @@ Auf dem 8×8-Brett schlagen einfache Steine vorwärts. Schlagen und Weiterschlag
 **Bot-Benchmark** in der Fußzeile öffnet das Turnier. A = Referenz aus 1.4.0 (Mittel, 1.500 interne Elo), B = Strategie, R = Zufall. 2–50.000 Partien in Paaren mit Farbwechsel. Für reproduzierbare Züge denselben Startseed und kein Zeitlimit verwenden. Ergebnisse als JSON speichern.
 
 ## English
+The game summary opens automatically at the end. Use “Brett ansehen” to review the board and “Partieübersicht” to reopen the summary.
+
 German, international and English games are saved separately. All use simplified draw rules. The benchmark supports all three variants. Bot B evaluates support, central control and, in endgames, promotion progress and distance to the opponent. JSON includes evaluation weights for future training comparisons. Learning is not yet automatic.
 
-Version 1.4.2 saves the game and board size in the same browser on the same site when local storage is available. Starting a new game or switching modes replaces the saved game.
+Version 1.4.3 saves the game and board size in the same browser on the same site when local storage is available. Starting a new game or switching modes replaces the saved game.
 
 Deploy `index.php`, `version.php`, `css/`, `js/`, `bots/`, `benchmark.php` and `benchmark/` together. Board width is capped at 800 px. White and red have separate bot files and share the search engine.
 

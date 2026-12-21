@@ -1,7 +1,7 @@
 const fs = require('node:fs')
 const path = require('node:path')
 const vm = require('node:vm')
-const html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8')
+const html = fs.readFileSync(path.join(__dirname, 'index.php'), 'utf8')
 const files = [...html.matchAll(/<script src="([^"]+)"><\/script>/g)].map(m=>m[1])
 const engine = files.slice(0,-1).map(file=>fs.readFileSync(path.join(__dirname,file),'utf8')).join('\n')
 const {moves,after,weissBot,rotBot} = vm.runInNewContext(engine + '\n;({moves,after,weissBot,rotBot})')

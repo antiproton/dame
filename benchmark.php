@@ -1,6 +1,18 @@
-<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<?php
+/**
+ * Datei / File: benchmark.php
+ * Zweck / Purpose: Bot-Turniere und Auswertung / Bot tournaments and results
+ * Projekt / Project: Dame – Dr. R. Urban & ChatGPT
+ * PHP-Datei erstellt / PHP file created: 21.12.2026
+ * Ursprung / Original: benchmark.html, 20.12.2026 (Git)
+ * Änderung / Change: 21.12.2026 | 1.4.2 | HTML → PHP, zentrale Version / shared version
+ */
+require_once __DIR__ . '/version.php';
+header('Content-Type: text/html; charset=UTF-8');
+?>
+<!doctype html><html lang="de" data-version="<?= DAME_VERSION ?>"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bot-Benchmark · Dame</title><link rel="stylesheet" href="benchmark/stil.css">
-<header><a href="index.html">← Zurück zu Dame</a><span>Version 1.4.1</span></header>
+<header><a href="index.php">← Zurück zu Dame</a><span>Version <?= DAME_VERSION ?></span></header>
 <h1>Bot-Benchmark</h1>
 <p>Eine Eröffnung, zwei Partien mit Farbwechsel. Jeder Sieg zählt einen Punkt, jedes Remis einen halben.</p>
 <main><form id="setup"><fieldset id="settings">

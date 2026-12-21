@@ -4,11 +4,11 @@
 ## Deutsch
 Deutsch, International und Englisch sind getrennt gespeichert. Alle nutzen vereinfachte Remisregeln. Der Benchmark unterstützt alle drei Varianten. Bot B bewertet Deckung, Zentrum und im Endspiel den Weg zur Dame sowie den Abstand zum Gegner. Der JSON-Export enthält die Bewertungsgewichte für spätere Trainingsvergleiche. Der Bot lernt noch nicht selbstständig.
 
-Version 1.4.1 speichert Partie und Spielfeldgröße automatisch im selben Browser auf derselben Website. „Neue Partie“ oder ein Moduswechsel ersetzt die Partie. Dafür muss der lokale Browser-Speicher verfügbar sein.
+Version 1.4.2 speichert Partie und Spielfeldgröße automatisch im selben Browser auf derselben Website. „Neue Partie“ oder ein Moduswechsel ersetzt die Partie. Dafür muss der lokale Browser-Speicher verfügbar sein.
 
-Für die Installation `index.html`, `css/`, `js/`, `bots/`, `benchmark.html` und `benchmark/` gemeinsam übertragen. Das Brett ist maximal 800 px breit. Weiß und Rot nutzen eigene Bot-Dateien und eine gemeinsame Suche.
+Für die Installation `index.php`, `version.php`, `css/`, `js/`, `bots/`, `benchmark.php` und `benchmark/` gemeinsam übertragen. Das Brett ist maximal 800 px breit. Weiß und Rot nutzen eigene Bot-Dateien und eine gemeinsame Suche.
 
-Öffne `index.html` direkt im Browser. Wähle **Mensch vs. Bot** oder **Bot vs. Bot**. Weiß beginnt. Klicke auf einen Stein und dann auf ein markiertes Ziel. Im Bot-Duell lässt sich das Zugtempo ändern.
+In XAMPP Apache starten und `http://localhost/dame/` öffnen. Beim Update alte `index.html` und `benchmark.html` aus dem Webordner entfernen. Wähle **Mensch vs. Bot** oder **Bot vs. Bot**. Weiß beginnt. Klicke auf einen Stein und dann auf ein markiertes Ziel. Im Bot-Duell lässt sich das Zugtempo ändern.
 
 Auf dem 8×8-Brett schlagen einfache Steine vorwärts. Schlagen und Weiterschlagen sind Pflicht. Die vollständigen Regeln stehen im Spiel. Drei Spielstärken, Pause, Rücknahme und Zugverlauf sind verfügbar.
 
@@ -17,11 +17,11 @@ Auf dem 8×8-Brett schlagen einfache Steine vorwärts. Schlagen und Weiterschlag
 ## English
 German, international and English games are saved separately. All use simplified draw rules. The benchmark supports all three variants. Bot B evaluates support, central control and, in endgames, promotion progress and distance to the opponent. JSON includes evaluation weights for future training comparisons. Learning is not yet automatic.
 
-Version 1.4.1 saves the game and board size in the same browser on the same site when local storage is available. Starting a new game or switching modes replaces the saved game.
+Version 1.4.2 saves the game and board size in the same browser on the same site when local storage is available. Starting a new game or switching modes replaces the saved game.
 
-Deploy `index.html`, `css/`, `js/`, `bots/`, `benchmark.html` and `benchmark/` together. Board width is capped at 800 px. White and red have separate bot files and share the search engine.
+Deploy `index.php`, `version.php`, `css/`, `js/`, `bots/`, `benchmark.php` and `benchmark/` together. Board width is capped at 800 px. White and red have separate bot files and share the search engine.
 
-Open `index.html` in a browser. Choose **Mensch vs. Bot** (human vs. bot) or **Bot vs. Bot**. White starts. Select a piece and then a highlighted square. You can adjust the speed in bot matches.
+Start Apache in XAMPP and open `http://localhost/dame/`. When upgrading, remove the old `index.html` and `benchmark.html` from the web directory. Choose **Mensch vs. Bot** (human vs. bot) or **Bot vs. Bot**. White starts. Select a piece and then a highlighted square. You can adjust the speed in bot matches.
 
 On this 8×8 board, men capture forward. Captures and follow-up jumps are mandatory. The German interface includes the full rules, three difficulty levels, pause, undo and move history.
 

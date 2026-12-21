@@ -1,3 +1,15 @@
+<?php
+/**
+ * Datei / File: index.php
+ * Zweck / Purpose: Dame-Spiel und Variantenwahl / Checkers and variant selection
+ * Projekt / Project: Dame – Dr. R. Urban & ChatGPT
+ * PHP-Datei erstellt / PHP file created: 21.12.2026
+ * Ursprung / Original: index.html, 20.12.2026 (Git)
+ * Änderung / Change: 21.12.2026 | 1.4.2 | HTML → PHP, zentrale Version / shared version
+ */
+require_once __DIR__ . '/version.php';
+header('Content-Type: text/html; charset=UTF-8');
+?>
 <!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dame</title>
 <link rel="stylesheet" href="css/dame.css">
 <svg style="display:none"><symbol id="c" viewBox="0 0 24 24"><path d="M4 17 2 6l6 5 4-8 4 8 6-5-2 11Z M5 21h14"/></symbol></svg>
@@ -12,7 +24,7 @@
 <button class="gold" onclick="resetGame()"><svg viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></svg>Neue Partie</button>
 <div class="row"><button id="undo" onclick="back()"><svg viewBox="0 0 24 24"><path d="m8 4-6 6 6 6M2 10h13a6 6 0 0 1 6 6v3"/></svg>Zurück</button><button id="pause" onclick="paused=!paused;draw()"></button></div><div id="hint" role="status"></div></article>
 <article><div class="row"><h2>Zugverlauf</h2><span id="count"></span></div><div id="log"></div></article></aside></main>
-<footer>Dame · Version 1.4.1 · Erstellt von ChatGPT mit Dr. R. Urban · <a style="color:#ffd595" href="benchmark.html">Bot-Benchmark</a></footer>
+<footer>Dame · Version <?= DAME_VERSION ?> · Erstellt von ChatGPT mit Dr. R. Urban · <a style="color:#ffd595" href="benchmark.php">Bot-Benchmark</a></footer>
 <dialog id="rules"><h2>Unsere Spielregeln</h2><p>Weiß beginnt unten. Ein einfacher Stein zieht ein Feld schräg vorwärts und schlägt vorwärts durch Überspringen.</p><p>Schlagen ist Pflicht. Bei mehreren Möglichkeiten wählst du frei. Kann derselbe Stein weiterschlagen, muss er das tun.</p><p>Am gegenüberliegenden Rand wird der Stein zur Dame. Der Zug endet dort. Damen ziehen diagonal beliebig weit und landen beim Schlagen direkt hinter dem übersprungenen Stein.</p><p>Wer keinen Zug mehr hat, verliert. Dreimal dieselbe Stellung mit gleicher Zugfarbe oder 80 Halbzüge ohne Schlag oder Beförderung ergeben ein Remis.</p><button class="gold" onclick="rules.close()">Verstanden</button></dialog>
 <script src="js/regeln.js"></script>
 <script src="bots/suche.js"></script>

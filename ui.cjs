@@ -1,7 +1,7 @@
-const vm=require('vm'),assert=require('assert'),html=require('fs').readFileSync('index.html','utf8'),data={}
+const vm=require('vm'),assert=require('assert'),html=require('fs').readFileSync('index.php','utf8'),data={}
 function boot(v='de'){
  const el=()=>({setAttribute(){},append(){},replaceChildren(){}})
- const c={URLSearchParams,location:{pathname:'/',search:'?v='+v},localStorage:{getItem:k=>data[k],setItem:(k,v)=>data[k]=v},document:{querySelectorAll:()=>[{}, {}, {}],getElementById:k=>c[k],addEventListener(){},createElement:el,querySelector:()=>({clientWidth:1200}),documentElement:{style:{setProperty(){}}}},window:{matchMedia:()=>({matches:false}),innerHeight:900,addEventListener(){}},clearTimeout(){},setTimeout(){c.timerCount++},timerCount:0}
+ const c={URLSearchParams,location:{pathname:'/dame/index.php',search:'?v='+v},localStorage:{getItem:k=>data[k],setItem:(k,v)=>data[k]=v},document:{querySelectorAll:()=>[{}, {}, {}],getElementById:k=>c[k],addEventListener(){},createElement:el,querySelector:()=>({clientWidth:1200}),documentElement:{style:{setProperty(){}}}},window:{matchMedia:()=>({matches:false}),innerHeight:900,addEventListener(){}},clearTimeout(){},setTimeout(){c.timerCount++},timerCount:0}
  for(let m of html.matchAll(/ id="(\w+)"/g))c[m[1]]=el()
  c.level.value='3';c.speed.value='950'
  vm.createContext(c)

@@ -1,6 +1,8 @@
 'use strict'
 const $=id=>document.getElementById(id)
 const labels={A:'A · Referenz (1.500 Elo)',B:'B · Strategie',R:'R · Zufall'}
+const release=document.documentElement.dataset.version
+// Keep the 1.4.1 storage format for ongoing tournaments.
 const storageKey='dame.benchmark.1.4.1'
 for(const id of ['first','second']){
  for(const [code,label] of Object.entries(labels))$(id).add(new Option(label,code))
@@ -91,7 +93,7 @@ function run(){
  base=result.elapsed
  startTime=performance.now()
  $('status').textContent='Läuft'
- // A self-contained worker also allows opening benchmark.html from disk.
+ // Run the tournament independently of the page UI.
  try{
   const source=workerSource(result.cfg.variant)
   const url=URL.createObjectURL(new Blob([source],{type:'text/javascript'}))
@@ -124,7 +126,7 @@ function run(){
 $('setup').onsubmit=e=>{
  e.preventDefault()
  if(active)return
- result={version:'1.4.1',cfg:config(),n:0,draws:0,elapsed:0,outcomes:'',legend:'0 = Bot 1, 1 = Bot 2, 2 = Remis. Paarweise, zuerst Bot 1 weiß.',metrics:[0,1].map(()=>({wins:0,ms:0,nodes:0,timeouts:0,turns:0}))}
+ result={version:release,cfg:config(),n:0,draws:0,elapsed:0,outcomes:'',legend:'0 = Bot 1, 1 = Bot 2, 2 = Remis. Paarweise, zuerst Bot 1 weiß.',metrics:[0,1].map(()=>({wins:0,ms:0,nodes:0,timeouts:0,turns:0}))}
  render();run();persist()
 }
 $('pause').onclick=()=>{
@@ -145,7 +147,7 @@ $('export').onclick=()=>{
 window.addEventListener('pagehide',()=>{if(worker)halt('Pausiert',true)})
 try{
  const old=JSON.parse(localStorage.getItem(storageKey))
- if(old?.version==='1.4.1'&&old.cfg.bots.length===2&&old.n===old.outcomes.length&&old.n<=old.cfg.games){
+ if(['1.4.1',release].includes(old?.version)&&old.cfg.bots.length===2&&old.n===old.outcomes.length&&old.n<=old.cfg.games){
   const c=old.cfg,b=c.bots.find(x=>x.id==='B')
   $('discipline').value=c.variant
   $('first').value=c.bots[0].id

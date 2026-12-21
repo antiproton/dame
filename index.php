@@ -9,6 +9,7 @@
  * Änderung / Change: 21.12.2026 | 1.4.3 | Partieübersicht / Game summary
  * Änderung / Change: 21.12.2026 | 1.4.4 | Remis bei Dame gegen Dame / King vs king draw
  * Änderung / Change: 21.12.2026 | 1.4.5 | Ergebnisfenster und Cache / Result dialog and cache
+ * Änderung / Change: 21.12.2026 | 1.5.0 | Bot-Training / Bot training
  */
 require_once __DIR__ . '/version.php';
 header('Cache-Control: no-cache');
@@ -22,13 +23,14 @@ header('Content-Type: text/html; charset=UTF-8');
 <main><section><div class="player"><i></i><span id="red"></span><small id="rc"></small><em id="rt"></em></div><div id="board"></div><div class="player"><i class="white"></i><span id="ivory"></span><small id="wc"></small><em id="wt"></em></div></section>
 <aside><article><h2>Partie</h2><select aria-label="Variante" id="variant" style="width:100%;margin-bottom:12px"><option value="de">Deutsche Dame · 8×8</option><option value="int">Internationale Dame · 10×10</option><option value="en">Englische Dame · 8×8</option></select><label>Spielmodus</label><div class="pair"><button id="human" onclick="mode(false)">Mensch vs. Bot</button><button id="bots" onclick="mode(true)">Bot vs. Bot</button></div>
 <label for="level">Spielstärke</label><select id="level"><option value="1">Leicht</option><option value="3" selected>Mittel</option><option value="5">Schwer</option></select>
+<small hidden id="modelInfo">Trainiertes Modell · Mittel und Schwer</small>
 
 <div role="status" id="storageWarning" hidden>Browser-Speicher nicht verfügbar. Die Partie bleibt nur bis zum Neuladen erhalten.</div>
 <div id="tempo" hidden><label for="speed">Zugtempo</label><select id="speed"><option value="2000">Langsam</option><option value="950" selected>Normal</option><option value="270">Schnell</option></select></div>
 <button class="gold" onclick="resetGame()"><svg viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></svg>Neue Partie</button>
 <div class="row"><button id="undo" onclick="back()"><svg viewBox="0 0 24 24"><path d="m8 4-6 6 6 6M2 10h13a6 6 0 0 1 6 6v3"/></svg>Zurück</button><button id="pause" onclick="paused=!paused;draw()"></button></div><div id="hint" role="status"></div><button hidden id="showResult">Partieübersicht</button></article>
 <article><div class="row"><h2>Zugverlauf</h2><span id="count"></span></div><div id="log"></div></article></aside></main>
-<footer>Dame · Version <?= DAME_VERSION ?> · Erstellt von ChatGPT mit Dr. R. Urban · <a style="color:#ffd595" href="benchmark.php">Bot-Benchmark</a></footer>
+<footer>Dame · Version <?= DAME_VERSION ?> · Erstellt von ChatGPT mit Dr. R. Urban · <a style="color:#ffd595" href="benchmark.php">Bot-Benchmark</a> · <a style="color:#ffd595" href="training.php">Training</a></footer>
 <div id="resultShade" hidden></div>
 <dialog id="resultDialog" aria-labelledby="resultTitle" aria-describedby="reason">
  <div id="matchType"></div>

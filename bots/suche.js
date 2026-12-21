@@ -1,4 +1,4 @@
-// Fixed parameters for reproducible play. Future training can compare weight sets.
+// Baseline for training and benchmark comparisons.
 function parameters(){
  return {advance:4,centre:3,support:4,guard:7,race:5,kingCentre:5,pressure:4}
 }
@@ -67,7 +67,7 @@ function strategy(g,ms,depth,random,stat,check,w=parameters()){
 }
 function choose(g,ms,d){
  if(d===1)return ms[Math.floor(Math.random()*ms.length)]
- return strategy(g,ms,d,Math.random)
+ return strategy(g,ms,d,Math.random,null,null,playingWeights)
 }
 // At a leaf, one legal move suffices to rule out a loss.
 function mobile(b,s){
@@ -85,3 +85,15 @@ function mobile(b,s){
  }
  return false
 }
+
+function modelKey(v){return 'dame.active.v1.'+v}
+function validWeights(w){
+ return w&&Object.keys(parameters()).every(k=>Number.isInteger(w[k])&&w[k]>=0&&w[k]<=20)
+}
+function readModel(v){
+ try{
+  const w=JSON.parse(localStorage.getItem(modelKey(v)))
+  if(validWeights(w))return w
+ }catch{}
+}
+const playingWeights=readModel(variant)

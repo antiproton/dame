@@ -1,4 +1,5 @@
 const selector=document.getElementById('variant')
+if(playingWeights)document.getElementById("modelInfo").hidden=false
 selector.value=variant
 selector.onchange=()=>location.search='?v='+selector.value
 document.documentElement.style.setProperty('--side',side)

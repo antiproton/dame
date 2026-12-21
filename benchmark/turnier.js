@@ -77,7 +77,7 @@ function tournament(){
      if(count>=3||g.q>=80||kingDraw(g,list))return 2
      seen.set(k,count)
     }
-    g=after(g,pick(g,list,cfg.bots[player],streams[player],metrics[player],cfg.weights))
+    g=after(g,pick(g,list,cfg.bots[player],streams[player],metrics[player],cfg.bots[player].weights??cfg.weights))
    }
   }
   return {seed,book,results:[game(0),game(1)],metrics}

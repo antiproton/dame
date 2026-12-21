@@ -6,11 +6,11 @@ Hausregel in allen Varianten und im Benchmark: Eine Dame pro Seite ohne weitere 
 
 Nach Spielende öffnet sich die Partieübersicht. „Brett ansehen“ schließt sie. Über „Partieübersicht“ lässt sie sich wieder öffnen.
 
-Deutsch, International und Englisch sind getrennt gespeichert. Alle nutzen vereinfachte Remisregeln. Der Benchmark unterstützt alle drei Varianten. Bot B bewertet Deckung, Zentrum und im Endspiel den Weg zur Dame sowie den Abstand zum Gegner. Der JSON-Export enthält die Bewertungsgewichte für spätere Trainingsvergleiche. Der Bot lernt noch nicht selbstständig.
+Deutsch, International und Englisch sind getrennt gespeichert. Alle nutzen vereinfachte Remisregeln. Der Benchmark unterstützt alle drei Varianten. Bot B bewertet Deckung, Zentrum und im Endspiel den Weg zur Dame sowie den Abstand zum Gegner. Der JSON-Export enthält die Bewertungsgewichte für spätere Trainingsvergleiche. Unter **Training** verändert der Bot pro Runde ein Gewicht. Er übernimmt es nur mit mehr als 50 % der Punkte in beiden Gruppen à 20 Partien mit Farbwechsel. 40–50.000 Partien in 40er-Schritten. Der Browser speichert den Fortschritt je Variante. „Modell aktivieren“ gilt nach dem Neuladen für beide Farben auf Mittel und Schwer. „Standard nutzen“ deaktiviert das Modell. Neue Läufe bauen auf dem letzten Trainingsstand auf. Der Benchmark bleibt unverändert.
 
-Version 1.4.5 speichert Partie und Spielfeldgröße automatisch im selben Browser auf derselben Website. „Neue Partie“ oder ein Moduswechsel ersetzt die Partie. Dafür muss der lokale Browser-Speicher verfügbar sein.
+Version 1.5.0 speichert Partie und Spielfeldgröße automatisch im selben Browser auf derselben Website. „Neue Partie“ oder ein Moduswechsel ersetzt die Partie. Dafür muss der lokale Browser-Speicher verfügbar sein.
 
-Für die Installation `index.php`, `version.php`, `css/`, `js/`, `bots/`, `benchmark.php` und `benchmark/` gemeinsam übertragen. Das Brett ist maximal 800 px breit. Weiß und Rot nutzen eigene Bot-Dateien und eine gemeinsame Suche.
+Für die Installation `index.php`, `version.php`, `css/`, `js/`, `bots/`, `training.php`, `benchmark.php` und `benchmark/` gemeinsam übertragen. Das Brett ist maximal 800 px breit. Weiß und Rot nutzen eigene Bot-Dateien und eine gemeinsame Suche.
 
 In XAMPP Apache starten und `http://localhost/dame/` öffnen. Beim Update alte `index.html` und `benchmark.html` aus dem Webordner entfernen. Wähle **Mensch vs. Bot** oder **Bot vs. Bot**. Weiß beginnt. Klicke auf einen Stein und dann auf ein markiertes Ziel. Im Bot-Duell lässt sich das Zugtempo ändern.
 
@@ -23,11 +23,11 @@ House rule for all variants and benchmarks: One king per side with no other piec
 
 The game summary opens automatically at the end. Use “Brett ansehen” to review the board and “Partieübersicht” to reopen the summary.
 
-German, international and English games are saved separately. All use simplified draw rules. The benchmark supports all three variants. Bot B evaluates support, central control and, in endgames, promotion progress and distance to the opponent. JSON includes evaluation weights for future training comparisons. Learning is not yet automatic.
+German, international and English games are saved separately. All use simplified draw rules. The benchmark supports all three variants. Bot B evaluates support, central control and, in endgames, promotion progress and distance to the opponent. JSON includes evaluation weights for future training comparisons. **Training** varies one weight per round. It accepts a change only above 50% in both sets of 20 color-swapped games. Run 40–50,000 games in steps of 40. Browser progress is separate per variant. Activate the model for both colors on medium and hard after reload, or switch back to defaults. New runs start from the last training result. Benchmark weights stay fixed.
 
-Version 1.4.5 saves the game and board size in the same browser on the same site when local storage is available. Starting a new game or switching modes replaces the saved game.
+Version 1.5.0 saves the game and board size in the same browser on the same site when local storage is available. Starting a new game or switching modes replaces the saved game.
 
-Deploy `index.php`, `version.php`, `css/`, `js/`, `bots/`, `benchmark.php` and `benchmark/` together. Board width is capped at 800 px. White and red have separate bot files and share the search engine.
+Deploy `index.php`, `version.php`, `css/`, `js/`, `bots/`, `training.php`, `benchmark.php` and `benchmark/` together. Board width is capped at 800 px. White and red have separate bot files and share the search engine.
 
 Start Apache in XAMPP and open `http://localhost/dame/`. When upgrading, remove the old `index.html` and `benchmark.html` from the web directory. Choose **Mensch vs. Bot** (human vs. bot) or **Bot vs. Bot**. White starts. Select a piece and then a highlighted square. You can adjust the speed in bot matches.
 
@@ -43,3 +43,5 @@ On this 8×8 board, men capture forward. Captures and follow-up jumps are mandat
 node ui.cjs — Simulierte Oberfläche / simulated interface
 
 `node benchmark/variants.cjs 50` — 100 Partien je Variante im Worker-Code / 100 games per variant using the worker code.
+
+`node benchmark/training.cjs` — Training und Modellwahl / Training and model selection.

@@ -1,5 +1,5 @@
 <?php
-/** Dame 1.6.4 · 22.12.2026 · Online-Partien / Online games */
+/** Dame 1.6.4 · 22.12.2026 · Online games */
 require_once __DIR__.'/rules.php';
 require_once __DIR__.'/cleanup.php';
 ini_set('display_errors','0');
@@ -11,18 +11,18 @@ function reply($data,$status=200){
     exit;
 }
 function fail($msg,$status=400){reply(['error'=>$msg],$status);}
-if($_SERVER['REQUEST_METHOD']!=='POST'||($_SERVER['HTTP_X_DAME']??'')!=='1')fail('POST erforderlich.',405);
+if($_SERVER['REQUEST_METHOD']!=='POST'||($_SERVER['HTTP_X_DAME']??'')!=='1')fail('POST required.',405);
 $p=json_decode(file_get_contents('php://input',false,null,0,max(2049,1024+12*DAME_PUBLIC['chatLength'])),true);
 $action=$p['action']??'';
 $token=$p['token']??'';
-if(!is_string($token)||!preg_match('/^[a-f0-9]{64}$/D',$token))fail('Spielerschlüssel fehlt.');
+if(!is_string($token)||!preg_match('/^[a-f0-9]{64}$/D',$token))fail('Missing player key.');
 $hash=hash('sha256',$token);
 $create=$action==='create';
 $id=in_array($action,['list','presence'],true)?str_repeat('0',32):($create?bin2hex(random_bytes(16)):($p['id']??''));
-if(!is_string($id)||!preg_match('/^[a-f0-9]{32}$/D',$id))fail('Ungültiger Link.');
+if(!is_string($id)||!preg_match('/^[a-f0-9]{32}$/D',$id))fail('Invalid link.');
 umask(0077);
 $dir=dameDirectory();
-$error='Partiespeicher nicht verfügbar.';
+$error='Game storage unavailable.';
 if(is_link($dir)||(!is_dir($dir)&&!@mkdir($dir,0700)&&!is_dir($dir)))fail($error,503);
 $dir=realpath($dir);
 $root=realpath($_SERVER['DOCUMENT_ROOT']);
@@ -39,7 +39,7 @@ if($create||!is_file($stamp)||filemtime($stamp)<=time()-DAME_SWEEP){
 if(!in_array($action,['presence','list','create'],true)&&is_file($file)&&filemtime($file)<=$cutoff){
     if(is_file("$dir/$id.open"))unlink("$dir/$id.open");
     unlink($file);
-    fail('Partie wegen Inaktivität gelöscht.',404);
+    fail('Game deleted due to inactivity.',404);
 }
 // A public seat expires when its host stops polling. Private legacy games stay private.
 $live=time()-DAME_OFFLINE;
@@ -52,7 +52,7 @@ if($action==='presence'){
     $users=$liveData['users']??[];
     $rooms=$liveData['rooms']??[];
     foreach($users as $user=>$at)if($at<=$live)unset($users[$user]);
-    if(!isset($users[$hash])&&count($users)>=DAME_USER_LIMIT)fail('Anzeige ausgelastet.',503);
+    if(!isset($users[$hash])&&count($users)>=DAME_USER_LIMIT)fail('Presence service at capacity.',503);
     $users[$hash]=$now;
     $player=$p['player']??null;
     $key=$p['id']??null;
@@ -107,13 +107,13 @@ if($action==='list'){
 }
 if($create){
     $v=$p['v']??'';
-    if(!in_array($v,['de','en','int'],true))fail('Unbekannte Variante.');
-    if($count>=DAME_GAME_LIMIT||file_exists($file))fail('Derzeit keine freien Partien.',503);
+    if(!in_array($v,['de','en','int'],true))fail('Unknown variant.');
+    if($count>=DAME_GAME_LIMIT||file_exists($file))fail('No games available right now.',503);
     $g=initialGame($v);
     $g['public']=($p['public']??false)===true;
     $g['white']=$hash; $g['red']=null;
 }else{
-    if(!is_file($file)||filemtime($file)<=$cutoff)fail('Partie nicht gefunden oder abgelaufen.',404);
+    if(!is_file($file)||filemtime($file)<=$cutoff)fail('Game not found or expired.',404);
     $g=json_decode(file_get_contents($file),true);
     if(!is_array($g))fail($error,503);
 }
@@ -121,7 +121,7 @@ $me=hash_equals($g['white'],$hash)?1:($g['red']&&hash_equals($g['red'],$hash)?-1
 $write=$create;
 $public=!empty($g['public']);
 if($action==='cancel'){
-    if($me!==1||$g['red'])fail('Die Partie hat bereits begonnen.',409);
+    if($me!==1||$g['red'])fail('The game has already started.',409);
     if(is_file($marker))unlink($marker);
     unlink($file);
     reply(['cancelled'=>true]);
@@ -132,42 +132,42 @@ if($public&&!$g['red']){
             if(!touch($marker))fail($error,503);
         }
     }elseif(!$me&&(!is_file($marker)||filemtime($marker)<$live)){
-        fail('Angebot abgelaufen.',404);
+        fail('Offer expired.',404);
     }
 }
 if(!$me){
-    if($g['red'])fail('Beide Plätze sind belegt. Öffne die Partie im ursprünglichen Browser.',403);
+    if($g['red'])fail('Both seats are taken. Reopen this game in your original browser.',403);
     if($action==='state')reply(['invite'=>true,'v'=>$g['v']]);
-    if($action!=='join')fail('Zuerst beitreten.',403);
+    if($action!=='join')fail('Join the game first.',403);
     $g['red']=$hash; $me=-1; $g['rev']++; $write=true;
 }
 // 1.6.2 · Either seated player may resign, even during the opponent's turn.
 if($action==='resign'){
-    if(!$g['red']||$g['end'])fail('Keine laufende Partie.',409);
+    if(!$g['red']||$g['end'])fail('No game in progress.',409);
     $g['resigned']=$me;
-    $g['end']=$me===1?'Rot gewinnt!':'Weiß gewinnt!';
+    $g['end']=$me===1?'Red wins!':'White wins!';
     $g['legal']=[];
     $g['rev']++;
     $write=true;
 }
 if($action==='move'){
-    if(!$g['red']||$g['end']||$me!==$g['s']||($p['rev']??null)!==$g['rev'])fail('Spielstand hat sich geändert.',409);
+    if(!$g['red']||$g['end']||$me!==$g['s']||($p['rev']??null)!==$g['rev'])fail('The game state has changed.',409);
     $move=$p['move']??null;
-    if(!in_array($move,$g['legal'],true))fail('Ungültiger Zug.',422);
+    if(!in_array($move,$g['legal'],true))fail('Illegal move.',422);
     playStep($g,$move);
     $write=true;
 }
 if($action==='chat'){
-    if(!$g['red']||$g['end'])fail('Chat nur während der Partie möglich.',409);
+    if(!$g['red']||$g['end'])fail('Chat is only available during the game.',409);
     $text=$p['text']??null;
     $limit=DAME_PUBLIC['chatLength'];
-    if(!is_string($text)||!preg_match('/^.{1,'.$limit.'}$/usD',$text))fail("Bitte 1 bis $limit Zeichen eingeben.",422);
+    if(!is_string($text)||!preg_match('/^.{1,'.$limit.'}$/usD',$text))fail("Enter 1 to $limit characters.",422);
     $text=trim(preg_replace('/[\p{Z}\p{C}\s]+/u',' ',$text));
-    if($text==='')fail('Bitte Text eingeben.',422);
+    if($text==='')fail('Enter a message.',422);
     $now=microtime(true);
     foreach(array_reverse($g['chat']??[]) as $item){
         if($item['side']!==$me)continue;
-        if($now-$item['at']<DAME_CHAT_COOLDOWN)fail('Bitte kurz warten.',429);
+        if($now-$item['at']<DAME_CHAT_COOLDOWN)fail('Please wait a moment.',429);
         break;
     }
     $g['chatRev']=($g['chatRev']??0)+1;

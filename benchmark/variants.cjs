@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict')
 const fs=require('node:fs')
-const code=['../js/regeln.js','../bots/suche.js','turnier.js'].map(f=>fs.readFileSync(require('path').join(__dirname,f),'utf8')).join('\n')
+const code=['../js/rules.js','../bots/search.js','tournament.js'].map(f=>fs.readFileSync(require('path').join(__dirname,f),'utf8')).join('\n')
 const source=new Function(code+';return workerSource')()
 for(const variant of ['de','en','int']){
  const worker=new Function('let onmessage,reply;const postMessage=x=>reply=x;'+source(variant)+';return data=>{onmessage({data});return reply}')()

@@ -7,7 +7,7 @@ let polling=false,queued=null
 let id=location.hash.slice(1),token,game,selected=-1,timer,busy=false
 const recent='dame.online.recent'
 const secretKey=key=>'dame.online.player.'+key
-const colour=s=>s===1?'Weiß':'Rot'
+const colour=s=>s===1?'White':'Red'
 function saveSeat(){
  localStorage.setItem(secretKey(id),token)
  localStorage.setItem(recent,id)
@@ -25,7 +25,7 @@ for(const icon of settings.smileys){
   if([...next].length<=settings.chatLength){
    input.setRangeText(icon,start,end,'end')
    el('chatError').textContent=''
-  }else el('chatError').textContent='Maximal '+settings.chatLength+' Zeichen.'
+  }else el('chatError').textContent='Maximum '+settings.chatLength+' characters.'
   input.focus()
  }
  el('smileys').append(button)
@@ -42,7 +42,7 @@ function showChat(data){
   const line=document.createElement('div'),who=document.createElement('strong')
   const mine=item.side===game.me
   if(mine)line.className='mine'
-  who.textContent=(mine?'Du':colour(item.side))+' · '
+  who.textContent=(mine?'You':colour(item.side))+' · '
   line.append(who,item.text)
   messages.append(line)
  }
@@ -52,7 +52,7 @@ el('chatForm').onsubmit=async event=>{
  event.preventDefault()
  const input=el('message'),text=input.value.trim()
  if(!text||!game?.ready||game.end||el('send').disabled)return
- if([...text].length>settings.chatLength){el('chatError').textContent='Maximal '+settings.chatLength+' Zeichen.';return}
+ if([...text].length>settings.chatLength){el('chatError').textContent='Maximum '+settings.chatLength+' characters.';return}
  el('send').disabled=true
  el('chatError').textContent=''
  try{
@@ -62,7 +62,7 @@ el('chatForm').onsubmit=async event=>{
   if(!response.ok){el('chatError').textContent=data.error;return}
   if(input.value.trim()===text)input.value=''
   showChat(data)
- }catch{el('chatError').textContent='Versand nicht bestätigt. Bitte Verbindung prüfen.'}
+ }catch{el('chatError').textContent='Delivery unconfirmed. Check your connection.'}
  finally{el('send').disabled=false}
 }
 function board(){
@@ -78,7 +78,7 @@ function board(){
   const cell=document.createElement('button')
   cell.className=[(x+y)%2?'dark':'',g.last.slice(0,2).includes(i)?'last':'',can?'can':'',i===selected||can&&selected<0&&list[0][2]>=0?'chosen':'',move?'target':''].join(' ')
   cell.tabIndex=can||move?0:-1
-  cell.setAttribute('aria-label',String.fromCharCode(97+x)+(n-y)+(piece&&piece!==3?' '+colour(Math.sign(piece))+(Math.abs(piece)===2?' Dame':''):move?' Ziel':''))
+  cell.setAttribute('aria-label',String.fromCharCode(97+x)+(n-y)+(piece&&piece!==3?' '+colour(Math.sign(piece))+(Math.abs(piece)===2?' king':''):move?' Target':''))
   if(piece&&piece!==3)cell.innerHTML='<i class="'+(piece>0?'white':'')+'">'+(Math.abs(piece)===2?'<svg><use href="#c"/></svg>':'')+'</i>'
   cell.onclick=()=>{
    if(move)request('move',move)
@@ -97,15 +97,15 @@ function render(g){
  el('discipline').textContent=el('kind').selectedOptions[0].text
  el('invite').hidden=g.ready
  el('resign').hidden=!g.ready||!!g.end
- if(!g.ready)el('waiting').textContent=g.public?'Tisch '+id.slice(0,6).toUpperCase()+' ist in der Lobby sichtbar. Lass dieses Fenster geöffnet.':'Alte private Partie. Für die öffentliche Lobby bitte ein neues Angebot erstellen.'
+ if(!g.ready)el('waiting').textContent=g.public?'Table '+id.slice(0,6).toUpperCase()+' is visible in the lobby. Keep this window open.':'This is a private game. Create a new game to appear in the lobby.'
  el('mine').className=g.me===1?'white':''
  el('other').className=g.me===1?'':'white'
- el('you').textContent='Du · '+colour(g.me)
- el('opponent').textContent=(g.ready?'Gegner':'Freier Platz')+' · '+colour(-g.me)
+ el('you').textContent='You · '+colour(g.me)
+ el('opponent').textContent=(g.ready?'Opponent':'Open seat')+' · '+colour(-g.me)
  const count=s=>g.b.filter(p=>p!==3&&p*s>0).length
- el('home').textContent=count(g.me)+' Steine'
- el('away').textContent=count(-g.me)+' Steine'
- el('status').textContent=g.end||(!g.ready?'Warten auf Rot …':g.s!==g.me?colour(g.s)+' ist am Zug.':g.only>=0?'Mit derselben Figur weiterschlagen.':g.legal[0][2]>=0?'Du bist am Zug · Schlagpflicht':'Du bist am Zug.')
+ el('home').textContent=count(g.me)+' pieces'
+ el('away').textContent=count(-g.me)+' pieces'
+ el('status').textContent=g.end||(!g.ready?'Waiting for Red …':g.s!==g.me?colour(g.s)+' to move.':g.only>=0?'Keep capturing with the same piece.':g.legal[0][2]>=0?'Your turn · Capture required':'Your turn.')
  const log=el('history')
  log.replaceChildren()
  for(let i=0;i<g.notes.length;i+=2){
@@ -119,7 +119,7 @@ function render(g){
   el('confirmResign').close()
   el('summary').hidden=false
   el('winner').textContent=g.end
-  el('stats').textContent=(g.resigned?colour(g.resigned)+' hat aufgegeben. ':'')+Math.ceil(g.notes.length/2)+' Züge für Weiß, '+Math.floor(g.notes.length/2)+' für Rot. Übrig bleiben '+count(1)+' weiße und '+count(-1)+' rote Steine.'+(g.notes.length?' Letzter Zug: '+g.notes.at(-1):'')
+  el('stats').textContent=(g.resigned?colour(g.resigned)+' resigned. ':'')+Math.ceil(g.notes.length/2)+' moves for White, '+Math.floor(g.notes.length/2)+' for Red. Remaining pieces: '+count(1)+' white and '+count(-1)+' red.'+(g.notes.length?' Last move: '+g.notes.at(-1):'')
   el('result').showModal()
  }
 }
@@ -139,15 +139,15 @@ async function refresh(){
   previousOffers=key
   const offers=el('offers')
   offers.replaceChildren()
-  if(!data.offers.length)offers.textContent='Noch keine offene Partie. Biete die erste an!'
+  if(!data.offers.length)offers.textContent='No open games yet. Start one!'
   for(const entry of data.offers){
    const line=document.createElement('div'),label=document.createElement('span')
    const number=document.createElement('small'),button=document.createElement('button')
-   label.textContent=({de:'Deutsche Dame',int:'Internationale Dame',en:'Englische Dame'})[entry.v]
-   number.textContent='Tisch '+entry.id.slice(0,6).toUpperCase()
+   label.textContent=({de:'German checkers',int:'International draughts',en:'English checkers'})[entry.v]
+   number.textContent='Table '+entry.id.slice(0,6).toUpperCase()
    label.append(number)
    const mine=localStorage.getItem(secretKey(entry.id))
-   button.textContent=mine?'Fortsetzen':'Beitreten'
+   button.textContent=mine?'Resume':'Join'
    button.onclick=()=>{
     if(busy||id)return
     id=entry.id
@@ -159,7 +159,7 @@ async function refresh(){
   }
  }catch{
   previousOffers=null
-  el('offers').textContent='Lobby momentan nicht erreichbar. Neuer Versuch …'
+  el('offers').textContent='Lobby unavailable. Retrying …'
  }finally{
   if(!id&&!game)lobbyTimer=setTimeout(refresh,document.hidden?settings.backgroundMs:settings.lobbyMs)
  }
@@ -220,27 +220,27 @@ async function request(action,move){
    poll=false
    if(!lobby.open)lobby.showModal()
    el('offers').hidden=true
-   el('title').textContent='Partie beitreten'
-   el('intro').textContent='Du spielst Rot. Weiß beginnt.'
+   el('title').textContent='Join game'
+   el('intro').textContent='You play Red. White moves first.'
    el('kind').value=data.v
    el('kind').disabled=true
-   el('start').textContent='Als Rot beitreten'
+   el('start').textContent='Join as Red'
    el('start').disabled=false
    return
   }
   if(!data.same){
    id=data.id
    if(!game){
-    try{saveSeat()}catch{el('connection').textContent='Spielerplatz konnte nicht gespeichert werden. Diese Seite geöffnet lassen.'}
+    try{saveSeat()}catch{el('connection').textContent='Could not save your seat. Keep this page open.'}
    }
    render(data)
   }
   showChat(data)
   poll=!game.end
  }catch{
-  if(!game&&!id){returnToLobby('Erstellen fehlgeschlagen. Bitte erneut versuchen.');return}
+  if(!game&&!id){returnToLobby('Could not create game. Please try again.');return}
   delay=settings.retryMs
-  el('connection').textContent=id?'Verbindung unterbrochen. Neuer Versuch in '+settings.retryMs/1000+' Sekunden …':'Erstellen fehlgeschlagen. Bitte erneut versuchen.'
+  el('connection').textContent=id?'Connection lost. Retrying in '+settings.retryMs/1000+' seconds …':'Could not create game. Please try again.'
  }finally{
   clearTimeout(timeout)
   busy=false
@@ -254,7 +254,7 @@ async function request(action,move){
 }
 el('resign').onclick=()=>{
  if(!game?.ready||game.end)return
- el('consequence').textContent=colour(-game.me)+' gewinnt die Partie. Deine Entscheidung ist endgültig.'
+ el('consequence').textContent=colour(-game.me)+' wins the game. This cannot be undone.'
  el('confirmResign').showModal()
 }
 el('keepPlaying').onclick=()=>el('confirmResign').close()
@@ -274,7 +274,7 @@ try{
  localStorage.setItem('dame.online.check','1')
  localStorage.removeItem('dame.online.check')
  if(idPattern.test(id))request('state')
- else if(id)el('connection').textContent='Ungültiger Einladungslink.'
+ else if(id)el('connection').textContent='Invalid invitation link.'
  else{
   lobby.showModal()
   refresh()
@@ -287,4 +287,4 @@ try{
    el('resume').onclick=()=>{location.hash=last}
   }
  }
-}catch{el('connection').textContent='Bitte den lokalen Browserspeicher für diese Seite erlauben.'}
+}catch{el('connection').textContent='Allow local storage for this site.'}

@@ -1,25 +1,23 @@
 <?php
 /**
- * Datei / File: config.php
- * Erstellt / Created: 22.12.2026
- * Änderung / Change: 1.6.5 | Zentrale Einstellungen / Shared settings
- * UTF-8 ohne BOM. Zeiten in Sekunden, außer bei „Ms“ (Millisekunden).
+ * File: config.php
+ * Created: 22.12.2026
+ * Change: 1.6.6
  * UTF-8 without BOM. Times in seconds unless marked “Ms” (milliseconds).
  */
 
-// Nur Server / Server only. Leer = privater Temp-Ordner. DAME_DATA_DIR hat Vorrang.
 // Empty = private temp folder. DAME_DATA_DIR overrides the path.
 const DAME_STORAGE = '';
-const DAME_IDLE = 3600;          // Partie und Chat / Game and chat
-const DAME_SWEEP = 30;           // Bereinigungsintervall / Cleanup interval
-const DAME_ABANDONED = 300;      // Verlassene Angebote / Abandoned offers
-const DAME_OFFLINE = 30;         // Anwesenheit und Lobby / Presence and lobby
+const DAME_IDLE = 3600;          // Game and chat
+const DAME_SWEEP = 30;           // Cleanup interval
+const DAME_ABANDONED = 300;      // Abandoned offers
+const DAME_OFFLINE = 30;         // Presence and lobby
 const DAME_GAME_LIMIT = 1000;
 const DAME_USER_LIMIT = 5000;
 const DAME_CHAT_HISTORY = 50;
-const DAME_CHAT_COOLDOWN = 1;    // Pause je Spieler / Per-player delay
+const DAME_CHAT_COOLDOWN = 1;    // Per-player delay
 
-// Nur öffentliche Werte / Public values only
+// Public values only
 const DAME_PUBLIC = [
     'chatLength' => 240,
     'smileys' => ['🙂','😄','😂','😉','😍','😮','😅','😢','👍','👏','🤝','🏆'],
@@ -30,14 +28,14 @@ const DAME_PUBLIC = [
     'timeoutMs' => 10000,
     'retryMs' => 3000,
     'variant' => 'de',          // de, en, int
-    'level' => 3,               // 1 leicht / easy, 3 mittel / medium, 5 schwer / hard
-    'speed' => 950,             // 2000 langsam / slow, 950 normal, 270 schnell / fast
+    'level' => 3,               // 1 easy, 3 medium, 5 hard
+    'speed' => 950,             // 2000 slow, 950 normal, 270 fast
     'botDelayMs' => 720,
-    'boardMax' => 800,          // Pixel, mindestens / at least 260
+    'boardMax' => 800,          // at least 260
     'sound' => true,
-    'maxGames' => 50000,        // Vielfaches von 40 / Multiple of 40
-    'trainingGames' => 200,     // Vielfaches von 40 / Multiple of 40
-    'benchmarkGames' => 100,    // Gerade Zahl / Even number
+    'maxGames' => 50000,        // Multiple of 40
+    'trainingGames' => 200,     // Multiple of 40
+    'benchmarkGames' => 100,    // Even number
     'seed' => 42,
 ];
 

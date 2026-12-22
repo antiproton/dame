@@ -18,7 +18,7 @@ section{max-width:var(--boardMax,800px);width:min(100%,var(--size,608px));flex-s
 #sizeValue{float:right;color:#ffd595}
 #storageWarning{font-size:14px;color:#ffbeac}
 @media(max-width:820px){section{width:min(100%,var(--size,550px))}}
-/* 21.12.2026 · 1.4.3 · Partieübersicht / Game summary */
+/* 21.12.2026 · 1.4.3 · Game summary */
 #showResult[hidden]{display:none}
 #showResult{width:100%;margin-top:12px}
 #resultDialog{width:420px;max-height:90vh;overflow:auto}
@@ -33,7 +33,7 @@ section{max-width:var(--boardMax,800px);width:min(100%,var(--size,608px));flex-s
 #resultShade:not([hidden]){position:fixed;inset:0;background:#100811b8;z-index:9998}
 #resultShade:not([hidden]) + #resultDialog[open]{display:block;position:fixed;inset:0;margin:auto;height:fit-content;z-index:9999}
 #resultDialog:not([open]){display:none}
-/* 22.12.2026 · 1.6.3 · Anwesenheit / Presence */
+/* 22.12.2026 · 1.6.3 · Presence */
 .presence{display:flex;justify-content:center;align-items:center;gap:6px 20px;flex-wrap:wrap;font-size:14px;color:#dfcbc6;margin:8px auto 14px;padding:0 6px}
 .presence span{white-space:nowrap}
 .presence b{font-variant-numeric:tabular-nums;color:#ffd595;margin-left:3px}

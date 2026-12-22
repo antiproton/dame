@@ -1,22 +1,23 @@
 <?php
 /**
- * Datei / File: online.php
- * Zweck / Purpose: Offene Partien / Public games
- * Änderung / Change: 22.12.2026 | 1.6.1 | Lobby
- * Erstellt / Created: 22.12.2026
- * Änderung / Change: 22.12.2026 | 1.6.0 | Erste Fassung / First release
- * Änderung / Change: 22.12.2026 | 1.6.2 | Online aufgeben / Online resignation
- * Änderung / Change: 22.12.2026 | 1.6.3 | Anwesenheit / Presence
- * Änderung / Change: 22.12.2026 | 1.6.4 | Partiechat und Löschfrist / Game chat and expiry
- * Änderung / Change: 22.12.2026 | 1.6.5 | Konfiguration / Configuration
+ * File: online.php
+ * Purpose: Public games
+ * Change: 22.12.2026 | 1.6.1 | Lobby
+ * Created: 22.12.2026
+ * Change: 22.12.2026 | 1.6.0 | First release
+ * Change: 22.12.2026 | 1.6.2 | Online resignation
+ * Change: 22.12.2026 | 1.6.3 | Presence
+ * Change: 22.12.2026 | 1.6.4 | Game chat and expiry
+ * Change: 22.12.2026 | 1.6.5 | Configuration
+ * Change: 22.12.2026 | 1.6.6 | English interface and documentation
  */
 require_once __DIR__.'/version.php';
 require_once __DIR__.'/config.php';
 header('Cache-Control: no-store');
 header('Referrer-Policy: no-referrer');
 ?>
-<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Online-Partie · Dame</title><script>window.dameConfig=<?= dameSettings() ?>;</script>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Online game · Dame</title><script>window.dameConfig=<?= dameSettings() ?>;</script>
 <link rel="stylesheet" href="css/dame.css?v=<?= DAME_VERSION ?>">
 <style>
 header{flex-wrap:wrap;gap:12px}a,#status{color:#ffd595}a{text-decoration:none}
@@ -43,48 +44,48 @@ input{width:100%;padding:10px;background:#1b1116;color:inherit;border:1px solid 
 #chatError:empty{display:none}
 </style>
 <svg style="display:none"><symbol id="c" viewBox="0 0 24 24"><path d="M4 17 2 6l6 5 4-8 4 8 6-5-2 11Z M5 21h14"/></symbol></svg>
-<header><h1><svg><use href="#c"/></svg>Dame · Online</h1><a href="index.php">← Lokales Spiel</a><a href="online.php">Zur Lobby</a></header>
-<div class="presence" data-presence title="Online zählt Browserprofile. Aktiv sind Partien mit zwei anwesenden Spielern.">
-<span>Online <b data-online>–</b></span><span>Aktive Partien <b data-active>–</b></span><span>Wartende Spieler <b data-waiting>–</b></span>
+<header><h1><svg><use href="#c"/></svg>Dame · Online</h1><a href="index.php">← Local game</a><a href="online.php">Lobby</a></header>
+<div class="presence" data-presence title="Online counts browser profiles. Active games have both players present.">
+<span>Online <b data-online>–</b></span><span>Active games <b data-active>–</b></span><span>Waiting players <b data-waiting>–</b></span>
 </div>
 <p id="connection" role="alert"></p>
 <dialog id="lobby" aria-labelledby="title">
-<h2 id="title">Offene Partien</h2>
-<div class="presence" data-presence title="Online zählt Browserprofile. Aktiv sind Partien mit zwei anwesenden Spielern.">
-<span>Online <b data-online>–</b></span><span>Aktive Partien <b data-active>–</b></span><span>Wartende Spieler <b data-waiting>–</b></span>
+<h2 id="title">Open games</h2>
+<div class="presence" data-presence title="Online counts browser profiles. Active games have both players present.">
+<span>Online <b data-online>–</b></span><span>Active games <b data-active>–</b></span><span>Waiting players <b data-waiting>–</b></span>
 </div>
-<div id="offers">Suche nach offenen Partien …</div>
+<div id="offers">Looking for open games …</div>
 <p id="lobbyError" role="alert"></p>
-<h3>Eigene Partie anbieten</h3>
-<p id="intro">Du spielst Weiß. Jeder Besucher dieser Lobby kann als Rot beitreten.</p>
-<label for="kind">Variante</label>
-<select id="kind"><option value="de">Deutsche Dame · 8×8</option><option value="int">Internationale Dame · 10×10</option><option value="en">Englische Dame · 8×8</option></select>
-<button class="gold" id="start" disabled>Öffentlich anbieten</button>
-<button id="resume" hidden>Letzte Partie öffnen</button>
-<p>Zum Weiterspielen denselben Browser und dieselbe Webadresse verwenden. Der Platz ist an die gespeicherten Browserdaten gebunden.</p>
-<a href="index.php">← Zurück zum lokalen Spiel</a></dialog>
+<h3>Host a game</h3>
+<p id="intro">You play White. Anyone in this lobby can join as Red.</p>
+<label for="kind">Variant</label>
+<select id="kind"><option value="de">German checkers · 8×8</option><option value="int">International draughts · 10×10</option><option value="en">English checkers · 8×8</option></select>
+<button class="gold" id="start" disabled>Create public game</button>
+<button id="resume" hidden>Resume last game</button>
+<p>Return using the same browser and site address. Your seat is linked to your browser data.</p>
+<a href="index.php">← Back to local game</a></dialog>
 <main id="match" hidden><section>
 <div class="player"><i id="other"></i><span id="opponent"></span><small id="away"></small></div>
 <div id="board"></div>
 <div class="player"><i id="mine"></i><span id="you"></span><small id="home"></small></div>
 </section><aside><article>
 <h2 id="discipline"></h2><p id="status" role="status"></p>
-<div id="invite"><p id="waiting">Dein Angebot ist in der Lobby sichtbar. Lass dieses Fenster geöffnet.</p>
-<button id="cancel">Angebot zurückziehen</button></div>
-<button id="resign" hidden>Aufgeben</button>
-<button id="summary" hidden>Partieübersicht</button>
-</article><article id="chatBox" hidden><h2>Partiechat</h2>
-<div id="messages" role="log" aria-label="Nachrichten"></div>
-<form id="chatForm"><input id="message" aria-label="Nachricht" placeholder="Nachricht …"  autocomplete="off" required><button id="send">Senden</button></form>
+<div id="invite"><p id="waiting">Your game is visible in the lobby. Keep this window open.</p>
+<button id="cancel">Withdraw offer</button></div>
+<button id="resign" hidden>Resign</button>
+<button id="summary" hidden>Game summary</button>
+</article><article id="chatBox" hidden><h2>Game chat</h2>
+<div id="messages" role="log" aria-label="Messages"></div>
+<form id="chatForm"><input id="message" aria-label="Message" placeholder="Message …"  autocomplete="off" required><button id="send">Send</button></form>
 <small id="chatError" role="alert"></small>
 <div id="smileys" role="group" aria-label="Smileys"></div></article>
-<article><h2>Zugverlauf</h2><div id="history"></div></article></aside></main>
+<article><h2>Move history</h2><div id="history"></div></article></aside></main>
 <dialog id="confirmResign" aria-labelledby="question">
-<h2 id="question">Partie aufgeben?</h2>
+<h2 id="question">Resign this game?</h2>
 <p id="consequence"></p>
-<div class="row"><button id="keepPlaying" autofocus>Weiterspielen</button><button id="confirmLoss">Aufgeben</button></div>
+<div class="row"><button id="keepPlaying" autofocus>Keep playing</button><button id="confirmLoss">Resign</button></div>
 </dialog>
-<dialog id="result"><h2 id="winner"></h2><p id="stats"></p><button class="gold" id="closeResult">Brett ansehen</button></dialog>
+<dialog id="result"><h2 id="winner"></h2><p id="stats"></p><button class="gold" id="closeResult">View board</button></dialog>
 <footer>Dame · Version <?= DAME_VERSION ?> · Online</footer>
 <script src="online/presence.js?v=<?= DAME_VERSION ?>"></script>
 <script src="online/game.js?v=<?= DAME_VERSION ?>"></script></html>

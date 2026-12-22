@@ -1,5 +1,5 @@
 <?php
-/** 22.12.2026 · 1.6.4 · Inaktive Partien und Chat löschen / Remove idle games and chat */
+/** 22.12.2026 · 1.6.4 · Remove idle games and chat */
 require_once dirname(__DIR__).'/config.php';
 function purgeGames(string $dir, int $cutoff): int {
     $count=0;

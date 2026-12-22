@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict')
 const fs=require('node:fs')
 const load=file=>fs.readFileSync(require('node:path').join(__dirname,file),'utf8')
-const {tournament,estimate}=new Function(load('../js/regeln.js')+load('../bots/suche.js')+load('turnier.js')+';return {tournament,estimate}')()
+const {tournament,estimate}=new Function(load('../js/rules.js')+load('../bots/search.js')+load('tournament.js')+';return {tournament,estimate}')()
 const {pair}=tournament()
 const A={id:'A',depth:3,ms:0},B={id:'B',depth:3,ms:0}
 const cfg={seed:42,bots:[B,A]}
@@ -21,7 +21,7 @@ for(let i=0;i<50;i++){
 assert.equal(totals.reduce((a,b)=>a+b),100)
 console.log('Seed 42, B / A / draws:',totals)
 // Confirm that A matches the original engine with identical random draws.
-const reference=new Function('Math',load('../js/regeln.js')+load('reference.js')+';return {choose,moves,after}')
+const reference=new Function('Math',load('../js/rules.js')+load('reference.js')+';return {choose,moves,after}')
 const engine=tournament()
 const math=Object.create(Math)
 math.random=engine.randomStream(88)

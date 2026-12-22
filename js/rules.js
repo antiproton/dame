@@ -52,7 +52,7 @@ function after(g,[a,t,k]){
  return {b,s:more?s:-s,only:more?t:-1,q:k>=0||crown?0:g.q+1}
 }
 
-// 21.12.2026 · Hausregel / House rule: neither king can capture immediately.
+// 21.12.2026 · House rule: neither king can capture immediately.
 function kingDraw(g,legal){
  if(g.only>=0||!g.b.includes(2)||!g.b.includes(-2))return false
  let count=0

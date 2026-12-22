@@ -12,9 +12,9 @@ selector.onchange=()=>location.search='?v='+selector.value
 document.documentElement.style.setProperty('--side',side)
 if(international||variant==='en'){
  const paragraphs=document.querySelectorAll('#rules p')
- paragraphs[0].textContent='Weiß beginnt unten. Einfache Steine ziehen ein Feld diagonal vorwärts und schlagen '+(international?'vorwärts und rückwärts.':'vorwärts.')
- paragraphs[1].textContent='Schlagen und Weiterschlagen sind Pflicht. '+(international?'Wähle die Folge mit den meisten geschlagenen Steinen. Geschlagene Steine blockieren bis zum Zugende.':'Bei mehreren Schlagfolgen wählst du frei.')
- paragraphs[2].textContent='Wer den Zug am gegnerischen Rand beendet, wird Dame. Damen '+(international?'ziehen diagonal beliebig weit und dürfen hinter dem Gegner auf jedem freien Feld bis zum nächsten Hindernis landen.':'ziehen ein Feld diagonal in beide Richtungen und überspringen direkt benachbarte Gegner.')
+ paragraphs[0].textContent='White starts at the bottom and moves first. Men move one square diagonally forward and capture '+(international?'forward and backward.':'forward only.')
+ paragraphs[1].textContent='Captures and follow-up jumps are mandatory. '+(international?'Choose a sequence that captures the most pieces. Captured pieces block the board until the turn ends.':'Choose any available capture sequence.')
+ paragraphs[2].textContent='A man ending its turn on the far rank becomes a king. Kings '+(international?'move any distance diagonally and can land on any empty square beyond a captured piece up to the next obstacle.':'move one square diagonally in either direction and jump adjacent opponents.')
 }
 let g,historyList,notes,ms,sel,last,duel=false,paused=false,timer,end
 function mode(v){if(v!==duel){duel=v;resetGame()}}
@@ -26,7 +26,7 @@ let audioCtx, enabled=defaults?.sound??true
 const soundButton=document.getElementById('sound')
 try{const saved=localStorage.getItem('dame.sound');if(saved)enabled=saved==='on'}catch{}
 function soundLabel(){
- soundButton.textContent=enabled?'Ton an':'Ton aus'
+ soundButton.textContent=enabled?'Sound on':'Sound off'
  soundButton.setAttribute('aria-pressed',String(enabled))
 }
 soundLabel()
@@ -65,7 +65,7 @@ function play(m){
  if(g.only<0){historyList.push({g,last});notes.push(nameOf(m[0]))}
  notes[notes.length-1]+=(m[2]<0?'–':'×')+nameOf(m[1])
  g=after(g,m);sel=g.only;last=m;draw()
- if(end)end==='Remis'?tone(440,440):tone(523,659,784,1047)
+ if(end)end==='Draw'?tone(440,440):tone(523,659,784,1047)
  else if(Math.abs(before)<Math.abs(g.b[m[1]]))tone(523,784,1047)
  else if(m[2]>=0)tone(340,190)
  else tone(260)
@@ -81,7 +81,7 @@ function clickCell(i){
  if(m)return play(m)
  if(g.only<0){sel=ms.some(x=>x[0]===i)&&i!==sel?i:-1;draw()}
 }
-// 21.12.2026 · 1.4.3 · Partieübersicht / Game summary
+// 21.12.2026 · 1.4.3 · Game summary
 const summary=document.getElementById('resultDialog')
 const showResultButton=document.getElementById('showResult')
 const shade=document.getElementById('resultShade')
@@ -112,14 +112,14 @@ document.getElementById('reviewGame').onclick=closeResult
 document.getElementById('restartGame').onclick=()=>{closeResult();resetGame()}
 function displayResult(repeat,kings){
  const set=(id,value)=>{document.getElementById(id).textContent=value}
- const loser=g.s>0?'Weiß':'Rot'
- const names={de:'Deutsche Dame',en:'Englische Dame',int:'Internationale Dame'}
- set('matchType',(names[variant]||names.de)+' · '+(duel?'Bot vs. Bot':'Mensch vs. Bot'))
- set('resultTitle',kings?'Remis – Dame gegen Dame':end)
+ const loser=g.s>0?'White':'Red'
+ const names={de:'German checkers',en:'English checkers',int:'International draughts'}
+ set('matchType',(names[variant]||names.de)+' · '+(duel?'Bot vs. Bot':'Human vs. Bot'))
+ set('resultTitle',kings?'Draw – King vs. king':end)
  set('reason',!ms.length
-  ?loser+(g.b.some(p=>p*g.s>0)?' kann nicht mehr ziehen.':' hat keine Steine mehr.')
-  :kings?'Keine der beiden Damen kann sofort schlagen.'
-  :repeat?'Dieselbe Stellung trat dreimal mit derselben Zugfarbe auf.':'80 Halbzüge ohne Schlag oder Beförderung.')
+  ?loser+(g.b.some(p=>p*g.s>0)?' has no legal moves.':' has no pieces left.')
+  :kings?'Neither king can capture immediately.'
+  :repeat?'The same position occurred three times with the same side to move.':'80 turns without a capture or promotion.')
  const stats=document.getElementById('resultStats')
  stats.replaceChildren()
  function line(label,measure){
@@ -131,11 +131,11 @@ function displayResult(repeat,kings){
   }
   stats.append(tr)
  }
- line('Züge',s=>historyList.filter(h=>h.g.s===s).length)
- line('Geschlagen',s=>notes.reduce((n,m,i)=>n+(historyList[i].g.s===s?m.split('×').length-1:0),0))
- line('Steine übrig',s=>g.b.filter(p=>p*s>0).length)
- line('Davon Damen',s=>g.b.filter(p=>p===2*s).length)
- set('lastMove',notes.length?'Letzter Zug · '+notes[notes.length-1]:'')
+ line('Moves',s=>historyList.filter(h=>h.g.s===s).length)
+ line('Captures',s=>notes.reduce((n,m,i)=>n+(historyList[i].g.s===s?m.split('×').length-1:0),0))
+ line('Pieces left',s=>g.b.filter(p=>p*s>0).length)
+ line('Kings remaining',s=>g.b.filter(p=>p===2*s).length)
+ set('lastMove',notes.length?'Last move · '+notes[notes.length-1]:'')
  openResult()
 }
 function draw(){
@@ -144,36 +144,36 @@ function draw(){
  let repeat=g.only<0&&historyList.filter(h=>h.g.s===g.s&&h.g.b.join()==g.b.join()).length>=2
  const kings=kingDraw(g,ms)
  const previousEnd=end
- end=!ms.length?(g.s>0?'Rot':'Weiß')+' gewinnt!':kings||repeat||g.q>=80?'Remis':''
+ end=!ms.length?(g.s>0?'Red':'White')+' wins!':kings||repeat||g.q>=80?'Draw':''
  let auto=duel||g.s<0
  human.className=duel?'':'on';bots.className=duel?'on':''
  tempo.hidden=!duel
  undo.disabled=!historyList.length;pause.disabled=!!end
- pause.textContent=paused?'Weiter':'Pause'
- red.textContent='Bot · Rot';ivory.textContent=(duel?'Bot':'Du')+' · Weiß'
- rc.textContent=g.b.filter(p=>p<0).length+' Steine';wc.textContent=g.b.filter(p=>p>0&&p!==3).length+' Steine'
- rt.textContent=!end&&!paused&&g.s<0?'Am Zug':'';wt.textContent=!end&&!paused&&g.s>0?'Am Zug':''
- hint.textContent=end||(paused?'Partie pausiert':auto?'Bot berechnet den nächsten Zug …':g.only>=0?'Mit demselben Stein weiterschlagen.':sel>=0?'Wähle ein markiertes Zielfeld.':ms[0][2]>=0?'Schlagpflicht – wähle einen markierten Stein.':'Wähle einen weißen Stein.')
+ pause.textContent=paused?'Resume':'Pause'
+ red.textContent='Bot · Red';ivory.textContent=(duel?'Bot':'You')+' · White'
+ rc.textContent=g.b.filter(p=>p<0).length+' pieces';wc.textContent=g.b.filter(p=>p>0&&p!==3).length+' pieces'
+ rt.textContent=!end&&!paused&&g.s<0?'To move':'';wt.textContent=!end&&!paused&&g.s>0?'To move':''
+ hint.textContent=end||(paused?'Game paused':auto?'Bot is thinking …':g.only>=0?'Continue capturing with the same piece.':sel>=0?'Choose a highlighted square.':ms[0][2]>=0?'Capture required. Select a highlighted piece.':'Select a white piece.')
  board.replaceChildren()
  g.b.forEach((p,i)=>{
  if(p===3)p=0
  let el=document.createElement('button'),can=ms.some(m=>m[0]===i),target=!auto&&ms.some(m=>m[0]===sel&&m[1]===i)
  el.className=[(i%side+row(i))%2?'dark':'',last.slice(0,2).includes(i)?'last':'',i===sel||!auto&&sel<0&&can&&ms[0][2]>=0?'chosen':'',target?'target':'',can&&!auto?'can':''].join(' ')
- el.setAttribute('aria-label',nameOf(i)+(p?(p>0?' Weiß':' Rot')+(Math.abs(p)==2?' Dame':''):target?' Ziel':''))
+ el.setAttribute('aria-label',nameOf(i)+(p?(p>0?' White':' Red')+(Math.abs(p)==2?' king':''):target?' Target':''))
  el.tabIndex=!auto&&(can||target)?0:-1
  el.onclick=()=>clickCell(i)
  if(p)el.innerHTML='<i class="'+(p>0?'white':'')+'">'+(Math.abs(p)==2?'<svg><use href="#c"/></svg>':'')+'</i>'
  board.append(el)
  })
- count.textContent=notes.length+(notes.length===1?' Zug':' Züge')
- log.innerHTML=notes.length?'':'<p>Noch keine Züge</p>'
+ count.textContent=notes.length+(notes.length===1?' Move':' Moves')
+ log.innerHTML=notes.length?'':'<p>No moves yet</p>'
  for(let i=0;i<notes.length;i+=2)log.innerHTML+='<div><span>'+(1+i/2)+'.</span><b>'+notes[i]+'</b><span>'+(notes[i+1]||'')+'</span></div>'
  log.scrollTop=log.scrollHeight
  saveGame()
  showResultButton.hidden=!end
  if(end&&!previousEnd)displayResult(repeat,kings)
  if(!end)closeResult()
- if(!end&&!paused&&auto)timer=setTimeout(()=>play((g.s===1?weissBot:rotBot)(g,ms,+level.value)),duel?+speed.value:(defaults?.botDelayMs??720))
+ if(!end&&!paused&&auto)timer=setTimeout(()=>play((g.s===1?whiteBot:redBot)(g,ms,+level.value)),duel?+speed.value:(defaults?.botDelayMs??720))
 }
 const slot=variant==='de'?'dame.game.v1':'dame.game.v1.'+variant
 const slider=document.getElementById('sizeSlider')

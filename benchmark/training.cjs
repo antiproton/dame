@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict')
 const read=p=>require('node:fs').readFileSync(require('node:path').join(__dirname,p),'utf8')
-const source=['../js/regeln.js','../bots/suche.js','turnier.js','lernen.js'].map(read).join('\n')
+const source=['../js/rules.js','../bots/search.js','tournament.js','learning.js'].map(read).join('\n')
 const api=new Function(source+';return {beginTraining,recordPair,trainingPair,workerSource,parameters}')()
 const {beginTraining,recordPair,trainingPair,workerSource,parameters}=api
 assert.throws(()=>beginTraining('en',50040,42))

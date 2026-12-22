@@ -29,17 +29,17 @@ module.exports=async(page,base)=>{
  const r=client(page,base)
  await r.evalJS('refresh()')
  assert(r.els.lobby.open)
- assert.equal(r.els.offers.children[0].children[1].textContent,'Beitreten')
+ assert.equal(r.els.offers.children[0].children[1].textContent,'Join')
  await r.els.offers.children[0].children[1].onclick()
  assert(!r.els.lobby.open)
  await w.evalJS("request('state')")
- w.els.message.value='Hallo <b>Rot</b>'
+ w.els.message.value='Hello <b>Red</b>'
  w.els.message.selectionStart=w.els.message.selectionEnd=5
  w.els.smileys.children[0].onclick()
- assert.equal(w.els.message.value,'Hallo🙂 <b>Rot</b>')
+ assert.equal(w.els.message.value,'Hello🙂 <b>Red</b>')
  await w.els.chatForm.onsubmit({preventDefault(){}})
  await r.evalJS("request('state')")
- assert.equal(r.els.messages.children[0].children[1],'Hallo🙂 <b>Rot</b>')
+ assert.equal(r.els.messages.children[0].children[1],'Hello🙂 <b>Red</b>')
  assert.equal(w.els.message.value,'')
  const [a,t]=w.evalJS('game.legal[0]')
  await w.evalJS("request('state')")
@@ -65,8 +65,8 @@ module.exports=async(page,base)=>{
  await reload.evalJS("request('state')")
  for(const c of [r,reload]){
   assert(c.els.result.open&&c.els.resign.hidden)
-  assert.equal(c.els.winner.textContent,'Weiß gewinnt!')
-  assert(c.els.stats.textContent.includes('Rot hat aufgegeben.'))
+  assert.equal(c.els.winner.textContent,'White wins!')
+  assert(c.els.stats.textContent.includes('Red resigned.'))
  }
  console.log('Both clients + reload + resignation OK')
 }

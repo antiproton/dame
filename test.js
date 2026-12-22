@@ -4,7 +4,7 @@ const vm = require('node:vm')
 const html = fs.readFileSync(path.join(__dirname, 'index.php'), 'utf8')
 const files = [...html.matchAll(/<script src="([^"]+)"><\/script>/g)].map(m=>m[1].split("?")[0])
 const engine = files.slice(0,-1).map(file=>fs.readFileSync(path.join(__dirname,file),'utf8')).join('\n')
-const {moves,after,kingDraw,weissBot,rotBot} = vm.runInNewContext(engine + '\n;({moves,after,kingDraw,weissBot,rotBot})')
+const {moves,after,kingDraw,whiteBot,redBot} = vm.runInNewContext(engine + '\n;({moves,after,kingDraw,whiteBot,redBot})')
 const assert=require('assert')
 let b=Array(64).fill(0);b[40]=1;b[33]=-1;b[19]=-1;b[46]=1
 assert.deepEqual(moves(b,1),[[40,26,33]])
@@ -17,7 +17,7 @@ for(let i=0;i<500;i++){
 let m=moves(g.b,g.s,g.only),key=g.b.join()+g.s
 if(!i)assert.equal(m.length,7)
 if(!m.length||kingDraw(g,m)||g.q>=80||(seen[key]=(seen[key]||0)+1)>=3){console.log(j,i);break}
-g=after(g,(g.s===1?weissBot:rotBot)(g,m,j===0?5:3));assert(i<499)
+g=after(g,(g.s===1?whiteBot:redBot)(g,m,j===0?5:3));assert(i<499)
 }}
 for(const v of ['en','int']){
  const api=vm.runInNewContext(engine+'\n;({moves,after,side})',{location:{pathname:'/',search:'?v='+v},URLSearchParams})

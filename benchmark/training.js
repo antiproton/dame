@@ -1,6 +1,6 @@
 'use strict'
 const field=id=>document.getElementById(id)
-const labels={advance:'Vormarsch',centre:'Zentrum',support:'Deckung',guard:'Grundreihe',race:'Weg zur Dame',kingCentre:'Dame im Zentrum',pressure:'Endspieldruck'}
+const labels={advance:'Advancement',centre:'Center',support:'Support',guard:'Back rank',race:'Promotion race',kingCentre:'King centralization',pressure:'Endgame pressure'}
 const kind=field('kind')
 const storageSlot=()=> 'dame.training.v1.'+kind.value
 let state=null,worker=null
@@ -9,7 +9,7 @@ function save(){
  try{
   localStorage.setItem(storageSlot(),JSON.stringify(state))
   field('storage').textContent=''
- }catch{field('storage').textContent='Speicherung fehlgeschlagen. Bitte JSON sichern.'}
+ }catch{field('storage').textContent='Could not save. Export JSON.'}
 }
 function loadTraining(){
  state=null
@@ -20,7 +20,7 @@ function loadTraining(){
    field('games').value=old.games
    field('seed').value=old.stopped||old.n===old.games?(old.seed+1)>>>0:old.seed
   }
- }catch{field('storage').textContent='Gespeicherter Lauf nicht verfügbar.'}
+ }catch{field('storage').textContent='Saved run unavailable.'}
  field('backLink').href='index.php?v='+kind.value
  renderTraining()
 }
@@ -30,14 +30,14 @@ function renderTraining(){
  const best=t?.best||active||parameters(),candidate=pending?proposal(t):null
  const total=pending?t.games:t?.games||+field('games').value
  const n=t?.n||0
- field('status').textContent=worker?'Training läuft':pending?'Pausiert':t?.stopped?'Beendet':t?'Abgeschlossen':'Bereit'
+ field('status').textContent=worker?'Training in progress':pending?'Paused':t?.stopped?'Finished':t?'Complete':'Ready'
  field('progress').max=total||40
  field('progress').value=n
- field('counter').textContent=n+' / '+total+' Partien'
- field('accepted').textContent=(t?.rounds.filter(r=>r.accepted).length||0)+' Änderungen übernommen'
- field('detail').textContent=pending?'Runde '+(t.rounds.length+1)+' · Test '+t.scores[0]+'/20 · Kontrolle '+t.scores[1]+'/20':''
+ field('counter').textContent=n+' / '+total+' Games'
+ field('accepted').textContent=(t?.rounds.filter(r=>r.accepted).length||0)+' changes accepted'
+ field('detail').textContent=pending?'Round '+(t.rounds.length+1)+' · Test '+t.scores[0]+'/20 · Validation '+t.scores[1]+'/20':''
  const last=t?.rounds.at(-1)
- field('last').textContent=last?'Letzte Runde · '+last.scores.join(' und ')+' von je 20 Punkten · '+(last.accepted?'übernommen':'verworfen'):''
+ field('last').textContent=last?'Last round · '+last.scores.join(' and ')+' points out of 20 each · '+(last.accepted?'accepted':'rejected'):''
  field('weights').replaceChildren()
  for(const [key,value] of Object.entries(parameters())){
   const tr=field('weights').insertRow()
@@ -46,13 +46,13 @@ function renderTraining(){
  kind.disabled=!!worker
  field('options').disabled=!!pending
  field('start').disabled=!!pending
- field('start').textContent=t?'Neuer Lauf':'Training starten'
+ field('start').textContent=t?'New run':'Start training'
  field('pause').disabled=field('stop').disabled=!pending
- field('pause').textContent=worker?'Pause':'Fortsetzen'
+ field('pause').textContent=worker?'Pause':'Resume'
  field('export').disabled=!t
  field('apply').disabled=!!worker||!t?.rounds.length
  field('reset').disabled=!!worker||!active
- field('model').textContent=active?(JSON.stringify(active)===JSON.stringify(best)?'Gelerntes Modell aktiv':'Früheres Modell aktiv'):'Standardmodell aktiv'
+ field('model').textContent=active?(JSON.stringify(active)===JSON.stringify(best)?'Trained model active':'Previous model active'):'Default model active'
 }
 function pauseTraining(){
  worker?.terminate()
@@ -78,13 +78,13 @@ function runTraining(){
   current.onerror=()=>{
    if(current!==worker)return
    pauseTraining()
-   field('storage').textContent='Berechnung unterbrochen. Der letzte Stand bleibt erhalten.'
+   field('storage').textContent='Calculation interrupted. Progress retained.'
   }
   renderTraining()
   next()
  }catch{
   pauseTraining()
-  field('storage').textContent='Training konnte nicht gestartet werden.'
+  field('storage').textContent='Could not start training.'
  }
 }
 kind.onchange=loadTraining
@@ -100,11 +100,11 @@ field('pause').onclick=()=>worker?pauseTraining():runTraining()
 field('stop').onclick=()=>{state.stopped=true;pauseTraining()}
 field('apply').onclick=()=>{
  try{localStorage.setItem(modelKey(kind.value),JSON.stringify(state.best));renderTraining()}
- catch{field('storage').textContent='Aktivierung fehlgeschlagen.'}
+ catch{field('storage').textContent='Activation failed.'}
 }
 field('reset').onclick=()=>{
  try{localStorage.removeItem(modelKey(kind.value));renderTraining()}
- catch{field('storage').textContent='Zurücksetzen fehlgeschlagen.'}
+ catch{field('storage').textContent='Reset failed.'}
 }
 field('export').onclick=()=>{
  const link=document.createElement('a')

@@ -1,5 +1,5 @@
 <?php
-/** Dame 1.6.0 · 22.12.2026 · Serverregeln / Server rules */
+/** Dame 1.6.0 · 22.12.2026 · Server rules */
 function legal(array $b, int $s, string $v, int $only=-1, &$depth=null): array {
     $intl=$v==='int';
     $n=$intl?10:8;
@@ -42,12 +42,12 @@ function finishTurn(&$g){
     $key=implode(',',$b).':'.$s;
     $count=($g['seen'][$key]??0)+1;
     $g['seen'][$key]=$count;
-    if(!$g['legal']) $g['end']=$s===1?'Rot gewinnt!':'Weiß gewinnt!';
+    if(!$g['legal']) $g['end']=$s===1?'Red wins!':'White wins!';
     elseif(count(array_filter($b))===2 && in_array(2,$b,true)&&in_array(-2,$b,true)
         && $g['legal'][0][2]<0 && (legal($b,-$s,$v)[0][2]??0)<0)
-        $g['end']='Remis – Dame gegen Dame';
-    elseif($count>=3) $g['end']='Remis – dreifache Wiederholung';
-    elseif($g['q']>=80) $g['end']='Remis – 80 Halbzüge';
+        $g['end']='Draw – King vs. king';
+    elseif($count>=3) $g['end']='Draw – Threefold repetition';
+    elseif($g['q']>=80) $g['end']='Draw – 80 turns';
 }
 function initialGame($v){
     $n=$v==='int'?10:8; $b=[];

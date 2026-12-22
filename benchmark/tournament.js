@@ -57,7 +57,7 @@ function tournament(){
    history.push(key(initial))
    do{
     const list=moves(initial.b,initial.s,initial.only)
-    if(!list.length)throw Error('Ungültige Eröffnung')
+    if(!list.length)throw Error('Invalid opening')
     const m=list[Math.floor(rng()*list.length)]
     book.push(m.slice(0,2))
     initial=after(initial,m)
@@ -98,7 +98,7 @@ function work(){
 }
 
 function workerSource(v){
- if(!['de','en','int'].includes(v))throw Error('Variante')
+ if(!['de','en','int'].includes(v))throw Error('Variant')
  const setup="const variant='"+v+"',international=variant==='int',side=international?10:8;"
  return setup+'const row='+row.toString()+';'+
   [moves,after,kingDraw,mobile,parameters,positionValue,strategy,tournament,work].join('\n')+'\nwork()'

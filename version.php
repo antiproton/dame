@@ -10,5 +10,6 @@
  * Änderung / Change: 21.12.2026 | 1.4.5 | Ergebnisfenster und Cache / Result dialog and cache
  * Änderung / Change: 21.12.2026 | 1.5.0 | Bot-Training / Bot training
  * Änderung / Change: 22.12.2026 | 1.6.0 | Online-Partien / Online games
+ * Änderung / Change: 22.12.2026 | 1.6.1 | Öffentliche Lobby / Public lobby
  */
-const DAME_VERSION = '1.6.0';
+const DAME_VERSION = '1.6.1';

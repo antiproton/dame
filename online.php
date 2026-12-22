@@ -1,7 +1,8 @@
 <?php
 /**
  * Datei / File: online.php
- * Zweck / Purpose: Zwei Menschen per Einladung / Two players by invitation
+ * Zweck / Purpose: Offene Partien / Public games
+ * Änderung / Change: 22.12.2026 | 1.6.1 | Lobby
  * Erstellt / Created: 22.12.2026
  * Änderung / Change: 22.12.2026 | 1.6.0 | Erste Fassung / First release
  */
@@ -14,33 +15,41 @@ header('Referrer-Policy: no-referrer');
 <link rel="stylesheet" href="css/dame.css?v=<?= DAME_VERSION ?>">
 <style>
 header{flex-wrap:wrap;gap:12px}a,#status{color:#ffd595}a{text-decoration:none}
-#lobby{max-width:480px;margin:6vh auto}p{line-height:1.55;color:#ebd5ce}
+#lobby{width:500px;max-width:94vw;max-height:92vh;overflow:auto}
+#lobby::backdrop{background:#160b10dc}
+#offers{max-height:28vh;overflow:auto;margin:12px 0}
+#offers div{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid #ffffff20}
+#offers button{color:#ffd595}#offers small{display:block;color:#dfcbc6}
+#lobby h2{margin-bottom:10px}#lobby h3{margin:18px 0 0}
+#lobbyError{color:#ffbeac}#lobby .gold{margin-top:12px}p{line-height:1.55;color:#ebd5ce}
 input{width:100%;padding:10px;background:#1b1116;color:inherit;border:1px solid #ffffff30;border-radius:8px}
 #connection{color:#ffd595;text-align:center}#board button{cursor:default}#board .can,#board .target{cursor:pointer}
 #copy,#resume{width:100%;margin-top:10px}#status{line-height:1.45}#history{max-height:160px;overflow:auto;line-height:1.8}
 #match{--size:min(94vw,610px,72vh)}#lobby select{margin-top:8px}
 </style>
 <svg style="display:none"><symbol id="c" viewBox="0 0 24 24"><path d="M4 17 2 6l6 5 4-8 4 8 6-5-2 11Z M5 21h14"/></symbol></svg>
-<header><h1><svg><use href="#c"/></svg>Dame · Online</h1><a href="index.php">← Lokales Spiel</a><a href="online.php">Neue Online-Partie</a></header>
+<header><h1><svg><use href="#c"/></svg>Dame · Online</h1><a href="index.php">← Lokales Spiel</a><a href="online.php">Zur Lobby</a></header>
 <p id="connection" role="alert"></p>
-<main id="lobby"><article>
-<h2 id="title">Zu zweit spielen</h2>
-<p id="intro">Du spielst Weiß und beginnst. Schicke den Einladungslink anschließend an deinen Mitspieler.</p>
+<dialog id="lobby" aria-labelledby="title">
+<h2 id="title">Offene Partien</h2>
+<div id="offers">Suche nach offenen Partien …</div>
+<p id="lobbyError" role="alert"></p>
+<h3>Eigene Partie anbieten</h3>
+<p id="intro">Du spielst Weiß. Jeder Besucher dieser Lobby kann als Rot beitreten.</p>
 <label for="kind">Variante</label>
 <select id="kind"><option value="de">Deutsche Dame · 8×8</option><option value="int">Internationale Dame · 10×10</option><option value="en">Englische Dame · 8×8</option></select>
-<button class="gold" id="start" disabled>Partie erstellen</button>
+<button class="gold" id="start" disabled>Öffentlich anbieten</button>
 <button id="resume" hidden>Letzte Partie öffnen</button>
 <p>Zum Weiterspielen denselben Browser und dieselbe Webadresse verwenden. Der Platz ist an die gespeicherten Browserdaten gebunden.</p>
-</article></main>
+<a href="index.php">← Zurück zum lokalen Spiel</a></dialog>
 <main id="match" hidden><section>
 <div class="player"><i id="other"></i><span id="opponent"></span><small id="away"></small></div>
 <div id="board"></div>
 <div class="player"><i id="mine"></i><span id="you"></span><small id="home"></small></div>
 </section><aside><article>
 <h2 id="discipline"></h2><p id="status" role="status"></p>
-<div id="invite"><label for="link">Privater Einladungslink</label><input id="link" readonly><button id="copy">Link kopieren</button>
-<p>Wer zuerst beitritt, spielt Rot. Bitte nur mit deinem Mitspieler teilen.</p>
-<small id="local" hidden>Diese Adresse funktioniert nur auf diesem Computer. Für ein Internetspiel die Partie auf dem Webserver erstellen.</small></div>
+<div id="invite"><p id="waiting">Dein Angebot ist in der Lobby sichtbar. Lass dieses Fenster geöffnet.</p>
+<button id="cancel">Angebot zurückziehen</button></div>
 <button id="summary" hidden>Partieübersicht</button>
 </article><article><h2>Zugverlauf</h2><div id="history"></div></article></aside></main>
 <dialog id="result"><h2 id="winner"></h2><p id="stats"></p><button class="gold" id="closeResult">Brett ansehen</button></dialog>

@@ -11,6 +11,7 @@
  * Änderung / Change: 21.12.2026 | 1.4.5 | Ergebnisfenster und Cache / Result dialog and cache
  * Änderung / Change: 21.12.2026 | 1.5.0 | Bot-Training / Bot training
  * Änderung / Change: 22.12.2026 | 1.6.0 | Online-Partien / Online games
+ * Änderung / Change: 22.12.2026 | 1.6.1 | Öffentliche Lobby / Public lobby
  */
 require_once __DIR__ . '/version.php';
 header('Cache-Control: no-cache');
@@ -23,7 +24,7 @@ header('Content-Type: text/html; charset=UTF-8');
 <input id="sizeSlider" type="range" min="260" max="800" step="1" value="560"></div></header>
 <main><section><div class="player"><i></i><span id="red"></span><small id="rc"></small><em id="rt"></em></div><div id="board"></div><div class="player"><i class="white"></i><span id="ivory"></span><small id="wc"></small><em id="wt"></em></div></section>
 <aside><article><h2>Partie</h2><select aria-label="Variante" id="variant" style="width:100%;margin-bottom:12px"><option value="de">Deutsche Dame · 8×8</option><option value="int">Internationale Dame · 10×10</option><option value="en">Englische Dame · 8×8</option></select><label>Spielmodus</label><div class="pair"><button id="human" onclick="mode(false)">Mensch vs. Bot</button><button id="bots" onclick="mode(true)">Bot vs. Bot</button></div>
-<a id="onlineLink" style="display:block;text-align:center;padding:11px;color:#ffd595;border:1px solid #ffffff30;border-radius:9px;text-decoration:none;margin-top:8px" href="online.php">Mensch vs. Mensch · Online</a>
+<a id="onlineLink" style="display:block;text-align:center;padding:11px;color:#ffd595;border:1px solid #ffffff30;border-radius:9px;text-decoration:none;margin-top:8px" href="online.php">Mensch vs. Mensch · Lobby</a>
 <label for="level">Spielstärke</label><select id="level"><option value="1">Leicht</option><option value="3" selected>Mittel</option><option value="5">Schwer</option></select>
 <small hidden id="modelInfo">Trainiertes Modell · Mittel und Schwer</small>
 

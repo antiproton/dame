@@ -8,7 +8,7 @@ const code=fs.readFileSync(path.join(root,'js/regeln.js'),'utf8')
 async function run(){
  await new Promise((ok,no)=>{server.once('error',no);server.stderr.on('data',d=>{if(d.toString().includes('started'))ok()});server.once('exit',()=>no(Error('server failed')))})
  const page=await (await fetch(base+'online.php')).text()
- assert(page.includes('online/game.js?v=1.6.0'))
+ assert(page.includes('online/game.js?v=1.6.1'))
  await require('./client-test.cjs')(page,base)
  for(const [,url] of page.matchAll(/(?:src|href)="([^"#]+)"/g))assert.equal((await fetch(base+url)).status,200)
  for(const v of ['de','en','int']){
@@ -21,8 +21,30 @@ async function run(){
    assert(!('white' in data||'red' in data))
    return data
   }
+  const list=async()=> (await send('list','d')).offers.map(x=>x.id)
+  id=(await send('create','a',{public:true})).id
+  assert((await list()).includes(id))
+  await send('cancel','d',{},409)
+  const past=new Date(Date.now()-35000)
+  fs.utimesSync(path.join(temp,id+'.open'),past,past)
+  assert(!(await list()).includes(id))
+  await send('join','b',{},404)
+  await send('state','a')
+  assert((await list()).includes(id))
+  await send('cancel','a')
+  assert(!(await list()).includes(id))
+  await send('join','b',{},404)
+  id=(await send('create','a',{public:true})).id
+  const race=async seat=>{
+   const res=await fetch(base+'online/api.php',{method:'POST',headers:{'X-Dame':'1','Content-Type':'application/json'},body:JSON.stringify({id,action:'join',token:seat.repeat(64)})})
+   return res.status
+  }
+  assert.deepEqual((await Promise.all([race('b'),race('c')])).sort(),[200,403])
+  assert(!(await list()).includes(id))
+  await send('cancel','a',{},409)
   let g=await send('create','a')
   id=g.id
+  assert(!(await list()).includes(id))
   assert.equal(g.me,1)
   await send('move','a',{rev:0,move:g.legal[0]},409)
   assert((await send('state','b')).invite)

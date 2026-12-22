@@ -1,4 +1,4 @@
-// 22.12.2026 · 1.6.0 · Only the server commits moves.
+// 22.12.2026 · 1.6.1 · Only the server commits moves.
 'use strict'
 const el=id=>document.getElementById(id)
 const idPattern=/^[a-f0-9]{32}$/
@@ -37,13 +37,12 @@ function board(){
 function render(g){
  game=g
  selected=g.s===g.me?g.only:-1
- el('lobby').hidden=true
+ el('lobby').close()
  el('match').hidden=false
  el('kind').value=g.v
  el('discipline').textContent=el('kind').selectedOptions[0].text
  el('invite').hidden=g.ready
- el('link').value=location.href
- el('local').hidden=!['localhost','127.0.0.1','[::1]'].includes(location.hostname)
+ if(!g.ready)el('waiting').textContent=g.public?'Tisch '+id.slice(0,6).toUpperCase()+' ist in der Lobby sichtbar. Lass dieses Fenster geöffnet.':'Alte private Partie. Für die öffentliche Lobby bitte ein neues Angebot erstellen.'
  el('mine').className=g.me===1?'white':''
  el('other').className=g.me===1?'':'white'
  el('you').textContent='Du · '+colour(g.me)
@@ -68,6 +67,54 @@ function render(g){
   el('result').showModal()
  }
 }
+const lobby=el('lobby')
+let lobbyTimer,previousOffers=null
+async function refresh(){
+ clearTimeout(lobbyTimer)
+ if(id||game)return
+ try{
+  const res=await fetch('online/api.php',{method:'POST',headers:{'Content-Type':'application/json','X-Dame':'1'},
+   signal:AbortSignal.timeout(10000),body:JSON.stringify({action:'list',token})})
+  const data=await res.json()
+  if(id||game)return
+  if(!res.ok)throw Error()
+  const key=JSON.stringify(data.offers)
+  if(previousOffers===key)return
+  previousOffers=key
+  const offers=el('offers')
+  offers.replaceChildren()
+  if(!data.offers.length)offers.textContent='Noch keine offene Partie. Biete die erste an!'
+  for(const entry of data.offers){
+   const line=document.createElement('div'),label=document.createElement('span')
+   const number=document.createElement('small'),button=document.createElement('button')
+   label.textContent=({de:'Deutsche Dame',int:'Internationale Dame',en:'Englische Dame'})[entry.v]
+   number.textContent='Tisch '+entry.id.slice(0,6).toUpperCase()
+   label.append(number)
+   const mine=localStorage.getItem(secretKey(entry.id))
+   button.textContent=mine?'Fortsetzen':'Beitreten'
+   button.onclick=()=>{
+    if(busy||id)return
+    id=entry.id
+    if(mine)token=mine
+    return request(mine?'state':'join')
+   }
+   line.append(label,button)
+   offers.append(line)
+  }
+ }catch{
+  previousOffers=null
+  el('offers').textContent='Lobby momentan nicht erreichbar. Neuer Versuch …'
+ }finally{
+  if(!id&&!game)lobbyTimer=setTimeout(refresh,document.hidden?6000:2000)
+ }
+}
+function returnToLobby(message){
+ id=''
+ el('lobbyError').textContent=message
+ if(!lobby.open)lobby.showModal()
+ previousOffers=null
+ refresh()
+}
 async function request(action,move){
  if(busy){
   if(polling&&action==='move')queued={move,rev:game.rev}
@@ -81,9 +128,21 @@ async function request(action,move){
  let delay=1000,poll=true
  try{
   const res=await fetch('online/api.php',{method:'POST',headers:{'Content-Type':'application/json','X-Dame':'1'},signal:ctrl.signal,
-   body:JSON.stringify({action,id,token,v:el('kind').value,rev:game?.rev,move})})
+   body:JSON.stringify({action,id,token,public:true,v:el('kind').value,rev:game?.rev,move})})
   const data=await res.json()
+  if(data.cancelled){
+   poll=false
+   localStorage.removeItem(secretKey(id))
+   if(localStorage.getItem(recent)===id)localStorage.removeItem(recent)
+   location.replace('online.php')
+   return
+  }
   if(!res.ok){
+   if(!game){
+    poll=false
+    returnToLobby(data.error)
+    return
+   }
    el('connection').textContent=data.error
    poll=res.status===409||res.status===422||res.status>=500
    delay=2000
@@ -92,7 +151,9 @@ async function request(action,move){
   el('connection').textContent=''
   if(data.invite){
    poll=false
-   el('title').textContent='Einladung zur Partie'
+   if(!lobby.open)lobby.showModal()
+   el('offers').hidden=true
+   el('title').textContent='Partie beitreten'
    el('intro').textContent='Du spielst Rot. Weiß beginnt.'
    el('kind').value=data.v
    el('kind').disabled=true
@@ -109,6 +170,7 @@ async function request(action,move){
   }
   poll=!game.end
  }catch{
+  if(!game&&!id){returnToLobby('Erstellen fehlgeschlagen. Bitte erneut versuchen.');return}
   delay=3000
   el('connection').textContent=id?'Verbindung unterbrochen. Neuer Versuch in 3 Sekunden …':'Erstellen fehlgeschlagen. Bitte erneut versuchen.'
  }finally{
@@ -123,10 +185,8 @@ async function request(action,move){
 }
 el('summary').onclick=()=>el('result').showModal()
 el('closeResult').onclick=()=>el('result').close()
-el('copy').onclick=async()=>{
- try{await navigator.clipboard.writeText(el('link').value);el('copy').textContent='Link kopiert'}
- catch{el('link').select();el('copy').textContent='Markierten Link kopieren'}
-}
+el('cancel').onclick=()=>request('cancel')
+lobby.oncancel=()=>{location.href='index.php'}
 el('start').onclick=()=>request(id?'join':'create')
 window.addEventListener('hashchange',()=>location.reload())
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&game&&!game.end)request('state')})
@@ -137,6 +197,8 @@ try{
  if(idPattern.test(id))request('state')
  else if(id)el('connection').textContent='Ungültiger Einladungslink.'
  else{
+  lobby.showModal()
+  refresh()
   const v=new URLSearchParams(location.search).get('v')
   if(['de','en','int'].includes(v))el('kind').value=v
   el('start').disabled=false

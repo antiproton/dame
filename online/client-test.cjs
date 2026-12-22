@@ -2,12 +2,12 @@
 const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict')
 const script=fs.readFileSync(__dirname+'/game.js','utf8')
 function client(page,base,hash='',store=new Map()){
- const item=()=>({style:{setProperty(){}},children:[],selectedOptions:[{text:'Dame'}],setAttribute(){},append(x){this.children.push(x)},replaceChildren(){this.children=[]}})
+ const item=()=>({style:{setProperty(){}},children:[],selectedOptions:[{text:'Dame'}],setAttribute(){},showModal(){this.open=true},close(){this.open=false},append(...x){this.children.push(...x)},replaceChildren(){this.children=[]}})
  const els={},location={hash,search:'',href:base+'online.php'+hash,hostname:'localhost'}
  for(const [,id] of page.matchAll(/ id="(\w+)"/g))els[id]=item()
  els.kind.value='de'
  const ctx=vm.createContext({
-  location,crypto:require('node:crypto').webcrypto,URLSearchParams,AbortController,
+  location,crypto:require('node:crypto').webcrypto,URLSearchParams,AbortSignal,AbortController,
   localStorage:{getItem:k=>store.get(k),setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k)},
   document:{getElementById:k=>els[k],createElement:item,addEventListener(){}},
   history:{replaceState(a,b,url){location.href=base+url}},
@@ -25,12 +25,13 @@ function client(page,base,hash='',store=new Map()){
 module.exports=async(page,base)=>{
  const w=client(page,base)
  await w.els.start.onclick()
- const hash=new URL(w.els.link.value).hash
- assert.equal(hash.length,33)
- const r=client(page,base,hash)
- await r.wait()
- assert.equal(r.els.start.textContent,'Als Rot beitreten')
- await r.els.start.onclick()
+ const hash='#'+w.evalJS('id')
+ const r=client(page,base)
+ await r.evalJS('refresh()')
+ assert(r.els.lobby.open)
+ assert.equal(r.els.offers.children[0].children[1].textContent,'Beitreten')
+ await r.els.offers.children[0].children[1].onclick()
+ assert(!r.els.lobby.open)
  await w.evalJS("request('state')")
  const [a,t]=w.evalJS('game.legal[0]')
  await w.evalJS("request('state')")

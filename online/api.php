@@ -1,5 +1,5 @@
 <?php
-/** Dame 1.6.0 · 22.12.2026 · Online-Partien / Online games */
+/** Dame 1.6.1 · 22.12.2026 · Online-Partien / Online games */
 require_once __DIR__.'/rules.php';
 ini_set('display_errors','0');
 header('Content-Type: application/json; charset=utf-8');
@@ -17,7 +17,7 @@ $token=$p['token']??'';
 if(!is_string($token)||!preg_match('/^[a-f0-9]{64}$/D',$token))fail('Spielerschlüssel fehlt.');
 $hash=hash('sha256',$token);
 $create=$action==='create';
-$id=$create?bin2hex(random_bytes(16)):($p['id']??'');
+$id=$action==='list'?str_repeat('0',32):($create?bin2hex(random_bytes(16)):($p['id']??''));
 if(!is_string($id)||!preg_match('/^[a-f0-9]{32}$/D',$id))fail('Ungültiger Link.');
 umask(0077);
 $dir=getenv('DAME_DATA_DIR')?:sys_get_temp_dir().'/dame-'.substr(hash('sha256',__DIR__),0,20);
@@ -29,18 +29,38 @@ if(!$dir||!is_writable($dir)||($root&&str_starts_with($dir.DIRECTORY_SEPARATOR,$
 if(PHP_OS_FAMILY!=='Windows'&&((fileperms($dir)&0077)||(function_exists('posix_geteuid')&&fileowner($dir)!==posix_geteuid())))fail($error,503);
 $file="$dir/$id.json";
 $lock=fopen("$dir/games.lock",'c');
-if(!$lock||!flock($lock,$action==='state'?LOCK_SH:LOCK_EX))fail($error,503);
+if(!$lock||!flock($lock,$action==='list'?LOCK_SH:LOCK_EX))fail($error,503);
 $cutoff=time()-7*86400;
+// A public seat expires when its host stops polling. Private legacy games stay private.
+$live=time()-30;
+$marker="$dir/$id.open";
+if($action==='list'){
+    $offers=[];
+    foreach(glob("$dir/*.open") as $entry){
+        $key=basename($entry,'.open');
+        if(!preg_match('/^[a-f0-9]{32}$/D',$key)||filemtime($entry)<$live)continue;
+        $path="$dir/$key.json";
+        if(!is_file($path)||filemtime($path)<$cutoff)continue;
+        $offer=json_decode(file_get_contents($path),true);
+        if(!empty($offer['public'])&&!$offer['red'])$offers[]=['id'=>$key,'v'=>$offer['v']];
+    }
+    reply(['offers'=>$offers]);
+}
 if($create){
     $v=$p['v']??'';
     if(!in_array($v,['de','en','int'],true))fail('Unbekannte Variante.');
     $count=0;
     foreach(glob("$dir/*.json") as $entry){
         if(!preg_match('~/[a-f0-9]{32}\.json$~D',str_replace(chr(92),'/',$entry)))continue;
-        if(filemtime($entry)<$cutoff)unlink($entry);else $count++;
+        $open=substr($entry,0,-5).'.open';
+        if(filemtime($entry)<$cutoff||(is_file($open)&&filemtime($open)<time()-300)){
+            unlink($entry);
+            if(is_file($open))unlink($open);
+        }else $count++;
     }
     if($count>=1000||file_exists($file))fail('Derzeit keine freien Partien.',503);
     $g=initialGame($v);
+    $g['public']=($p['public']??false)===true;
     $g['white']=$hash; $g['red']=null;
 }else{
     if(!is_file($file)||filemtime($file)<$cutoff)fail('Partie nicht gefunden oder abgelaufen.',404);
@@ -49,6 +69,22 @@ if($create){
 }
 $me=hash_equals($g['white'],$hash)?1:($g['red']&&hash_equals($g['red'],$hash)?-1:0);
 $write=$create;
+$public=!empty($g['public']);
+if($action==='cancel'){
+    if($me!==1||$g['red'])fail('Die Partie hat bereits begonnen.',409);
+    if(is_file($marker))unlink($marker);
+    unlink($file);
+    reply(['cancelled'=>true]);
+}
+if($public&&!$g['red']){
+    if($me===1&&($create||$action==='state')){
+        if(!is_file($marker)||filemtime($marker)<time()-5){
+            if(!touch($marker))fail($error,503);
+        }
+    }elseif(!$me&&(!is_file($marker)||filemtime($marker)<$live)){
+        fail('Angebot abgelaufen.',404);
+    }
+}
 if(!$me){
     if($g['red'])fail('Beide Plätze sind belegt. Öffne die Partie im ursprünglichen Browser.',403);
     if($action==='state')reply(['invite'=>true,'v'=>$g['v']]);
@@ -67,6 +103,7 @@ if($write){
     $tmp=$file.'.tmp';
     if(file_put_contents($tmp,$json)!==strlen($json)||!rename($tmp,$file))fail($error,503);
 }
+if($write&&$g['red']&&is_file($marker))unlink($marker);
 if($action==='state'&&($p['rev']??null)===$g['rev'])reply(['same'=>true]);
 $g['ready']=!!$g['red'];
 unset($g['white'],$g['red'],$g['seen']);

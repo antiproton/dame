@@ -14,5 +14,6 @@
  * Änderung / Change: 22.12.2026 | 1.6.2 | Online aufgeben / Online resignation
  * Änderung / Change: 22.12.2026 | 1.6.3 | Anwesenheit / Presence
  * Änderung / Change: 22.12.2026 | 1.6.4 | Partiechat und Löschfrist / Game chat and expiry
+ * Änderung / Change: 22.12.2026 | 1.6.5 | Konfiguration / Configuration
  */
-const DAME_VERSION = '1.6.4';
+const DAME_VERSION = '1.6.5';

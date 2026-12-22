@@ -2,7 +2,7 @@
 const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict')
 const script=fs.readFileSync(__dirname+'/game.js','utf8')
 function client(page,base,hash='',store=new Map()){
- const item=()=>({style:{setProperty(){}},children:[],selectedOptions:[{text:'Dame'}],setAttribute(){},showModal(){this.open=true},close(){this.open=false},append(...x){this.children.push(...x)},replaceChildren(){this.children=[]}})
+ const item=()=>({style:{setProperty(){}},children:[],selectedOptions:[{text:'Dame'}],focus(){},setRangeText(icon,start,end){this.value=this.value.slice(0,start)+icon+this.value.slice(end)},setAttribute(){},showModal(){this.open=true},close(){this.open=false},append(...x){this.children.push(...x)},replaceChildren(){this.children=[]}})
  const els={},location={hash,search:'',href:base+'online.php'+hash,hostname:'localhost'}
  for(const [,id] of page.matchAll(/ id="(\w+)"/g))els[id]=item()
  els.kind.value='de'
@@ -11,7 +11,7 @@ function client(page,base,hash='',store=new Map()){
   localStorage:{getItem:k=>store.get(k),setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k)},
   document:{getElementById:k=>els[k],createElement:item,addEventListener(){}},
   history:{replaceState(a,b,url){location.href=base+url}},
-  window:{addEventListener(){}},fetch:(url,opts)=>fetch(base+url,opts),clearTimeout,setTimeout:(fn,ms)=>ms===10000?setTimeout(fn,ms):null
+  window:{dameConfig:JSON.parse(page.split('window.dameConfig=')[1].split(';</script>')[0]),addEventListener(){}},fetch:(url,opts)=>fetch(base+url,opts),clearTimeout,setTimeout:(fn,ms)=>ms===10000?setTimeout(fn,ms):null
  })
  const evalJS=expr=>vm.runInContext(expr,ctx)
  evalJS(script)
@@ -34,9 +34,12 @@ module.exports=async(page,base)=>{
  assert(!r.els.lobby.open)
  await w.evalJS("request('state')")
  w.els.message.value='Hallo <b>Rot</b>'
+ w.els.message.selectionStart=w.els.message.selectionEnd=5
+ w.els.smileys.children[0].onclick()
+ assert.equal(w.els.message.value,'Hallo🙂 <b>Rot</b>')
  await w.els.chatForm.onsubmit({preventDefault(){}})
  await r.evalJS("request('state')")
- assert.equal(r.els.messages.children[0].children[1],'Hallo <b>Rot</b>')
+ assert.equal(r.els.messages.children[0].children[1],'Hallo🙂 <b>Rot</b>')
  assert.equal(w.els.message.value,'')
  const [a,t]=w.evalJS('game.legal[0]')
  await w.evalJS("request('state')")

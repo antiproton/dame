@@ -8,7 +8,7 @@ const code=fs.readFileSync(path.join(root,'js/regeln.js'),'utf8')
 async function run(){
  await new Promise((ok,no)=>{server.once('error',no);server.stderr.on('data',d=>{if(d.toString().includes('started'))ok()});server.once('exit',()=>no(Error('server failed')))})
  const page=await (await fetch(base+'online.php')).text()
- assert(page.includes('online/game.js?v=1.6.4'))
+ assert(page.includes('online/game.js?v=1.6.5'))
  await require('./client-test.cjs')(page,base)
  await require('./presence-test.cjs')(base,temp)
  for(const [,url] of page.matchAll(/(?:src|href)="([^"#]+)"/g))assert.equal((await fetch(base+url)).status,200)

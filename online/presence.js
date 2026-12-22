@@ -20,7 +20,7 @@
     localStorage.setItem(key,Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join(''))
    }
    const response=await fetch('online/api.php',{method:'POST',headers:{'X-Dame':'1','Content-Type':'application/json'},
-    signal:AbortSignal.timeout(8000),body:JSON.stringify({action:'presence',token:localStorage.getItem(key),...seat})})
+    signal:AbortSignal.timeout(window.dameConfig.timeoutMs),body:JSON.stringify({action:'presence',token:localStorage.getItem(key),...seat})})
    paint(response.ok?await response.json():null)
   }catch{paint(null)}
   finally{
@@ -35,5 +35,5 @@
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)pulse()})
  window.addEventListener('pageshow',e=>{if(e.persisted)pulse()})
  pulse()
- setInterval(pulse,10000)
+ setInterval(pulse,window.dameConfig.presenceMs)
 })()

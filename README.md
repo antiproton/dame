@@ -3,6 +3,8 @@
 
 ## Deutsch
 
+**Einstellungen** · `config.php` enthält die Vorgaben für Spiel, Chat, Smileys, Online-Betrieb, Speicher, Training und Benchmark. Gespeicherte persönliche Einstellungen haben Vorrang. Nur öffentliche Werte in `DAME_PUBLIC` eintragen. Angaben unten sind Standardwerte.
+
 Hauptseite, Lobby und Online-Brett melden alle 10 Sekunden eine zufällige Browserkennung. Mehrere Tabs zählen einmal. Nach 30 Sekunden ohne Meldung entfällt der Eintrag. Aktiv bedeutet beide Spieler anwesend, wartend bedeutet mindestens ein offenes Angebot pro Browser. Die Zählung speichert keine IP-Adressen.
 
 **Online** · Beide Spieler können jederzeit nach dem Beitritt aufgeben. Nach Bestätigung gewinnt die Gegenseite. PHP 8.1+ und HTTPS (lokal auch HTTP). „Mensch vs. Mensch · Lobby“ öffnet die Liste. Öffentlich anbieten (Weiß) oder Beitreten (Rot). Die Lobby aktualisiert sich alle zwei Sekunden. Offene Angebote lassen sich zurückziehen und verschwinden nach 30 Sekunden ohne Kontakt. Alte private Partien bleiben privat. „Letzte Partie öffnen“ nutzt die gespeicherten Browserdaten. Aktive Tabs fragen etwa einmal pro Sekunde ab. Für Internetspiele beide Geräte mit derselben öffentlichen Website verbinden.
@@ -15,9 +17,9 @@ Nach Spielende öffnet sich die Partieübersicht. „Brett ansehen“ schließt 
 
 Deutsch, International und Englisch sind getrennt gespeichert. Alle nutzen vereinfachte Remisregeln. Der Benchmark unterstützt alle drei Varianten. Bot B bewertet Deckung, Zentrum und im Endspiel den Weg zur Dame sowie den Abstand zum Gegner. Der JSON-Export enthält die Bewertungsgewichte für spätere Trainingsvergleiche. Unter **Training** verändert der Bot pro Runde ein Gewicht. Er übernimmt es nur mit mehr als 50 % der Punkte in beiden Gruppen à 20 Partien mit Farbwechsel. 40–50.000 Partien in 40er-Schritten. Der Browser speichert den Fortschritt je Variante. „Modell aktivieren“ gilt nach dem Neuladen für beide Farben auf Mittel und Schwer. „Standard nutzen“ deaktiviert das Modell. Neue Läufe bauen auf dem letzten Trainingsstand auf. Der Benchmark bleibt unverändert.
 
-Version 1.6.4 speichert Partie und Spielfeldgröße automatisch im selben Browser auf derselben Website. „Neue Partie“ oder ein Moduswechsel ersetzt die Partie. Dafür muss der lokale Browser-Speicher verfügbar sein.
+Version 1.6.5 speichert Partie und Spielfeldgröße automatisch im selben Browser auf derselben Website. „Neue Partie“ oder ein Moduswechsel ersetzt die Partie. Dafür muss der lokale Browser-Speicher verfügbar sein.
 
-Für die Installation `index.php`, `version.php`, `css/`, `js/`, `bots/`, `online.php`, `online/`, `training.php`, `benchmark.php` und `benchmark/` gemeinsam übertragen. Das Brett ist maximal 800 px breit. Weiß und Rot nutzen eigene Bot-Dateien und eine gemeinsame Suche.
+Für die Installation `index.php`, `version.php`, `config.php`, `css/`, `js/`, `bots/`, `online.php`, `online/`, `training.php`, `benchmark.php` und `benchmark/` gemeinsam übertragen. Das Brett ist maximal 800 px breit. Weiß und Rot nutzen eigene Bot-Dateien und eine gemeinsame Suche.
 
 In XAMPP Apache starten und `http://localhost/dame/` öffnen. Beim Update alte `index.html` und `benchmark.html` aus dem Webordner entfernen. Wähle **Mensch vs. Bot** oder **Bot vs. Bot**. Weiß beginnt. Klicke auf einen Stein und dann auf ein markiertes Ziel. Im Bot-Duell lässt sich das Zugtempo ändern.
 
@@ -26,6 +28,8 @@ Auf dem 8×8-Brett schlagen einfache Steine vorwärts. Schlagen und Weiterschlag
 **Bot-Benchmark** in der Fußzeile öffnet das Turnier. A = Referenz aus 1.4.0 (Mittel, 1.500 interne Elo), B = Strategie, R = Zufall. 2–50.000 Partien in Paaren mit Farbwechsel. Für reproduzierbare Züge denselben Startseed und kein Zeitlimit verwenden. Ergebnisse als JSON speichern.
 
 ## English
+
+**Settings** · Edit `config.php` for game, chat, emoji, online, storage, training and benchmark defaults. Saved player preferences take precedence. Keep private values out of `DAME_PUBLIC`. Values below are defaults.
 
 The home page, lobby and online board report a random browser ID every 10 seconds. Tabs count once. Entries expire after 30 seconds. Active games require both players present. Waiting counts browsers with public offers. The counter stores no IP addresses.
 
@@ -39,9 +43,9 @@ The game summary opens automatically at the end. Use “Brett ansehen” to revi
 
 German, international and English games are saved separately. All use simplified draw rules. The benchmark supports all three variants. Bot B evaluates support, central control and, in endgames, promotion progress and distance to the opponent. JSON includes evaluation weights for future training comparisons. **Training** varies one weight per round. It accepts a change only above 50% in both sets of 20 color-swapped games. Run 40–50,000 games in steps of 40. Browser progress is separate per variant. Activate the model for both colors on medium and hard after reload, or switch back to defaults. New runs start from the last training result. Benchmark weights stay fixed.
 
-Version 1.6.4 saves the game and board size in the same browser on the same site when local storage is available. Starting a new game or switching modes replaces the saved game.
+Version 1.6.5 saves the game and board size in the same browser on the same site when local storage is available. Starting a new game or switching modes replaces the saved game.
 
-Deploy `index.php`, `version.php`, `css/`, `js/`, `bots/`, `online.php`, `online/`, `training.php`, `benchmark.php` and `benchmark/` together. Board width is capped at 800 px. White and red have separate bot files and share the search engine.
+Deploy `index.php`, `version.php`, `config.php`, `css/`, `js/`, `bots/`, `online.php`, `online/`, `training.php`, `benchmark.php` and `benchmark/` together. Board width is capped at 800 px. White and red have separate bot files and share the search engine.
 
 Start Apache in XAMPP and open `http://localhost/dame/`. When upgrading, remove the old `index.html` and `benchmark.html` from the web directory. Choose **Mensch vs. Bot** (human vs. bot) or **Bot vs. Bot**. White starts. Select a piece and then a highlighted square. You can adjust the speed in bot matches.
 

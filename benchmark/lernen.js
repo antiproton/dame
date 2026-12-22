@@ -1,6 +1,6 @@
 // 21.12.2026 · 1.5.0 · Evolutionary search with a separate validation block.
 function beginTraining(kind,games,seed,base=parameters()){
- if(!['de','int','en'].includes(kind)||!Number.isInteger(games)||games<40||games>50000||games%40||
+ if(!['de','int','en'].includes(kind)||!Number.isInteger(games)||games<40||games>(globalThis.dameConfig?.maxGames??50000)||games%40||
     !Number.isInteger(seed)||seed<0||seed>4294967295||!validWeights(base))throw Error('Einstellungen prüfen')
  return {version:'1.5.0',kind,games,seed,base,best:base,n:0,rounds:[],scores:[0,0]}
 }

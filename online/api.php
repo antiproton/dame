@@ -12,7 +12,7 @@ function reply($data,$status=200){
 }
 function fail($msg,$status=400){reply(['error'=>$msg],$status);}
 if($_SERVER['REQUEST_METHOD']!=='POST'||($_SERVER['HTTP_X_DAME']??'')!=='1')fail('POST erforderlich.',405);
-$p=json_decode(file_get_contents('php://input',false,null,0,2049),true);
+$p=json_decode(file_get_contents('php://input',false,null,0,max(2049,1024+12*DAME_PUBLIC['chatLength'])),true);
 $action=$p['action']??'';
 $token=$p['token']??'';
 if(!is_string($token)||!preg_match('/^[a-f0-9]{64}$/D',$token))fail('Spielerschlüssel fehlt.');
@@ -21,7 +21,7 @@ $create=$action==='create';
 $id=in_array($action,['list','presence'],true)?str_repeat('0',32):($create?bin2hex(random_bytes(16)):($p['id']??''));
 if(!is_string($id)||!preg_match('/^[a-f0-9]{32}$/D',$id))fail('Ungültiger Link.');
 umask(0077);
-$dir=getenv('DAME_DATA_DIR')?:sys_get_temp_dir().'/dame-'.substr(hash('sha256',__DIR__),0,20);
+$dir=dameDirectory();
 $error='Partiespeicher nicht verfügbar.';
 if(is_link($dir)||(!is_dir($dir)&&!@mkdir($dir,0700)&&!is_dir($dir)))fail($error,503);
 $dir=realpath($dir);
@@ -31,28 +31,28 @@ if(PHP_OS_FAMILY!=='Windows'&&((fileperms($dir)&0077)||(function_exists('posix_g
 $file="$dir/$id.json";
 $lock=fopen("$dir/games.lock",'c');
 if(!$lock||!flock($lock,LOCK_EX))fail($error,503);
-$cutoff=time()-3600;
+$cutoff=time()-DAME_IDLE;
 $stamp="$dir/last-cleanup";
-if($create||!is_file($stamp)||filemtime($stamp)<=time()-30){
+if($create||!is_file($stamp)||filemtime($stamp)<=time()-DAME_SWEEP){
     $count=purgeGames($dir,$cutoff);
 }
 if(!in_array($action,['presence','list','create'],true)&&is_file($file)&&filemtime($file)<=$cutoff){
     if(is_file("$dir/$id.open"))unlink("$dir/$id.open");
     unlink($file);
-    fail('Partie nach einer Stunde Inaktivität gelöscht.',404);
+    fail('Partie wegen Inaktivität gelöscht.',404);
 }
 // A public seat expires when its host stops polling. Private legacy games stay private.
-$live=time()-30;
+$live=time()-DAME_OFFLINE;
 $marker="$dir/$id.open";
 if($action==='presence'){
-    // Store only pseudonymous browser hashes and validated seats for 30 seconds.
+    // Store only pseudonymous browser hashes and validated seats until timeout.
     $path="$dir/presence.json";
     $liveData=is_file($path)?json_decode(file_get_contents($path),true):[];
     $now=time();
     $users=$liveData['users']??[];
     $rooms=$liveData['rooms']??[];
     foreach($users as $user=>$at)if($at<=$live)unset($users[$user]);
-    if(!isset($users[$hash])&&count($users)>=5000)fail('Anzeige ausgelastet.',503);
+    if(!isset($users[$hash])&&count($users)>=DAME_USER_LIMIT)fail('Anzeige ausgelastet.',503);
     $users[$hash]=$now;
     $player=$p['player']??null;
     $key=$p['id']??null;
@@ -108,7 +108,7 @@ if($action==='list'){
 if($create){
     $v=$p['v']??'';
     if(!in_array($v,['de','en','int'],true))fail('Unbekannte Variante.');
-    if($count>=1000||file_exists($file))fail('Derzeit keine freien Partien.',503);
+    if($count>=DAME_GAME_LIMIT||file_exists($file))fail('Derzeit keine freien Partien.',503);
     $g=initialGame($v);
     $g['public']=($p['public']??false)===true;
     $g['white']=$hash; $g['red']=null;
@@ -160,18 +160,19 @@ if($action==='move'){
 if($action==='chat'){
     if(!$g['red']||$g['end'])fail('Chat nur während der Partie möglich.',409);
     $text=$p['text']??null;
-    if(!is_string($text)||!preg_match('/^.{1,240}$/usD',$text))fail('Bitte 1 bis 240 Zeichen eingeben.',422);
+    $limit=DAME_PUBLIC['chatLength'];
+    if(!is_string($text)||!preg_match('/^.{1,'.$limit.'}$/usD',$text))fail("Bitte 1 bis $limit Zeichen eingeben.",422);
     $text=trim(preg_replace('/[\p{Z}\p{C}\s]+/u',' ',$text));
     if($text==='')fail('Bitte Text eingeben.',422);
     $now=microtime(true);
     foreach(array_reverse($g['chat']??[]) as $item){
         if($item['side']!==$me)continue;
-        if($now-$item['at']<1)fail('Bitte kurz warten.',429);
+        if($now-$item['at']<DAME_CHAT_COOLDOWN)fail('Bitte kurz warten.',429);
         break;
     }
     $g['chatRev']=($g['chatRev']??0)+1;
     $g['chat'][]=['side'=>$me,'text'=>$text,'at'=>$now];
-    $g['chat']=array_slice($g['chat'],-50);
+    $g['chat']=array_slice($g['chat'],-DAME_CHAT_HISTORY);
     $write=true;
 }
 if($write){

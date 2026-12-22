@@ -13,7 +13,7 @@ main{width:min(94%,1470px);flex-wrap:wrap}
 header{margin-bottom:10px;padding:12px 0}
 @media(min-width:900px){.sizing{order:0;width:38%;margin:0 auto}h1{margin-right:0}header button{order:1}}
 @media(min-width:821px){main{row-gap:12px}main section{flex:none}aside{max-width:100%}}
-section{max-width:800px;width:min(100%,var(--size,608px));flex-shrink:0}
+section{max-width:var(--boardMax,800px);width:min(100%,var(--size,608px));flex-shrink:0}
 #sizeSlider{width:100%;margin:8px 0 0;accent-color:#efbc71;cursor:pointer}
 #sizeValue{float:right;color:#ffd595}
 #storageWarning{font-size:14px;color:#ffbeac}

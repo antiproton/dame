@@ -147,7 +147,7 @@ $('export').onclick=()=>{
 window.addEventListener('pagehide',()=>{if(worker)halt('Pausiert',true)})
 try{
  const old=JSON.parse(localStorage.getItem(storageKey))
- if(['1.4.4','1.4.5','1.5.0','1.6.0','1.6.1','1.6.2','1.6.3',release].includes(old?.version)&&old.cfg.bots.length===2&&old.n===old.outcomes.length&&old.n<=old.cfg.games){
+ if(['1.4.4','1.4.5','1.5.0','1.6.0','1.6.1','1.6.2','1.6.3','1.6.4',release].includes(old?.version)&&old.cfg.bots.length===2&&old.n===old.outcomes.length&&old.n<=old.cfg.games){
   const c=old.cfg,b=c.bots.find(x=>x.id==='B')
   $('discipline').value=c.variant
   $('first').value=c.bots[0].id

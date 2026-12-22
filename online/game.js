@@ -1,5 +1,6 @@
 // 22.12.2026 · 1.6.1 · Only the server commits moves.
 'use strict'
+const settings=window.dameConfig
 const el=id=>document.getElementById(id)
 const idPattern=/^[a-f0-9]{32}$/
 let polling=false,queued=null
@@ -13,10 +14,26 @@ function saveSeat(){
  history.replaceState(null,'','online.php#'+id)
 }
 let chatRev=0
+for(const icon of settings.smileys){
+ const button=document.createElement('button')
+ button.type='button'
+ button.textContent=icon
+ button.onclick=()=>{
+  const input=el('message')
+  const start=input.selectionStart,end=input.selectionEnd
+  const next=input.value.slice(0,start)+icon+input.value.slice(end)
+  if([...next].length<=settings.chatLength){
+   input.setRangeText(icon,start,end,'end')
+   el('chatError').textContent=''
+  }else el('chatError').textContent='Maximal '+settings.chatLength+' Zeichen.'
+  input.focus()
+ }
+ el('smileys').append(button)
+}
 function showChat(data){
  if(!game?.ready)return
  el('chatBox').hidden=false
- el('chatForm').hidden=!!game.end
+ el('chatForm').hidden=el('smileys').hidden=!!game.end
  if(!data.chat||data.chatRev<=chatRev)return
  chatRev=data.chatRev
  const messages=el('messages')
@@ -35,11 +52,12 @@ el('chatForm').onsubmit=async event=>{
  event.preventDefault()
  const input=el('message'),text=input.value.trim()
  if(!text||!game?.ready||game.end||el('send').disabled)return
+ if([...text].length>settings.chatLength){el('chatError').textContent='Maximal '+settings.chatLength+' Zeichen.';return}
  el('send').disabled=true
  el('chatError').textContent=''
  try{
   const response=await fetch('online/api.php',{method:'POST',headers:{'X-Dame':'1','Content-Type':'application/json'},
-   signal:AbortSignal.timeout(8000),body:JSON.stringify({action:'chat',id,token,text,chatRev})})
+   signal:AbortSignal.timeout(settings.timeoutMs),body:JSON.stringify({action:'chat',id,token,text,chatRev})})
   const data=await response.json()
   if(!response.ok){el('chatError').textContent=data.error;return}
   if(input.value.trim()===text)input.value=''
@@ -112,7 +130,7 @@ async function refresh(){
  if(id||game)return
  try{
   const res=await fetch('online/api.php',{method:'POST',headers:{'Content-Type':'application/json','X-Dame':'1'},
-   signal:AbortSignal.timeout(10000),body:JSON.stringify({action:'list',token})})
+   signal:AbortSignal.timeout(settings.timeoutMs),body:JSON.stringify({action:'list',token})})
   const data=await res.json()
   if(id||game)return
   if(!res.ok)throw Error()
@@ -143,7 +161,7 @@ async function refresh(){
   previousOffers=null
   el('offers').textContent='Lobby momentan nicht erreichbar. Neuer Versuch …'
  }finally{
-  if(!id&&!game)lobbyTimer=setTimeout(refresh,document.hidden?6000:2000)
+  if(!id&&!game)lobbyTimer=setTimeout(refresh,document.hidden?settings.backgroundMs:settings.lobbyMs)
  }
 }
 function returnToLobby(message){
@@ -163,8 +181,8 @@ async function request(action,move){
  busy=true
  clearTimeout(timer)
  el('start').disabled=true
- const ctrl=new AbortController(),timeout=setTimeout(()=>ctrl.abort(),10000)
- let delay=1000,poll=true
+ const ctrl=new AbortController(),timeout=setTimeout(()=>ctrl.abort(),settings.timeoutMs)
+ let delay=settings.gameMs,poll=true
  try{
   const res=await fetch('online/api.php',{method:'POST',headers:{'Content-Type':'application/json','X-Dame':'1'},signal:ctrl.signal,
    body:JSON.stringify({action,id,token,public:true,v:el('kind').value,rev:game?.rev,chatRev,move})})
@@ -194,7 +212,7 @@ async function request(action,move){
    }
    el('connection').textContent=data.error
    poll=res.status===409||res.status===422||res.status>=500
-   delay=2000
+   delay=settings.retryMs
    return
   }
   el('connection').textContent=''
@@ -221,8 +239,8 @@ async function request(action,move){
   poll=!game.end
  }catch{
   if(!game&&!id){returnToLobby('Erstellen fehlgeschlagen. Bitte erneut versuchen.');return}
-  delay=3000
-  el('connection').textContent=id?'Verbindung unterbrochen. Neuer Versuch in 3 Sekunden …':'Erstellen fehlgeschlagen. Bitte erneut versuchen.'
+  delay=settings.retryMs
+  el('connection').textContent=id?'Verbindung unterbrochen. Neuer Versuch in '+settings.retryMs/1000+' Sekunden …':'Erstellen fehlgeschlagen. Bitte erneut versuchen.'
  }finally{
   clearTimeout(timeout)
   busy=false
@@ -230,8 +248,8 @@ async function request(action,move){
   const pending=queued
   queued=null
   if(pending?.action==='resign'&&game?.ready&&!game.end)request('resign')
-  else if(pending&&poll&&game?.rev===pending.rev&&delay===1000)request('move',pending.move)
-  else if(id&&poll)timer=setTimeout(()=>request('state'),document.hidden?5000:delay)
+  else if(pending&&poll&&game?.rev===pending.rev&&delay===settings.gameMs)request('move',pending.move)
+  else if(id&&poll)timer=setTimeout(()=>request('state'),document.hidden?settings.backgroundMs:delay)
  }
 }
 el('resign').onclick=()=>{
@@ -261,7 +279,7 @@ try{
   lobby.showModal()
   refresh()
   const v=new URLSearchParams(location.search).get('v')
-  if(['de','en','int'].includes(v))el('kind').value=v
+  el('kind').value=['de','en','int'].includes(v)?v:settings.variant
   el('start').disabled=false
   const last=localStorage.getItem(recent)
   if(idPattern.test(last)){

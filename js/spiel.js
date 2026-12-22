@@ -1,3 +1,9 @@
+const defaults=window.dameConfig
+if(defaults){
+ level.value=String(defaults.level)
+ speed.value=String(defaults.speed)
+ document.documentElement.style.setProperty('--boardMax',defaults.boardMax+'px')
+}
 const selector=document.getElementById('variant')
 if(playingWeights)document.getElementById("modelInfo").hidden=false
 selector.value=variant
@@ -16,9 +22,9 @@ function resetGame(){
  g={b:Array.from({length:side*side},(_,i)=>(i%side+row(i))%2?(row(i)<side/2-1?-1:row(i)>side/2?1:0):0),s:1,only:-1,q:0}
  historyList=[];notes=[];sel=-1;last=[];paused=false;draw()
 }
-let audioCtx, enabled=true
+let audioCtx, enabled=defaults?.sound??true
 const soundButton=document.getElementById('sound')
-try{enabled=localStorage.getItem('dame.sound')!=='off'}catch{}
+try{const saved=localStorage.getItem('dame.sound');if(saved)enabled=saved==='on'}catch{}
 function soundLabel(){
  soundButton.textContent=enabled?'Ton an':'Ton aus'
  soundButton.setAttribute('aria-pressed',String(enabled))
@@ -167,14 +173,14 @@ function draw(){
  showResultButton.hidden=!end
  if(end&&!previousEnd)displayResult(repeat,kings)
  if(!end)closeResult()
- if(!end&&!paused&&auto)timer=setTimeout(()=>play((g.s===1?weissBot:rotBot)(g,ms,+level.value)),duel?+speed.value:720)
+ if(!end&&!paused&&auto)timer=setTimeout(()=>play((g.s===1?weissBot:rotBot)(g,ms,+level.value)),duel?+speed.value:(defaults?.botDelayMs??720))
 }
 const slot=variant==='de'?'dame.game.v1':'dame.game.v1.'+variant
 const slider=document.getElementById('sizeSlider')
 let preferred=0
 function resizeBoard(){
  const width=Math.max(1,Math.floor(document.querySelector('main').clientWidth))
- const max=Math.min(800,width)
+ const max=Math.min(defaults?.boardMax??800,width)
  const initial=Math.min(608,Math.max(440,window.innerHeight-274),width>=770?width-370:width)
  slider.min=Math.min(260,max)
  slider.max=max
@@ -204,7 +210,7 @@ function restoreGame(){
   ;({g,historyList,notes,sel,last,duel,paused}=v)
   level.value=v.level
   speed.value=v.speed
-  preferred=Math.min(800,Number(v.preferred)||0)
+  preferred=Math.min(defaults?.boardMax??800,Number(v.preferred)||0)
   return true
  }catch{return false}
 }

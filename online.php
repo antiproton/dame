@@ -8,13 +8,15 @@
  * Änderung / Change: 22.12.2026 | 1.6.2 | Online aufgeben / Online resignation
  * Änderung / Change: 22.12.2026 | 1.6.3 | Anwesenheit / Presence
  * Änderung / Change: 22.12.2026 | 1.6.4 | Partiechat und Löschfrist / Game chat and expiry
+ * Änderung / Change: 22.12.2026 | 1.6.5 | Konfiguration / Configuration
  */
 require_once __DIR__.'/version.php';
+require_once __DIR__.'/config.php';
 header('Cache-Control: no-store');
 header('Referrer-Policy: no-referrer');
 ?>
 <!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Online-Partie · Dame</title>
+<title>Online-Partie · Dame</title><script>window.dameConfig=<?= dameSettings() ?>;</script>
 <link rel="stylesheet" href="css/dame.css?v=<?= DAME_VERSION ?>">
 <style>
 header{flex-wrap:wrap;gap:12px}a,#status{color:#ffd595}a{text-decoration:none}
@@ -35,6 +37,10 @@ input{width:100%;padding:10px;background:#1b1116;color:inherit;border:1px solid 
 #messages div{padding:4px 0}#messages strong{color:#ffd595}#messages .mine strong{color:#abe3c0}
 #chatForm{display:flex;gap:6px}#message{min-width:0;font:inherit;font-size:16px}
 #chatError{color:#ffbeac}#chatBox small{display:block;margin-top:8px;line-height:1.4}
+#smileys{display:flex;flex-wrap:wrap;gap:3px;margin-top:8px}
+#smileys button{padding:3px 4px;font-size:20px;line-height:1.3;border:0;background:transparent}
+#smileys button:hover,#smileys button:focus-visible{background:#ffffff20}
+#chatError:empty{display:none}
 </style>
 <svg style="display:none"><symbol id="c" viewBox="0 0 24 24"><path d="M4 17 2 6l6 5 4-8 4 8 6-5-2 11Z M5 21h14"/></symbol></svg>
 <header><h1><svg><use href="#c"/></svg>Dame · Online</h1><a href="index.php">← Lokales Spiel</a><a href="online.php">Zur Lobby</a></header>
@@ -69,9 +75,9 @@ input{width:100%;padding:10px;background:#1b1116;color:inherit;border:1px solid 
 <button id="summary" hidden>Partieübersicht</button>
 </article><article id="chatBox" hidden><h2>Partiechat</h2>
 <div id="messages" role="log" aria-label="Nachrichten"></div>
-<form id="chatForm"><input id="message" aria-label="Nachricht" placeholder="Nachricht …" maxlength="240" autocomplete="off" required><button id="send">Senden</button></form>
+<form id="chatForm"><input id="message" aria-label="Nachricht" placeholder="Nachricht …"  autocomplete="off" required><button id="send">Senden</button></form>
 <small id="chatError" role="alert"></small>
-<small>Nur für euch beide. Die letzten 50 Nachrichten werden mit der Partie gelöscht. Der Chat verlängert die Stunde ohne Zug nicht.</small></article>
+<div id="smileys" role="group" aria-label="Smileys"></div></article>
 <article><h2>Zugverlauf</h2><div id="history"></div></article></aside></main>
 <dialog id="confirmResign" aria-labelledby="question">
 <h2 id="question">Partie aufgeben?</h2>

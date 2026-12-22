@@ -1,4 +1,4 @@
-const variant=typeof location==='undefined'||!location.pathname.endsWith('/')&&!location.pathname.endsWith('index.php')?'de':new URLSearchParams(location.search).get('v')||'de'
+const variant=typeof location==='undefined'||!location.pathname.endsWith('/')&&!location.pathname.endsWith('index.php')?'de':new URLSearchParams(location.search).get('v')||globalThis.dameConfig?.variant||'de'
 const international=variant==='int',side=international?10:8
 const row=i=>Math.floor(i/side)
 const nameOf=i=>'abcdefghij'[i%side]+(side-row(i))

@@ -7,13 +7,15 @@
  * Ursprung / Original: benchmark.html, 20.12.2026 (Git)
  * Änderung / Change: 21.12.2026 | 1.4.2 | HTML → PHP, zentrale Version / shared version
  * Änderung / Change: 21.12.2026 | 1.4.5 | Ergebnisfenster und Cache / Result dialog and cache
+ * Änderung / Change: 22.12.2026 | 1.6.5 | Konfiguration / Configuration
  */
 require_once __DIR__ . '/version.php';
+require_once __DIR__.'/config.php';
 header('Cache-Control: no-cache');
 header('Content-Type: text/html; charset=UTF-8');
 ?>
 <!doctype html><html lang="de" data-version="<?= DAME_VERSION ?>"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bot-Benchmark · Dame</title><link rel="stylesheet" href="benchmark/stil.css?v=<?= DAME_VERSION ?>">
+<title>Bot-Benchmark · Dame</title><script>window.dameConfig=<?= dameSettings() ?>;</script><link rel="stylesheet" href="benchmark/stil.css?v=<?= DAME_VERSION ?>">
 <header><a href="index.php">← Zurück zu Dame</a><span>Version <?= DAME_VERSION ?></span></header>
 <h1>Bot-Benchmark</h1>
 <p>Eine Eröffnung, zwei Partien mit Farbwechsel. Jeder Sieg zählt einen Punkt, jedes Remis einen halben.</p>
@@ -22,8 +24,8 @@ header('Content-Type: text/html; charset=UTF-8');
 <label>Variante<select id="discipline"><option value="de">Deutsche Dame · 8×8</option><option value="int">Internationale Dame · 10×10</option><option value="en">Englische Dame · 8×8</option></select></label>
 <label>Bot 1 · zuerst Weiß<select id="first"></select></label>
 <label>Bot 2 · zuerst Rot<select id="second"></select></label>
-<div class="two"><label>Partien<input id="games" type="number" value="100" step="2" min="2" max="50000" required></label>
-<label>Startseed<input id="seed" type="number" min="0" max="4294967295" value="42" required></label></div>
+<div class="two"><label>Partien<input id="games" type="number" value="<?= DAME_PUBLIC['benchmarkGames'] ?>" step="2" min="2" max="<?= DAME_PUBLIC['maxGames'] ?>" required></label>
+<label>Startseed<input id="seed" type="number" min="0" max="4294967295" value="<?= DAME_PUBLIC['seed'] ?>" required></label></div>
 <div class="two"><label>Tiefe für B<select id="depth"><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label>
 <label>Zeit für B<select id="budget"><option value="0">Unbegrenzt</option><option value="10">10 ms</option><option value="50">50 ms</option><option value="200">200 ms</option></select></label></div>
 <small id="tip"></small></fieldset>

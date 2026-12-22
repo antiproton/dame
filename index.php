@@ -13,16 +13,18 @@
  * Änderung / Change: 22.12.2026 | 1.6.0 | Online-Partien / Online games
  * Änderung / Change: 22.12.2026 | 1.6.1 | Öffentliche Lobby / Public lobby
  * Änderung / Change: 22.12.2026 | 1.6.3 | Anwesenheit / Presence
+ * Änderung / Change: 22.12.2026 | 1.6.5 | Konfiguration / Configuration
  */
 require_once __DIR__ . '/version.php';
+require_once __DIR__.'/config.php';
 header('Cache-Control: no-cache');
 header('Content-Type: text/html; charset=UTF-8');
 ?>
-<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dame</title>
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dame</title><script>window.dameConfig=<?= dameSettings() ?>;</script>
 <link rel="stylesheet" href="css/dame.css?v=<?= DAME_VERSION ?>">
 <svg style="display:none"><symbol id="c" viewBox="0 0 24 24"><path d="M4 17 2 6l6 5 4-8 4 8 6-5-2 11Z M5 21h14"/></symbol></svg>
 <header><h1><svg><use href="#c"/></svg>Dame</h1><button id="sound" aria-pressed="true" onclick="toggleSound()">Ton an</button><button onclick="rules.showModal()"><svg viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>Spielregeln</button><div class="sizing"><label for="sizeSlider">Spielfeldgröße <output id="sizeValue" for="sizeSlider"></output></label>
-<input id="sizeSlider" type="range" min="260" max="800" step="1" value="560"></div></header>
+<input id="sizeSlider" type="range" min="260" max="<?= DAME_PUBLIC['boardMax'] ?>" step="1" value="560"></div></header>
 <div class="presence" data-presence title="Online zählt Browserprofile. Aktiv sind Partien mit zwei anwesenden Spielern.">
 <span>Online <b data-online>–</b></span><span>Aktive Partien <b data-active>–</b></span><span>Wartende Spieler <b data-waiting>–</b></span>
 </div>

@@ -1,0 +1,149 @@
+// 22.12.2026 · 1.6.0 · Only the server commits moves.
+'use strict'
+const el=id=>document.getElementById(id)
+const idPattern=/^[a-f0-9]{32}$/
+let polling=false,queued=null
+let id=location.hash.slice(1),token,game,selected=-1,timer,busy=false
+const recent='dame.online.recent'
+const secretKey=key=>'dame.online.player.'+key
+const colour=s=>s===1?'Weiß':'Rot'
+function saveSeat(){
+ localStorage.setItem(secretKey(id),token)
+ localStorage.setItem(recent,id)
+ history.replaceState(null,'','online.php#'+id)
+}
+function board(){
+ const g=game,n=Math.sqrt(g.b.length),myTurn=g.ready&&!g.end&&g.s===g.me
+ const list=myTurn?g.legal:[]
+ const grid=el('board')
+ grid.style.setProperty('--side',n)
+ grid.replaceChildren()
+ for(let j=0;j<g.b.length;j++){
+  const i=g.me===1?j:g.b.length-1-j,x=i%n,y=Math.floor(i/n),piece=g.b[i]
+  const can=list.some(m=>m[0]===i)
+  const move=list.find(m=>m[0]===selected&&m[1]===i)
+  const cell=document.createElement('button')
+  cell.className=[(x+y)%2?'dark':'',g.last.slice(0,2).includes(i)?'last':'',can?'can':'',i===selected||can&&selected<0&&list[0][2]>=0?'chosen':'',move?'target':''].join(' ')
+  cell.tabIndex=can||move?0:-1
+  cell.setAttribute('aria-label',String.fromCharCode(97+x)+(n-y)+(piece&&piece!==3?' '+colour(Math.sign(piece))+(Math.abs(piece)===2?' Dame':''):move?' Ziel':''))
+  if(piece&&piece!==3)cell.innerHTML='<i class="'+(piece>0?'white':'')+'">'+(Math.abs(piece)===2?'<svg><use href="#c"/></svg>':'')+'</i>'
+  cell.onclick=()=>{
+   if(move)request('move',move)
+   else if(can&&g.only<0){selected=selected===i?-1:i;board()}
+  }
+  grid.append(cell)
+ }
+}
+function render(g){
+ game=g
+ selected=g.s===g.me?g.only:-1
+ el('lobby').hidden=true
+ el('match').hidden=false
+ el('kind').value=g.v
+ el('discipline').textContent=el('kind').selectedOptions[0].text
+ el('invite').hidden=g.ready
+ el('link').value=location.href
+ el('local').hidden=!['localhost','127.0.0.1','[::1]'].includes(location.hostname)
+ el('mine').className=g.me===1?'white':''
+ el('other').className=g.me===1?'':'white'
+ el('you').textContent='Du · '+colour(g.me)
+ el('opponent').textContent=(g.ready?'Gegner':'Freier Platz')+' · '+colour(-g.me)
+ const count=s=>g.b.filter(p=>p!==3&&p*s>0).length
+ el('home').textContent=count(g.me)+' Steine'
+ el('away').textContent=count(-g.me)+' Steine'
+ el('status').textContent=g.end||(!g.ready?'Warten auf Rot …':g.s!==g.me?colour(g.s)+' ist am Zug.':g.only>=0?'Mit derselben Figur weiterschlagen.':g.legal[0][2]>=0?'Du bist am Zug · Schlagpflicht':'Du bist am Zug.')
+ const log=el('history')
+ log.replaceChildren()
+ for(let i=0;i<g.notes.length;i+=2){
+  const line=document.createElement('div')
+  line.textContent=(1+i/2)+'. '+g.notes.slice(i,i+2).join('   ·   ')
+  log.append(line)
+ }
+ log.scrollTop=log.scrollHeight
+ board()
+ if(g.end){
+  el('summary').hidden=false
+  el('winner').textContent=g.end
+  el('stats').textContent=Math.ceil(g.notes.length/2)+' Züge für Weiß, '+Math.floor(g.notes.length/2)+' für Rot. Übrig bleiben '+count(1)+' weiße und '+count(-1)+' rote Steine. Letzter Zug: '+g.notes.at(-1)
+  el('result').showModal()
+ }
+}
+async function request(action,move){
+ if(busy){
+  if(polling&&action==='move')queued={move,rev:game.rev}
+  return
+ }
+ polling=action==='state' 
+ busy=true
+ clearTimeout(timer)
+ el('start').disabled=true
+ const ctrl=new AbortController(),timeout=setTimeout(()=>ctrl.abort(),10000)
+ let delay=1000,poll=true
+ try{
+  const res=await fetch('online/api.php',{method:'POST',headers:{'Content-Type':'application/json','X-Dame':'1'},signal:ctrl.signal,
+   body:JSON.stringify({action,id,token,v:el('kind').value,rev:game?.rev,move})})
+  const data=await res.json()
+  if(!res.ok){
+   el('connection').textContent=data.error
+   poll=res.status===409||res.status===422||res.status>=500
+   delay=2000
+   return
+  }
+  el('connection').textContent=''
+  if(data.invite){
+   poll=false
+   el('title').textContent='Einladung zur Partie'
+   el('intro').textContent='Du spielst Rot. Weiß beginnt.'
+   el('kind').value=data.v
+   el('kind').disabled=true
+   el('start').textContent='Als Rot beitreten'
+   el('start').disabled=false
+   return
+  }
+  if(!data.same){
+   id=data.id
+   if(!game){
+    try{saveSeat()}catch{el('connection').textContent='Spielerplatz konnte nicht gespeichert werden. Diese Seite geöffnet lassen.'}
+   }
+   render(data)
+  }
+  poll=!game.end
+ }catch{
+  delay=3000
+  el('connection').textContent=id?'Verbindung unterbrochen. Neuer Versuch in 3 Sekunden …':'Erstellen fehlgeschlagen. Bitte erneut versuchen.'
+ }finally{
+  clearTimeout(timeout)
+  busy=false
+  if(!id)el('start').disabled=false
+  const pending=queued
+  queued=null
+  if(pending&&poll&&game?.rev===pending.rev&&delay===1000)request('move',pending.move)
+  else if(id&&poll)timer=setTimeout(()=>request('state'),document.hidden?5000:delay)
+ }
+}
+el('summary').onclick=()=>el('result').showModal()
+el('closeResult').onclick=()=>el('result').close()
+el('copy').onclick=async()=>{
+ try{await navigator.clipboard.writeText(el('link').value);el('copy').textContent='Link kopiert'}
+ catch{el('link').select();el('copy').textContent='Markierten Link kopieren'}
+}
+el('start').onclick=()=>request(id?'join':'create')
+window.addEventListener('hashchange',()=>location.reload())
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&game&&!game.end)request('state')})
+try{
+ token=localStorage.getItem(secretKey(id))||Array.from(crypto.getRandomValues(new Uint8Array(32)),x=>x.toString(16).padStart(2,'0')).join('')
+ localStorage.setItem('dame.online.check','1')
+ localStorage.removeItem('dame.online.check')
+ if(idPattern.test(id))request('state')
+ else if(id)el('connection').textContent='Ungültiger Einladungslink.'
+ else{
+  const v=new URLSearchParams(location.search).get('v')
+  if(['de','en','int'].includes(v))el('kind').value=v
+  el('start').disabled=false
+  const last=localStorage.getItem(recent)
+  if(idPattern.test(last)){
+   el('resume').hidden=false
+   el('resume').onclick=()=>{location.hash=last}
+  }
+ }
+}catch{el('connection').textContent='Bitte den lokalen Browserspeicher für diese Seite erlauben.'}

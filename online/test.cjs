@@ -1,0 +1,58 @@
+// Start a disposable PHP server with its own match directory.
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict')
+const temp=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'dame-test-'))
+const root=path.dirname(__dirname)
+const server=require('node:child_process').spawn(process.env.PHP_BIN||'php',['-n','-S','127.0.0.1:18846','-t',root],{env:{...process.env,DAME_DATA_DIR:temp},stdio:['ignore','ignore','pipe']})
+const base='http://127.0.0.1:18846/'
+const code=fs.readFileSync(path.join(root,'js/regeln.js'),'utf8')
+async function run(){
+ await new Promise((ok,no)=>{server.once('error',no);server.stderr.on('data',d=>{if(d.toString().includes('started'))ok()});server.once('exit',()=>no(Error('server failed')))})
+ const page=await (await fetch(base+'online.php')).text()
+ assert(page.includes('online/game.js?v=1.6.0'))
+ await require('./client-test.cjs')(page,base)
+ for(const [,url] of page.matchAll(/(?:src|href)="([^"#]+)"/g))assert.equal((await fetch(base+url)).status,200)
+ for(const v of ['de','en','int']){
+  const {moves,after,kingDraw}=new Function('location',code+';return {moves,after,kingDraw}')({pathname:'/',search:'?v='+v})
+  let id
+  const send=async (action,seat,extra={},expected=200)=>{
+   const response=await fetch(base+'online/api.php',{method:'POST',headers:{'X-Dame':'1','Content-Type':'application/json'},body:JSON.stringify({id,action,token:seat.repeat(64),v,...extra})})
+   const data=await response.json()
+   assert.equal(response.status,expected,JSON.stringify(data))
+   assert(!('white' in data||'red' in data))
+   return data
+  }
+  let g=await send('create','a')
+  id=g.id
+  assert.equal(g.me,1)
+  await send('move','a',{rev:0,move:g.legal[0]},409)
+  assert((await send('state','b')).invite)
+  await send('join','b')
+  await send('join','c',{},403)
+  g=await send('state','a')
+  await send('move','b',{rev:1,move:g.legal[0]},409)
+  await send('move','a',{rev:1,move:[0,1,-1]},422)
+  await send('move','a',{rev:0,move:g.legal[0]},409)
+  assert((await send('state','b',{rev:1})).same)
+  let seed=5
+  while(!g.end){
+   assert(g.rev<1500)
+   const legal=moves(g.b,g.s,g.only)
+   assert.deepEqual(g.legal,legal)
+   const move=legal[(seed=Math.imul(seed,1664525)+1013904223>>>0)%legal.length]
+   const n=after(g,move),seat=g.s===1?'a':'b'
+   g=await send('move',seat,{rev:g.rev,move})
+   assert.deepEqual(g.b,n.b)
+   for(const k of ['s','only','q'])assert.equal(g[k],n[k])
+   const other=await send('state',seat==='a'?'b':'a')
+   assert.deepEqual(other,{...g,me:-g.me})
+   if(kingDraw(n))assert(g.end.includes('Remis'))
+  }
+  await send('move','a',{rev:g.rev,move:g.legal[0]},409)
+  const restored=await send('state','a')
+  assert.equal(restored.end,g.end)
+  assert.equal(restored.me,1)
+  assert.equal((await send('state','b')).me,-1)
+  console.log(v,g.rev,g.end)
+ }
+}
+run().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>{server.kill();fs.rmSync(temp,{recursive:true,force:true})})

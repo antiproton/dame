@@ -2,15 +2,20 @@
 
 
 ## Deutsch
+
+**Online** · PHP 8.1+ und HTTPS (lokal auch HTTP). „Mensch vs. Mensch · Online“ öffnen, Partie erstellen und Link privat teilen. Rot tritt über einen zweiten Browser oder ein anderes Gerät bei. Dieselbe Adresse im ursprünglichen Browser mit unveränderten Websitedaten öffnet den Spielerplatz erneut. Aktive Tabs fragen etwa einmal pro Sekunde ab. Für Internetspiele beide Geräte mit derselben öffentlichen Website verbinden.
+
+Der Server speichert JSON außerhalb des Webordners im privaten Unterordner des PHP-Temp-Verzeichnisses. Für dauerhafteren Speicher `DAME_DATA_DIR` auf einen privaten, beschreibbaren Ordner außerhalb des Webroots setzen (Linux 0700). Temporäre Dateien können früher entfernt werden. Nach sieben Tagen ohne Beitritt oder Zug verfällt eine Partie. Die nächste Erstellung entfernt abgelaufene Dateien. Maximal 1.000 gespeicherte Partien. Für öffentliche Nutzung die Erstellung am Webserver begrenzen.
+
 Hausregel in allen Varianten und im Benchmark: Eine Dame pro Seite ohne weitere Steine ergibt sofort Remis, wenn keine der beiden schlagen kann.
 
 Nach Spielende öffnet sich die Partieübersicht. „Brett ansehen“ schließt sie. Über „Partieübersicht“ lässt sie sich wieder öffnen.
 
 Deutsch, International und Englisch sind getrennt gespeichert. Alle nutzen vereinfachte Remisregeln. Der Benchmark unterstützt alle drei Varianten. Bot B bewertet Deckung, Zentrum und im Endspiel den Weg zur Dame sowie den Abstand zum Gegner. Der JSON-Export enthält die Bewertungsgewichte für spätere Trainingsvergleiche. Unter **Training** verändert der Bot pro Runde ein Gewicht. Er übernimmt es nur mit mehr als 50 % der Punkte in beiden Gruppen à 20 Partien mit Farbwechsel. 40–50.000 Partien in 40er-Schritten. Der Browser speichert den Fortschritt je Variante. „Modell aktivieren“ gilt nach dem Neuladen für beide Farben auf Mittel und Schwer. „Standard nutzen“ deaktiviert das Modell. Neue Läufe bauen auf dem letzten Trainingsstand auf. Der Benchmark bleibt unverändert.
 
-Version 1.5.0 speichert Partie und Spielfeldgröße automatisch im selben Browser auf derselben Website. „Neue Partie“ oder ein Moduswechsel ersetzt die Partie. Dafür muss der lokale Browser-Speicher verfügbar sein.
+Version 1.6.0 speichert Partie und Spielfeldgröße automatisch im selben Browser auf derselben Website. „Neue Partie“ oder ein Moduswechsel ersetzt die Partie. Dafür muss der lokale Browser-Speicher verfügbar sein.
 
-Für die Installation `index.php`, `version.php`, `css/`, `js/`, `bots/`, `training.php`, `benchmark.php` und `benchmark/` gemeinsam übertragen. Das Brett ist maximal 800 px breit. Weiß und Rot nutzen eigene Bot-Dateien und eine gemeinsame Suche.
+Für die Installation `index.php`, `version.php`, `css/`, `js/`, `bots/`, `online.php`, `online/`, `training.php`, `benchmark.php` und `benchmark/` gemeinsam übertragen. Das Brett ist maximal 800 px breit. Weiß und Rot nutzen eigene Bot-Dateien und eine gemeinsame Suche.
 
 In XAMPP Apache starten und `http://localhost/dame/` öffnen. Beim Update alte `index.html` und `benchmark.html` aus dem Webordner entfernen. Wähle **Mensch vs. Bot** oder **Bot vs. Bot**. Weiß beginnt. Klicke auf einen Stein und dann auf ein markiertes Ziel. Im Bot-Duell lässt sich das Zugtempo ändern.
 
@@ -19,15 +24,20 @@ Auf dem 8×8-Brett schlagen einfache Steine vorwärts. Schlagen und Weiterschlag
 **Bot-Benchmark** in der Fußzeile öffnet das Turnier. A = Referenz aus 1.4.0 (Mittel, 1.500 interne Elo), B = Strategie, R = Zufall. 2–50.000 Partien in Paaren mit Farbwechsel. Für reproduzierbare Züge denselben Startseed und kein Zeitlimit verwenden. Ergebnisse als JSON speichern.
 
 ## English
+
+**Online** · PHP 8.1+ and HTTPS (HTTP on localhost). Create a game, share the link privately and join as red from another browser or device. Reopen the link with the same browser and site data to reconnect. Foreground polling runs about once per second. Both players need the same public website for internet play.
+
+JSON files live in a private PHP temp subdirectory outside the web root. For persistent storage set `DAME_DATA_DIR` to a private writable directory outside the web root (Linux 0700). Temporary files may be removed early. Games expire seven days after creation, joining or the last move. New games trigger cleanup. Limit 1,000 stored games. Rate-limit creation at the web server for public use.
+
 House rule for all variants and benchmarks: One king per side with no other pieces is an immediate draw if neither king can capture.
 
 The game summary opens automatically at the end. Use “Brett ansehen” to review the board and “Partieübersicht” to reopen the summary.
 
 German, international and English games are saved separately. All use simplified draw rules. The benchmark supports all three variants. Bot B evaluates support, central control and, in endgames, promotion progress and distance to the opponent. JSON includes evaluation weights for future training comparisons. **Training** varies one weight per round. It accepts a change only above 50% in both sets of 20 color-swapped games. Run 40–50,000 games in steps of 40. Browser progress is separate per variant. Activate the model for both colors on medium and hard after reload, or switch back to defaults. New runs start from the last training result. Benchmark weights stay fixed.
 
-Version 1.5.0 saves the game and board size in the same browser on the same site when local storage is available. Starting a new game or switching modes replaces the saved game.
+Version 1.6.0 saves the game and board size in the same browser on the same site when local storage is available. Starting a new game or switching modes replaces the saved game.
 
-Deploy `index.php`, `version.php`, `css/`, `js/`, `bots/`, `training.php`, `benchmark.php` and `benchmark/` together. Board width is capped at 800 px. White and red have separate bot files and share the search engine.
+Deploy `index.php`, `version.php`, `css/`, `js/`, `bots/`, `online.php`, `online/`, `training.php`, `benchmark.php` and `benchmark/` together. Board width is capped at 800 px. White and red have separate bot files and share the search engine.
 
 Start Apache in XAMPP and open `http://localhost/dame/`. When upgrading, remove the old `index.html` and `benchmark.html` from the web directory. Choose **Mensch vs. Bot** (human vs. bot) or **Bot vs. Bot**. White starts. Select a piece and then a highlighted square. You can adjust the speed in bot matches.
 
@@ -45,3 +55,5 @@ node ui.cjs — Simulierte Oberfläche / simulated interface
 `node benchmark/variants.cjs 50` — 100 Partien je Variante im Worker-Code / 100 games per variant using the worker code.
 
 `node benchmark/training.cjs` — Training und Modellwahl / Training and model selection.
+
+`node online/test.cjs` — Online-Test mit PHP im PATH / Online test with PHP on PATH.

@@ -1,0 +1,51 @@
+// Browser simulation using the live PHP test server.
+const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict')
+const script=fs.readFileSync(__dirname+'/game.js','utf8')
+function client(page,base,hash='',store=new Map()){
+ const item=()=>({style:{setProperty(){}},children:[],selectedOptions:[{text:'Dame'}],setAttribute(){},append(x){this.children.push(x)},replaceChildren(){this.children=[]}})
+ const els={},location={hash,search:'',href:base+'online.php'+hash,hostname:'localhost'}
+ for(const [,id] of page.matchAll(/ id="(\w+)"/g))els[id]=item()
+ els.kind.value='de'
+ const ctx=vm.createContext({
+  location,crypto:require('node:crypto').webcrypto,URLSearchParams,AbortController,
+  localStorage:{getItem:k=>store.get(k),setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k)},
+  document:{getElementById:k=>els[k],createElement:item,addEventListener(){}},
+  history:{replaceState(a,b,url){location.href=base+url}},
+  window:{addEventListener(){}},fetch:(url,opts)=>fetch(base+url,opts),clearTimeout,setTimeout:(fn,ms)=>ms===10000?setTimeout(fn,ms):null
+ })
+ const evalJS=expr=>vm.runInContext(expr,ctx)
+ evalJS(script)
+ async function wait(){
+  for(let i=0;i<200&&evalJS('busy');i++)await new Promise(r=>setTimeout(r,10))
+  assert(!evalJS('busy'))
+  assert(!els.connection.textContent,els.connection.textContent)
+ }
+ return {els,evalJS,wait,store}
+}
+module.exports=async(page,base)=>{
+ const w=client(page,base)
+ await w.els.start.onclick()
+ const hash=new URL(w.els.link.value).hash
+ assert.equal(hash.length,33)
+ const r=client(page,base,hash)
+ await r.wait()
+ assert.equal(r.els.start.textContent,'Als Rot beitreten')
+ await r.els.start.onclick()
+ await w.evalJS("request('state')")
+ const [a,t]=w.evalJS('game.legal[0]')
+ await w.evalJS("request('state')")
+ w.els.board.children[a].onclick()
+ w.els.board.children[t].onclick()
+ await w.wait()
+ await r.evalJS("request('state')")
+ assert.equal(r.evalJS('game.s'),-1)
+ const [from,to]=r.evalJS('game.legal[0]')
+ r.els.board.children[63-from].onclick()
+ r.els.board.children[63-to].onclick()
+ await r.wait()
+ const reload=client(page,base,hash,w.store)
+ await reload.wait()
+ assert.equal(reload.evalJS('game.me'),1)
+ assert.equal(reload.evalJS('game.notes.length'),2)
+ console.log('Both clients + reload OK')
+}

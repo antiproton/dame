@@ -6,13 +6,9 @@ Play German checkers, English checkers or international draughts against a bot o
 
 ## Run locally
 
-Requires PHP 8.1+ and a modern browser. No database or package installation needed.
+Copy the project into `htdocs/dame/`, start Apache in XAMPP and open [http://localhost/dame/](http://localhost/dame/).
 
-```sh
-php -S localhost:8000
-```
-
-Open [localhost:8000](http://localhost:8000). To test multiplayer, join the same lobby from two browser profiles.
+Requires PHP 8.1+. No database required.
 
 ## Hosting
 

@@ -15,6 +15,7 @@
  * Change: 22.12.2026 | 1.6.3 | Presence
  * Change: 22.12.2026 | 1.6.5 | Configuration
  * Change: 22.12.2026 | 1.6.6 | English interface and documentation
+ * Change: 22.12.2026 | 1.6.7 | German and English interface
  */
 require_once __DIR__ . '/version.php';
 require_once __DIR__.'/config.php';
@@ -22,10 +23,11 @@ header('Cache-Control: no-cache');
 header('Content-Type: text/html; charset=UTF-8');
 ?>
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dame</title><script>window.dameConfig=<?= dameSettings() ?>;</script>
+<link rel="stylesheet" href="css/language.css?v=<?= DAME_VERSION ?>">
 <link rel="stylesheet" href="css/dame.css?v=<?= DAME_VERSION ?>">
 <svg style="display:none"><symbol id="c" viewBox="0 0 24 24"><path d="M4 17 2 6l6 5 4-8 4 8 6-5-2 11Z M5 21h14"/></symbol></svg>
 <header><h1><svg><use href="#c"/></svg>Dame</h1><button id="sound" aria-pressed="true" onclick="toggleSound()">Sound on</button><button onclick="rules.showModal()"><svg viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>Rules</button><div class="sizing"><label for="sizeSlider">Board size <output id="sizeValue" for="sizeSlider"></output></label>
-<input id="sizeSlider" type="range" min="260" max="<?= DAME_PUBLIC['boardMax'] ?>" step="1" value="560"></div></header>
+<input id="sizeSlider" type="range" min="260" max="<?= DAME_PUBLIC['boardMax'] ?>" step="1" value="560"></div><span data-language></span></header>
 <div class="presence" data-presence title="Online counts browser profiles. Active games have both players present.">
 <span>Online <b data-online>–</b></span><span>Active games <b data-active>–</b></span><span>Waiting players <b data-waiting>–</b></span>
 </div>
@@ -60,4 +62,4 @@ header('Content-Type: text/html; charset=UTF-8');
 <script src="bots/white/bot.js?v=<?= DAME_VERSION ?>"></script>
 <script src="bots/red/bot.js?v=<?= DAME_VERSION ?>"></script>
 <script src="js/game.js?v=<?= DAME_VERSION ?>"></script>
-</html>
+<script defer src="js/language.js?v=<?= DAME_VERSION ?>"></script></html>

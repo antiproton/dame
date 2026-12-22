@@ -4,6 +4,7 @@
  * Created: 22.12.2026
  * Change: 1.6.6
  * UTF-8 without BOM. Times in seconds unless marked “Ms” (milliseconds).
+ * Change: 22.12.2026 | 1.6.7 | German and English interface
  */
 
 // Empty = private temp folder. DAME_DATA_DIR overrides the path.
@@ -19,6 +20,7 @@ const DAME_CHAT_COOLDOWN = 1;    // Per-player delay
 
 // Public values only
 const DAME_PUBLIC = [
+    'language' => 'de',          // Default interface: de or en
     'chatLength' => 240,
     'smileys' => ['🙂','😄','😂','😉','😍','😮','😅','😢','👍','👏','🤝','🏆'],
     'gameMs' => 1000,

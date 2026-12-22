@@ -10,6 +10,7 @@
  * Change: 22.12.2026 | 1.6.4 | Game chat and expiry
  * Change: 22.12.2026 | 1.6.5 | Configuration
  * Change: 22.12.2026 | 1.6.6 | English interface and documentation
+ * Change: 22.12.2026 | 1.6.7 | German and English interface
  */
 require_once __DIR__.'/version.php';
 require_once __DIR__.'/config.php';
@@ -18,6 +19,7 @@ header('Referrer-Policy: no-referrer');
 ?>
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Online game · Dame</title><script>window.dameConfig=<?= dameSettings() ?>;</script>
+<link rel="stylesheet" href="css/language.css?v=<?= DAME_VERSION ?>">
 <link rel="stylesheet" href="css/dame.css?v=<?= DAME_VERSION ?>">
 <style>
 header{flex-wrap:wrap;gap:12px}a,#status{color:#ffd595}a{text-decoration:none}
@@ -44,13 +46,13 @@ input{width:100%;padding:10px;background:#1b1116;color:inherit;border:1px solid 
 #chatError:empty{display:none}
 </style>
 <svg style="display:none"><symbol id="c" viewBox="0 0 24 24"><path d="M4 17 2 6l6 5 4-8 4 8 6-5-2 11Z M5 21h14"/></symbol></svg>
-<header><h1><svg><use href="#c"/></svg>Dame · Online</h1><a href="index.php">← Local game</a><a href="online.php">Lobby</a></header>
+<header><h1><svg><use href="#c"/></svg>Dame · Online</h1><a href="index.php">← Local game</a><a href="online.php">Lobby</a><span data-language></span></header>
 <div class="presence" data-presence title="Online counts browser profiles. Active games have both players present.">
 <span>Online <b data-online>–</b></span><span>Active games <b data-active>–</b></span><span>Waiting players <b data-waiting>–</b></span>
 </div>
 <p id="connection" role="alert"></p>
 <dialog id="lobby" aria-labelledby="title">
-<h2 id="title">Open games</h2>
+<span data-language></span><h2 id="title">Open games</h2>
 <div class="presence" data-presence title="Online counts browser profiles. Active games have both players present.">
 <span>Online <b data-online>–</b></span><span>Active games <b data-active>–</b></span><span>Waiting players <b data-waiting>–</b></span>
 </div>
@@ -88,4 +90,4 @@ input{width:100%;padding:10px;background:#1b1116;color:inherit;border:1px solid 
 <dialog id="result"><h2 id="winner"></h2><p id="stats"></p><button class="gold" id="closeResult">View board</button></dialog>
 <footer>Dame · Version <?= DAME_VERSION ?> · Online</footer>
 <script src="online/presence.js?v=<?= DAME_VERSION ?>"></script>
-<script src="online/game.js?v=<?= DAME_VERSION ?>"></script></html>
+<script src="online/game.js?v=<?= DAME_VERSION ?>"></script><script defer src="js/language.js?v=<?= DAME_VERSION ?>"></script></html>

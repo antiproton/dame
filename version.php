@@ -16,5 +16,6 @@
  * Change: 22.12.2026 | 1.6.4 | Game chat and expiry
  * Change: 22.12.2026 | 1.6.5 | Configuration
  * Change: 22.12.2026 | 1.6.6 | English interface and documentation
+ * Change: 22.12.2026 | 1.6.7 | German and English interface
  */
-const DAME_VERSION = '1.6.6';
+const DAME_VERSION = '1.6.7';

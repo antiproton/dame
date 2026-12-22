@@ -1,6 +1,6 @@
 # Dame
 
-Play German checkers, English checkers or international draughts against a bot or another player online. Train and benchmark bots in your browser.
+Play German checkers, English checkers or international draughts against a bot or another player online. Train and benchmark bots in your browser. Switch between German and English with **DE / EN**. Your browser remembers the choice.
 
 [Play online](https://netreal.de/dame/)
 

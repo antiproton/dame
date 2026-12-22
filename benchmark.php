@@ -9,6 +9,7 @@
  * Change: 21.12.2026 | 1.4.5 | Result dialog and cache
  * Change: 22.12.2026 | 1.6.5 | Configuration
  * Change: 22.12.2026 | 1.6.6 | English interface and documentation
+ * Change: 22.12.2026 | 1.6.7 | German and English interface
  */
 require_once __DIR__ . '/version.php';
 require_once __DIR__.'/config.php';
@@ -16,8 +17,9 @@ header('Cache-Control: no-cache');
 header('Content-Type: text/html; charset=UTF-8');
 ?>
 <!doctype html><html lang="en" data-version="<?= DAME_VERSION ?>"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bot benchmark · Dame</title><script>window.dameConfig=<?= dameSettings() ?>;</script><link rel="stylesheet" href="benchmark/style.css?v=<?= DAME_VERSION ?>">
-<header><a href="index.php">← Back to Dame</a><span>Version <?= DAME_VERSION ?></span></header>
+<title>Bot benchmark · Dame</title><script>window.dameConfig=<?= dameSettings() ?>;</script><link rel="stylesheet" href="css/language.css?v=<?= DAME_VERSION ?>">
+<link rel="stylesheet" href="benchmark/style.css?v=<?= DAME_VERSION ?>">
+<header><a href="index.php">← Back to Dame</a><span>Version <?= DAME_VERSION ?></span><span data-language></span></header>
 <h1>Bot benchmark</h1>
 <p>Each opening is played twice with colors reversed. A win scores one point and a draw scores half a point.</p>
 <main><form id="setup"><fieldset id="settings">
@@ -43,4 +45,4 @@ header('Content-Type: text/html; charset=UTF-8');
 <p>Each pair starts with six seeded moves. Statistics start on move seven. Nodes count search calls. The time limit applies to each decision by B, including follow-up jumps.</p>
 <p>Elo difference = 400 × log₁₀(p / (1 − p)), where p is the score fraction. The 95% Hoeffding interval assumes independent pairs and a fixed sample size. Interim estimates are provisional. A perfect or zero score has no finite Elo estimate.</p>
 <p>Keep the tab open. Starting a new tournament replaces saved progress in this browser.</p></details>
-<script src="js/rules.js?v=<?= DAME_VERSION ?>"></script><script src="bots/search.js?v=<?= DAME_VERSION ?>"></script><script src="benchmark/tournament.js?v=<?= DAME_VERSION ?>"></script><script src="benchmark/display.js?v=<?= DAME_VERSION ?>"></script></html>
+<script src="js/rules.js?v=<?= DAME_VERSION ?>"></script><script src="bots/search.js?v=<?= DAME_VERSION ?>"></script><script src="benchmark/tournament.js?v=<?= DAME_VERSION ?>"></script><script src="benchmark/display.js?v=<?= DAME_VERSION ?>"></script><script defer src="js/language.js?v=<?= DAME_VERSION ?>"></script></html>

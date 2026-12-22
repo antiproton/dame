@@ -94,7 +94,7 @@ function render(g){
  el('lobby').close()
  el('match').hidden=false
  el('kind').value=g.v
- el('discipline').textContent=el('kind').selectedOptions[0].text
+ el('discipline').textContent=({de:'German checkers · 8×8',int:'International draughts · 10×10',en:'English checkers · 8×8'})[g.v]
  el('invite').hidden=g.ready
  el('resign').hidden=!g.ready||!!g.end
  if(!g.ready)el('waiting').textContent=g.public?'Table '+id.slice(0,6).toUpperCase()+' is visible in the lobby. Keep this window open.':'This is a private game. Create a new game to appear in the lobby.'

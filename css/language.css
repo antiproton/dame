@@ -1,0 +1,7 @@
+[data-language]{display:inline-flex;align-items:center;gap:2px;flex-shrink:0;background:#21151a;border:1px solid #ffffff30;border-radius:10px;padding:3px}
+[data-language] button{width:auto;margin:0;padding:7px 10px;border:none;border-radius:7px;font:600 14px system-ui;color:#efdfd6;background:transparent;cursor:pointer}
+[data-language] button:hover{background:#ffffff18}
+[data-language] button[aria-pressed=true]{background:#ffd595;color:#301a10}
+[data-language] button:focus-visible{outline:2px solid white;outline-offset:1px}
+#lobby [data-language]{float:right;margin-left:10px}
+#lobby #offers{clear:both}

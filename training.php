@@ -6,6 +6,7 @@
  * Change: 21.12.2026 | 1.5.0 | First release
  * Change: 22.12.2026 | 1.6.5 | Configuration
  * Change: 22.12.2026 | 1.6.6 | English interface and documentation
+ * Change: 22.12.2026 | 1.6.7 | German and English interface
  */
 require_once __DIR__ . '/version.php';
 require_once __DIR__.'/config.php';
@@ -13,8 +14,9 @@ header('Cache-Control: no-cache');
 header('Content-Type: text/html; charset=UTF-8');
 ?>
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Training · Dame</title><script>window.dameConfig=<?= dameSettings() ?>;</script><link rel="stylesheet" href="benchmark/style.css?v=<?= DAME_VERSION ?>">
-<header><a id="backLink" href="index.php">← Back to Dame</a><span>Version <?= DAME_VERSION ?></span></header>
+<title>Training · Dame</title><script>window.dameConfig=<?= dameSettings() ?>;</script><link rel="stylesheet" href="css/language.css?v=<?= DAME_VERSION ?>">
+<link rel="stylesheet" href="benchmark/style.css?v=<?= DAME_VERSION ?>">
+<header><a id="backLink" href="index.php">← Back to Dame</a><span>Version <?= DAME_VERSION ?></span><span data-language></span></header>
 <h1>Bot training</h1>
 <p>The bot changes one weight at a time and plays against its previous model. Each opening is played with both colors.</p>
 <main><form id="setup">
@@ -46,4 +48,4 @@ header('Content-Type: text/html; charset=UTF-8');
 <script src="bots/search.js?v=<?= DAME_VERSION ?>"></script>
 <script src="benchmark/tournament.js?v=<?= DAME_VERSION ?>"></script>
 <script src="benchmark/learning.js?v=<?= DAME_VERSION ?>"></script>
-<script src="benchmark/training.js?v=<?= DAME_VERSION ?>"></script></html>
+<script src="benchmark/training.js?v=<?= DAME_VERSION ?>"></script><script defer src="js/language.js?v=<?= DAME_VERSION ?>"></script></html>

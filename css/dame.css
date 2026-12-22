@@ -33,3 +33,11 @@ section{max-width:800px;width:min(100%,var(--size,608px));flex-shrink:0}
 #resultShade:not([hidden]){position:fixed;inset:0;background:#100811b8;z-index:9998}
 #resultShade:not([hidden]) + #resultDialog[open]{display:block;position:fixed;inset:0;margin:auto;height:fit-content;z-index:9999}
 #resultDialog:not([open]){display:none}
+/* 22.12.2026 · 1.6.3 · Anwesenheit / Presence */
+.presence{display:flex;justify-content:center;align-items:center;gap:6px 20px;flex-wrap:wrap;font-size:14px;color:#dfcbc6;margin:8px auto 14px;padding:0 6px}
+.presence span{white-space:nowrap}
+.presence b{font-variant-numeric:tabular-nums;color:#ffd595;margin-left:3px}
+.presence span:first-child:before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:#a39794;margin-right:7px}
+.presence.live span:first-child:before{background:#83de9e}
+#lobby .presence{justify-content:flex-start;padding:0;gap:5px 13px}
+@media(max-width:480px){.presence{font-size:12px;gap:5px 9px}}

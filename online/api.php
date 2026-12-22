@@ -17,7 +17,7 @@ $token=$p['token']??'';
 if(!is_string($token)||!preg_match('/^[a-f0-9]{64}$/D',$token))fail('Spielerschlüssel fehlt.');
 $hash=hash('sha256',$token);
 $create=$action==='create';
-$id=$action==='list'?str_repeat('0',32):($create?bin2hex(random_bytes(16)):($p['id']??''));
+$id=in_array($action,['list','presence'],true)?str_repeat('0',32):($create?bin2hex(random_bytes(16)):($p['id']??''));
 if(!is_string($id)||!preg_match('/^[a-f0-9]{32}$/D',$id))fail('Ungültiger Link.');
 umask(0077);
 $dir=getenv('DAME_DATA_DIR')?:sys_get_temp_dir().'/dame-'.substr(hash('sha256',__DIR__),0,20);
@@ -34,6 +34,55 @@ $cutoff=time()-7*86400;
 // A public seat expires when its host stops polling. Private legacy games stay private.
 $live=time()-30;
 $marker="$dir/$id.open";
+if($action==='presence'){
+    // Store only pseudonymous browser hashes and validated seats for 30 seconds.
+    $path="$dir/presence.json";
+    $liveData=is_file($path)?json_decode(file_get_contents($path),true):[];
+    $now=time();
+    $users=$liveData['users']??[];
+    $rooms=$liveData['rooms']??[];
+    foreach($users as $user=>$at)if($at<=$live)unset($users[$user]);
+    if(!isset($users[$hash])&&count($users)>=5000)fail('Anzeige ausgelastet.',503);
+    $users[$hash]=$now;
+    $player=$p['player']??null;
+    $key=$p['id']??null;
+    if(is_string($key)&&preg_match('/^[a-f0-9]{32}$/D',$key)&&is_string($player)){
+        $gameFile="$dir/$key.json";
+        if(is_file($gameFile)){
+            $room=json_decode(file_get_contents($gameFile),true);
+            foreach(['white','red'] as $side){
+                if(isset($room[$side])&&hash_equals($room[$side],hash('sha256',$player))){
+                    $rooms[$key][$side]=[$hash,$now];
+                }
+            }
+        }
+    }
+    $waiting=[]; $active=0;
+    foreach($rooms as $key=>$seats){
+        foreach($seats as $side=>[$user,$at]){
+            if($at<=$live)unset($seats[$side]);
+        }
+        $gameFile="$dir/$key.json";
+        if(!$seats||!is_file($gameFile)||filemtime($gameFile)<$cutoff){
+            unset($rooms[$key]);
+            continue;
+        }
+        $room=json_decode(file_get_contents($gameFile),true);
+        if(!$room||$room['end']){
+            unset($rooms[$key]);
+            continue;
+        }
+        $rooms[$key]=$seats;
+        if($room['red']){
+            if(isset($seats['white'],$seats['red']))$active++;
+        }elseif(isset($seats['white'])&&!empty($room['public'])&&is_file("$dir/$key.open")&&filemtime("$dir/$key.open")>=$live){
+            $waiting[$seats['white'][0]]=true;
+        }
+    }
+    $json=json_encode(compact('users','rooms'),JSON_THROW_ON_ERROR);
+    if(file_put_contents("$path.tmp",$json)!==strlen($json)||!rename("$path.tmp",$path))fail($error,503);
+    reply(['online'=>count($users),'active'=>$active,'waiting'=>count($waiting)]);
+}
 if($action==='list'){
     $offers=[];
     foreach(glob("$dir/*.open") as $entry){

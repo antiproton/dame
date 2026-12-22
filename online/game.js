@@ -35,6 +35,7 @@ function board(){
  }
 }
 function render(g){
+ if(!game||game.ready!==g.ready||game.end!==g.end)window.damePresence?.(g.id,token)
  game=g
  selected=g.s===g.me?g.only:-1
  el('lobby').close()

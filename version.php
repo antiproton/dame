@@ -12,5 +12,6 @@
  * Änderung / Change: 22.12.2026 | 1.6.0 | Online-Partien / Online games
  * Änderung / Change: 22.12.2026 | 1.6.1 | Öffentliche Lobby / Public lobby
  * Änderung / Change: 22.12.2026 | 1.6.2 | Online aufgeben / Online resignation
+ * Änderung / Change: 22.12.2026 | 1.6.3 | Anwesenheit / Presence
  */
-const DAME_VERSION = '1.6.2';
+const DAME_VERSION = '1.6.3';

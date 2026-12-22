@@ -6,6 +6,7 @@
  * Erstellt / Created: 22.12.2026
  * Änderung / Change: 22.12.2026 | 1.6.0 | Erste Fassung / First release
  * Änderung / Change: 22.12.2026 | 1.6.2 | Online aufgeben / Online resignation
+ * Änderung / Change: 22.12.2026 | 1.6.3 | Anwesenheit / Presence
  */
 require_once __DIR__.'/version.php';
 header('Cache-Control: no-store');
@@ -32,9 +33,15 @@ input{width:100%;padding:10px;background:#1b1116;color:inherit;border:1px solid 
 </style>
 <svg style="display:none"><symbol id="c" viewBox="0 0 24 24"><path d="M4 17 2 6l6 5 4-8 4 8 6-5-2 11Z M5 21h14"/></symbol></svg>
 <header><h1><svg><use href="#c"/></svg>Dame · Online</h1><a href="index.php">← Lokales Spiel</a><a href="online.php">Zur Lobby</a></header>
+<div class="presence" data-presence title="Online zählt Browserprofile. Aktiv sind Partien mit zwei anwesenden Spielern.">
+<span>Online <b data-online>–</b></span><span>Aktive Partien <b data-active>–</b></span><span>Wartende Spieler <b data-waiting>–</b></span>
+</div>
 <p id="connection" role="alert"></p>
 <dialog id="lobby" aria-labelledby="title">
 <h2 id="title">Offene Partien</h2>
+<div class="presence" data-presence title="Online zählt Browserprofile. Aktiv sind Partien mit zwei anwesenden Spielern.">
+<span>Online <b data-online>–</b></span><span>Aktive Partien <b data-active>–</b></span><span>Wartende Spieler <b data-waiting>–</b></span>
+</div>
 <div id="offers">Suche nach offenen Partien …</div>
 <p id="lobbyError" role="alert"></p>
 <h3>Eigene Partie anbieten</h3>
@@ -63,4 +70,5 @@ input{width:100%;padding:10px;background:#1b1116;color:inherit;border:1px solid 
 </dialog>
 <dialog id="result"><h2 id="winner"></h2><p id="stats"></p><button class="gold" id="closeResult">Brett ansehen</button></dialog>
 <footer>Dame · Version <?= DAME_VERSION ?> · Online</footer>
+<script src="online/presence.js?v=<?= DAME_VERSION ?>"></script>
 <script src="online/game.js?v=<?= DAME_VERSION ?>"></script></html>

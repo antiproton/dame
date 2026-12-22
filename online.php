@@ -7,6 +7,7 @@
  * Änderung / Change: 22.12.2026 | 1.6.0 | Erste Fassung / First release
  * Änderung / Change: 22.12.2026 | 1.6.2 | Online aufgeben / Online resignation
  * Änderung / Change: 22.12.2026 | 1.6.3 | Anwesenheit / Presence
+ * Änderung / Change: 22.12.2026 | 1.6.4 | Partiechat und Löschfrist / Game chat and expiry
  */
 require_once __DIR__.'/version.php';
 header('Cache-Control: no-store');
@@ -30,6 +31,10 @@ input{width:100%;padding:10px;background:#1b1116;color:inherit;border:1px solid 
 #match{--size:min(94vw,610px,72vh)}#lobby select{margin-top:8px}
 #resign,#confirmLoss{color:#ffb6a8;border-color:#e48a7759}
 #resign{width:100%}
+#messages{max-height:145px;overflow:auto;overflow-wrap:anywhere;font-size:14px;line-height:1.5;margin:10px 0}
+#messages div{padding:4px 0}#messages strong{color:#ffd595}#messages .mine strong{color:#abe3c0}
+#chatForm{display:flex;gap:6px}#message{min-width:0;font:inherit;font-size:16px}
+#chatError{color:#ffbeac}#chatBox small{display:block;margin-top:8px;line-height:1.4}
 </style>
 <svg style="display:none"><symbol id="c" viewBox="0 0 24 24"><path d="M4 17 2 6l6 5 4-8 4 8 6-5-2 11Z M5 21h14"/></symbol></svg>
 <header><h1><svg><use href="#c"/></svg>Dame · Online</h1><a href="index.php">← Lokales Spiel</a><a href="online.php">Zur Lobby</a></header>
@@ -62,7 +67,12 @@ input{width:100%;padding:10px;background:#1b1116;color:inherit;border:1px solid 
 <button id="cancel">Angebot zurückziehen</button></div>
 <button id="resign" hidden>Aufgeben</button>
 <button id="summary" hidden>Partieübersicht</button>
-</article><article><h2>Zugverlauf</h2><div id="history"></div></article></aside></main>
+</article><article id="chatBox" hidden><h2>Partiechat</h2>
+<div id="messages" role="log" aria-label="Nachrichten"></div>
+<form id="chatForm"><input id="message" aria-label="Nachricht" placeholder="Nachricht …" maxlength="240" autocomplete="off" required><button id="send">Senden</button></form>
+<small id="chatError" role="alert"></small>
+<small>Nur für euch beide. Die letzten 50 Nachrichten werden mit der Partie gelöscht. Der Chat verlängert die Stunde ohne Zug nicht.</small></article>
+<article><h2>Zugverlauf</h2><div id="history"></div></article></aside></main>
 <dialog id="confirmResign" aria-labelledby="question">
 <h2 id="question">Partie aufgeben?</h2>
 <p id="consequence"></p>

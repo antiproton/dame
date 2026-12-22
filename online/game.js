@@ -12,6 +12,41 @@ function saveSeat(){
  localStorage.setItem(recent,id)
  history.replaceState(null,'','online.php#'+id)
 }
+let chatRev=0
+function showChat(data){
+ if(!game?.ready)return
+ el('chatBox').hidden=false
+ el('chatForm').hidden=!!game.end
+ if(!data.chat||data.chatRev<=chatRev)return
+ chatRev=data.chatRev
+ const messages=el('messages')
+ messages.replaceChildren()
+ for(const item of data.chat){
+  const line=document.createElement('div'),who=document.createElement('strong')
+  const mine=item.side===game.me
+  if(mine)line.className='mine'
+  who.textContent=(mine?'Du':colour(item.side))+' · '
+  line.append(who,item.text)
+  messages.append(line)
+ }
+ messages.scrollTop=messages.scrollHeight
+}
+el('chatForm').onsubmit=async event=>{
+ event.preventDefault()
+ const input=el('message'),text=input.value.trim()
+ if(!text||!game?.ready||game.end||el('send').disabled)return
+ el('send').disabled=true
+ el('chatError').textContent=''
+ try{
+  const response=await fetch('online/api.php',{method:'POST',headers:{'X-Dame':'1','Content-Type':'application/json'},
+   signal:AbortSignal.timeout(8000),body:JSON.stringify({action:'chat',id,token,text,chatRev})})
+  const data=await response.json()
+  if(!response.ok){el('chatError').textContent=data.error;return}
+  if(input.value.trim()===text)input.value=''
+  showChat(data)
+ }catch{el('chatError').textContent='Versand nicht bestätigt. Bitte Verbindung prüfen.'}
+ finally{el('send').disabled=false}
+}
 function board(){
  const g=game,n=Math.sqrt(g.b.length),myTurn=g.ready&&!g.end&&g.s===g.me
  const list=myTurn?g.legal:[]
@@ -132,7 +167,7 @@ async function request(action,move){
  let delay=1000,poll=true
  try{
   const res=await fetch('online/api.php',{method:'POST',headers:{'Content-Type':'application/json','X-Dame':'1'},signal:ctrl.signal,
-   body:JSON.stringify({action,id,token,public:true,v:el('kind').value,rev:game?.rev,move})})
+   body:JSON.stringify({action,id,token,public:true,v:el('kind').value,rev:game?.rev,chatRev,move})})
   const data=await res.json()
   if(data.cancelled){
    poll=false
@@ -143,6 +178,16 @@ async function request(action,move){
   }
   if(!res.ok){
    if(!game){
+    poll=false
+    returnToLobby(data.error)
+    return
+   }
+   if(res.status===404){
+    localStorage.removeItem(secretKey(id))
+    if(localStorage.getItem(recent)===id)localStorage.removeItem(recent)
+    el('match').hidden=true
+    el('messages').replaceChildren()
+    game=null
     poll=false
     returnToLobby(data.error)
     return
@@ -172,6 +217,7 @@ async function request(action,move){
    }
    render(data)
   }
+  showChat(data)
   poll=!game.end
  }catch{
   if(!game&&!id){returnToLobby('Erstellen fehlgeschlagen. Bitte erneut versuchen.');return}

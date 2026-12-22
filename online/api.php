@@ -1,6 +1,7 @@
 <?php
-/** Dame 1.6.1 · 22.12.2026 · Online-Partien / Online games */
+/** Dame 1.6.4 · 22.12.2026 · Online-Partien / Online games */
 require_once __DIR__.'/rules.php';
+require_once __DIR__.'/cleanup.php';
 ini_set('display_errors','0');
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
@@ -29,8 +30,17 @@ if(!$dir||!is_writable($dir)||($root&&str_starts_with($dir.DIRECTORY_SEPARATOR,$
 if(PHP_OS_FAMILY!=='Windows'&&((fileperms($dir)&0077)||(function_exists('posix_geteuid')&&fileowner($dir)!==posix_geteuid())))fail($error,503);
 $file="$dir/$id.json";
 $lock=fopen("$dir/games.lock",'c');
-if(!$lock||!flock($lock,$action==='list'?LOCK_SH:LOCK_EX))fail($error,503);
-$cutoff=time()-7*86400;
+if(!$lock||!flock($lock,LOCK_EX))fail($error,503);
+$cutoff=time()-3600;
+$stamp="$dir/last-cleanup";
+if($create||!is_file($stamp)||filemtime($stamp)<=time()-30){
+    $count=purgeGames($dir,$cutoff);
+}
+if(!in_array($action,['presence','list','create'],true)&&is_file($file)&&filemtime($file)<=$cutoff){
+    if(is_file("$dir/$id.open"))unlink("$dir/$id.open");
+    unlink($file);
+    fail('Partie nach einer Stunde Inaktivität gelöscht.',404);
+}
 // A public seat expires when its host stops polling. Private legacy games stay private.
 $live=time()-30;
 $marker="$dir/$id.open";
@@ -63,7 +73,7 @@ if($action==='presence'){
             if($at<=$live)unset($seats[$side]);
         }
         $gameFile="$dir/$key.json";
-        if(!$seats||!is_file($gameFile)||filemtime($gameFile)<$cutoff){
+        if(!$seats||!is_file($gameFile)||filemtime($gameFile)<=$cutoff){
             unset($rooms[$key]);
             continue;
         }
@@ -89,7 +99,7 @@ if($action==='list'){
         $key=basename($entry,'.open');
         if(!preg_match('/^[a-f0-9]{32}$/D',$key)||filemtime($entry)<$live)continue;
         $path="$dir/$key.json";
-        if(!is_file($path)||filemtime($path)<$cutoff)continue;
+        if(!is_file($path)||filemtime($path)<=$cutoff)continue;
         $offer=json_decode(file_get_contents($path),true);
         if(!empty($offer['public'])&&!$offer['red'])$offers[]=['id'=>$key,'v'=>$offer['v']];
     }
@@ -98,21 +108,12 @@ if($action==='list'){
 if($create){
     $v=$p['v']??'';
     if(!in_array($v,['de','en','int'],true))fail('Unbekannte Variante.');
-    $count=0;
-    foreach(glob("$dir/*.json") as $entry){
-        if(!preg_match('~/[a-f0-9]{32}\.json$~D',str_replace(chr(92),'/',$entry)))continue;
-        $open=substr($entry,0,-5).'.open';
-        if(filemtime($entry)<$cutoff||(is_file($open)&&filemtime($open)<time()-300)){
-            unlink($entry);
-            if(is_file($open))unlink($open);
-        }else $count++;
-    }
     if($count>=1000||file_exists($file))fail('Derzeit keine freien Partien.',503);
     $g=initialGame($v);
     $g['public']=($p['public']??false)===true;
     $g['white']=$hash; $g['red']=null;
 }else{
-    if(!is_file($file)||filemtime($file)<$cutoff)fail('Partie nicht gefunden oder abgelaufen.',404);
+    if(!is_file($file)||filemtime($file)<=$cutoff)fail('Partie nicht gefunden oder abgelaufen.',404);
     $g=json_decode(file_get_contents($file),true);
     if(!is_array($g))fail($error,503);
 }
@@ -156,13 +157,43 @@ if($action==='move'){
     playStep($g,$move);
     $write=true;
 }
+if($action==='chat'){
+    if(!$g['red']||$g['end'])fail('Chat nur während der Partie möglich.',409);
+    $text=$p['text']??null;
+    if(!is_string($text)||!preg_match('/^.{1,240}$/usD',$text))fail('Bitte 1 bis 240 Zeichen eingeben.',422);
+    $text=trim(preg_replace('/[\p{Z}\p{C}\s]+/u',' ',$text));
+    if($text==='')fail('Bitte Text eingeben.',422);
+    $now=microtime(true);
+    foreach(array_reverse($g['chat']??[]) as $item){
+        if($item['side']!==$me)continue;
+        if($now-$item['at']<1)fail('Bitte kurz warten.',429);
+        break;
+    }
+    $g['chatRev']=($g['chatRev']??0)+1;
+    $g['chat'][]=['side'=>$me,'text'=>$text,'at'=>$now];
+    $g['chat']=array_slice($g['chat'],-50);
+    $write=true;
+}
 if($write){
     $json=json_encode($g,JSON_THROW_ON_ERROR);
     $tmp=$file.'.tmp';
-    if(file_put_contents($tmp,$json)!==strlen($json)||!rename($tmp,$file))fail($error,503);
+    // Chat updates keep the timestamp of the last game action.
+    if(file_put_contents($tmp,$json)!==strlen($json)
+       ||($action==='chat'&&!touch($tmp,filemtime($file)))
+       ||!rename($tmp,$file)){
+        if(is_file($tmp))unlink($tmp);
+        fail($error,503);
+    }
 }
 if($write&&$g['red']&&is_file($marker))unlink($marker);
-if($action==='state'&&($p['rev']??null)===$g['rev'])reply(['same'=>true]);
+if($action==='chat'||($action==='state'&&($p['rev']??null)===$g['rev'])){
+    $response=['same'=>true];
+    if(($p['chatRev']??0)!==($g['chatRev']??0)){
+        $response['chat']=$g['chat']??[];
+        $response['chatRev']=$g['chatRev']??0;
+    }
+    reply($response);
+}
 $g['ready']=!!$g['red'];
 unset($g['white'],$g['red'],$g['seen']);
 reply($g+['id'=>$id,'me'=>$me]);

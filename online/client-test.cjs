@@ -33,6 +33,11 @@ module.exports=async(page,base)=>{
  await r.els.offers.children[0].children[1].onclick()
  assert(!r.els.lobby.open)
  await w.evalJS("request('state')")
+ w.els.message.value='Hallo <b>Rot</b>'
+ await w.els.chatForm.onsubmit({preventDefault(){}})
+ await r.evalJS("request('state')")
+ assert.equal(r.els.messages.children[0].children[1],'Hallo <b>Rot</b>')
+ assert.equal(w.els.message.value,'')
  const [a,t]=w.evalJS('game.legal[0]')
  await w.evalJS("request('state')")
  w.els.board.children[a].onclick()

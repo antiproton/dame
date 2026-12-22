@@ -91,6 +91,15 @@ if(!$me){
     if($action!=='join')fail('Zuerst beitreten.',403);
     $g['red']=$hash; $me=-1; $g['rev']++; $write=true;
 }
+// 1.6.2 · Either seated player may resign, even during the opponent's turn.
+if($action==='resign'){
+    if(!$g['red']||$g['end'])fail('Keine laufende Partie.',409);
+    $g['resigned']=$me;
+    $g['end']=$me===1?'Rot gewinnt!':'Weiß gewinnt!';
+    $g['legal']=[];
+    $g['rev']++;
+    $write=true;
+}
 if($action==='move'){
     if(!$g['red']||$g['end']||$me!==$g['s']||($p['rev']??null)!==$g['rev'])fail('Spielstand hat sich geändert.',409);
     $move=$p['move']??null;

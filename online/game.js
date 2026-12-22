@@ -42,6 +42,7 @@ function render(g){
  el('kind').value=g.v
  el('discipline').textContent=el('kind').selectedOptions[0].text
  el('invite').hidden=g.ready
+ el('resign').hidden=!g.ready||!!g.end
  if(!g.ready)el('waiting').textContent=g.public?'Tisch '+id.slice(0,6).toUpperCase()+' ist in der Lobby sichtbar. Lass dieses Fenster geöffnet.':'Alte private Partie. Für die öffentliche Lobby bitte ein neues Angebot erstellen.'
  el('mine').className=g.me===1?'white':''
  el('other').className=g.me===1?'':'white'
@@ -61,9 +62,10 @@ function render(g){
  log.scrollTop=log.scrollHeight
  board()
  if(g.end){
+  el('confirmResign').close()
   el('summary').hidden=false
   el('winner').textContent=g.end
-  el('stats').textContent=Math.ceil(g.notes.length/2)+' Züge für Weiß, '+Math.floor(g.notes.length/2)+' für Rot. Übrig bleiben '+count(1)+' weiße und '+count(-1)+' rote Steine. Letzter Zug: '+g.notes.at(-1)
+  el('stats').textContent=(g.resigned?colour(g.resigned)+' hat aufgegeben. ':'')+Math.ceil(g.notes.length/2)+' Züge für Weiß, '+Math.floor(g.notes.length/2)+' für Rot. Übrig bleiben '+count(1)+' weiße und '+count(-1)+' rote Steine.'+(g.notes.length?' Letzter Zug: '+g.notes.at(-1):'')
   el('result').showModal()
  }
 }
@@ -117,7 +119,8 @@ function returnToLobby(message){
 }
 async function request(action,move){
  if(busy){
-  if(polling&&action==='move')queued={move,rev:game.rev}
+  if(action==='resign')queued={action}
+  else if(polling&&action==='move'&&queued?.action!=='resign')queued={action,move,rev:game.rev}
   return
  }
  polling=action==='state' 
@@ -179,9 +182,20 @@ async function request(action,move){
   if(!id)el('start').disabled=false
   const pending=queued
   queued=null
-  if(pending&&poll&&game?.rev===pending.rev&&delay===1000)request('move',pending.move)
+  if(pending?.action==='resign'&&game?.ready&&!game.end)request('resign')
+  else if(pending&&poll&&game?.rev===pending.rev&&delay===1000)request('move',pending.move)
   else if(id&&poll)timer=setTimeout(()=>request('state'),document.hidden?5000:delay)
  }
+}
+el('resign').onclick=()=>{
+ if(!game?.ready||game.end)return
+ el('consequence').textContent=colour(-game.me)+' gewinnt die Partie. Deine Entscheidung ist endgültig.'
+ el('confirmResign').showModal()
+}
+el('keepPlaying').onclick=()=>el('confirmResign').close()
+el('confirmLoss').onclick=()=>{
+ el('confirmResign').close()
+ if(game?.ready&&!game.end)return request('resign')
 }
 el('summary').onclick=()=>el('result').showModal()
 el('closeResult').onclick=()=>el('result').close()

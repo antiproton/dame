@@ -11,5 +11,6 @@
  * Änderung / Change: 21.12.2026 | 1.5.0 | Bot-Training / Bot training
  * Änderung / Change: 22.12.2026 | 1.6.0 | Online-Partien / Online games
  * Änderung / Change: 22.12.2026 | 1.6.1 | Öffentliche Lobby / Public lobby
+ * Änderung / Change: 22.12.2026 | 1.6.2 | Online aufgeben / Online resignation
  */
-const DAME_VERSION = '1.6.1';
+const DAME_VERSION = '1.6.2';

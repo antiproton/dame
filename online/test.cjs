@@ -8,7 +8,7 @@ const code=fs.readFileSync(path.join(root,'js/regeln.js'),'utf8')
 async function run(){
  await new Promise((ok,no)=>{server.once('error',no);server.stderr.on('data',d=>{if(d.toString().includes('started'))ok()});server.once('exit',()=>no(Error('server failed')))})
  const page=await (await fetch(base+'online.php')).text()
- assert(page.includes('online/game.js?v=1.6.1'))
+ assert(page.includes('online/game.js?v=1.6.2'))
  await require('./client-test.cjs')(page,base)
  for(const [,url] of page.matchAll(/(?:src|href)="([^"#]+)"/g))assert.equal((await fetch(base+url)).status,200)
  for(const v of ['de','en','int']){
@@ -42,6 +42,16 @@ async function run(){
   assert.deepEqual((await Promise.all([race('b'),race('c')])).sort(),[200,403])
   assert(!(await list()).includes(id))
   await send('cancel','a',{},409)
+  id=(await send('create','a')).id
+  await send('resign','a',{},409)
+  const joined=await send('join','b')
+  await send('resign','c',{},403)
+  const loss=await send('resign','a')
+  assert.equal(loss.end,'Rot gewinnt!')
+  assert.equal(loss.rev,joined.rev+1)
+  await send('resign','b',{},409)
+  await send('move','a',{rev:loss.rev,move:joined.legal[0]},409)
+  assert.equal((await send('state','b')).resigned,1)
   let g=await send('create','a')
   id=g.id
   assert(!(await list()).includes(id))

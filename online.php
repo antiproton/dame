@@ -5,6 +5,7 @@
  * Änderung / Change: 22.12.2026 | 1.6.1 | Lobby
  * Erstellt / Created: 22.12.2026
  * Änderung / Change: 22.12.2026 | 1.6.0 | Erste Fassung / First release
+ * Änderung / Change: 22.12.2026 | 1.6.2 | Online aufgeben / Online resignation
  */
 require_once __DIR__.'/version.php';
 header('Cache-Control: no-store');
@@ -26,6 +27,8 @@ input{width:100%;padding:10px;background:#1b1116;color:inherit;border:1px solid 
 #connection{color:#ffd595;text-align:center}#board button{cursor:default}#board .can,#board .target{cursor:pointer}
 #copy,#resume{width:100%;margin-top:10px}#status{line-height:1.45}#history{max-height:160px;overflow:auto;line-height:1.8}
 #match{--size:min(94vw,610px,72vh)}#lobby select{margin-top:8px}
+#resign,#confirmLoss{color:#ffb6a8;border-color:#e48a7759}
+#resign{width:100%}
 </style>
 <svg style="display:none"><symbol id="c" viewBox="0 0 24 24"><path d="M4 17 2 6l6 5 4-8 4 8 6-5-2 11Z M5 21h14"/></symbol></svg>
 <header><h1><svg><use href="#c"/></svg>Dame · Online</h1><a href="index.php">← Lokales Spiel</a><a href="online.php">Zur Lobby</a></header>
@@ -50,8 +53,14 @@ input{width:100%;padding:10px;background:#1b1116;color:inherit;border:1px solid 
 <h2 id="discipline"></h2><p id="status" role="status"></p>
 <div id="invite"><p id="waiting">Dein Angebot ist in der Lobby sichtbar. Lass dieses Fenster geöffnet.</p>
 <button id="cancel">Angebot zurückziehen</button></div>
+<button id="resign" hidden>Aufgeben</button>
 <button id="summary" hidden>Partieübersicht</button>
 </article><article><h2>Zugverlauf</h2><div id="history"></div></article></aside></main>
+<dialog id="confirmResign" aria-labelledby="question">
+<h2 id="question">Partie aufgeben?</h2>
+<p id="consequence"></p>
+<div class="row"><button id="keepPlaying" autofocus>Weiterspielen</button><button id="confirmLoss">Aufgeben</button></div>
+</dialog>
 <dialog id="result"><h2 id="winner"></h2><p id="stats"></p><button class="gold" id="closeResult">Brett ansehen</button></dialog>
 <footer>Dame · Version <?= DAME_VERSION ?> · Online</footer>
 <script src="online/game.js?v=<?= DAME_VERSION ?>"></script></html>

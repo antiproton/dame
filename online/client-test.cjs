@@ -48,5 +48,17 @@ module.exports=async(page,base)=>{
  await reload.wait()
  assert.equal(reload.evalJS('game.me'),1)
  assert.equal(reload.evalJS('game.notes.length'),2)
- console.log('Both clients + reload OK')
+ r.els.resign.onclick()
+ assert(r.els.confirmResign.open)
+ r.els.keepPlaying.onclick()
+ assert(!r.els.confirmResign.open&&!r.evalJS('game.end'))
+ r.els.resign.onclick()
+ await r.els.confirmLoss.onclick()
+ await reload.evalJS("request('state')")
+ for(const c of [r,reload]){
+  assert(c.els.result.open&&c.els.resign.hidden)
+  assert.equal(c.els.winner.textContent,'Weiß gewinnt!')
+  assert(c.els.stats.textContent.includes('Rot hat aufgegeben.'))
+ }
+ console.log('Both clients + reload + resignation OK')
 }

@@ -29,6 +29,10 @@ function load(){
 }
 const {buttons,root,chat,original,add}=load()
 assert.equal(original.data,'Neue Partie')
+assert.equal(add('Next game').data,'Nächste Partie')
+assert.equal(add('End game').data,'Spiel beenden')
+assert.equal(add('You won!').data,'Du hast gewonnen!')
+assert.equal(add('You lost!').data,'Du hast verloren!')
 assert.equal(root.attrs.title,'Spielfeldgröße')
 assert.equal(chat.data,'White wins!')
 const result=add('White wins!')

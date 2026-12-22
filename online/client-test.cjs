@@ -3,7 +3,7 @@ const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/st
 const script=fs.readFileSync(__dirname+'/game.js','utf8')
 function client(page,base,hash='',store=new Map()){
  const item=()=>({style:{setProperty(){}},children:[],selectedOptions:[{text:'Dame'}],focus(){},setRangeText(icon,start,end){this.value=this.value.slice(0,start)+icon+this.value.slice(end)},setAttribute(){},showModal(){this.open=true},close(){this.open=false},append(...x){this.children.push(...x)},replaceChildren(){this.children=[]}})
- const els={},location={hash,search:'',href:base+'online.php'+hash,hostname:'localhost'}
+ const els={},location={hash,search:'',href:base+'online.php'+hash,hostname:'localhost',replace(url){this.href=url}}
  for(const [,id] of page.matchAll(/ id="(\w+)"/g))els[id]=item()
  els.kind.value='de'
  const ctx=vm.createContext({
@@ -65,8 +65,28 @@ module.exports=async(page,base)=>{
  await reload.evalJS("request('state')")
  for(const c of [r,reload]){
   assert(c.els.result.open&&c.els.resign.hidden)
-  assert.equal(c.els.winner.textContent,'White wins!')
+  assert.equal(c.els.winner.textContent,c===r?'You lost!':'You won!')
   assert(c.els.stats.textContent.includes('Red resigned.'))
  }
- console.log('Both clients + reload + resignation OK')
+ await reload.els.rematch.onclick()
+ assert(reload.els.rematch.disabled)
+ await reload.els.rematch.onclick()
+ assert(reload.evalJS('game.end'))
+ await r.evalJS("request('state')")
+ assert.equal(r.els.rematch.textContent,'Accept rematch')
+ await r.els.rematch.onclick()
+ await reload.evalJS("request('state')")
+ for(const c of [r,reload]){
+  assert(!c.els.result.open)
+  assert(c.evalJS('game.round===1&&!game.end&&game.notes.length===0&&game.s===1'))
+  assert.equal(c.els.messages.children.length,0)
+ }
+ await reload.evalJS("request('resign')")
+ await r.evalJS("request('state')")
+ await r.els.rematch.onclick()
+ await reload.els.leave.onclick()
+ await r.evalJS("request('state')")
+ assert(r.els.rematch.hidden)
+ assert.equal(r.els.rematchStatus.textContent,'Your opponent left the table.')
+ console.log('Both clients + reload + resignation + rematch + leave OK')
 }

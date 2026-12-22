@@ -2,6 +2,17 @@
 (()=>{
 'use strict'
 const german={
+  "Next game": "Nächste Partie",
+  "End game": "Spiel beenden",
+  "You won!": "Du hast gewonnen!",
+  "You lost!": "Du hast verloren!",
+  "Waiting for your opponent to accept.": "Warte auf die Zustimmung deines Gegners.",
+  "Your opponent wants another game.": "Dein Gegner möchte eine weitere Partie spielen.",
+  "Your opponent left the table.": "Dein Gegner hat den Tisch verlassen.",
+  "Accept rematch": "Revanche annehmen",
+  "Waiting …": "Warten …",
+  "Return to lobby": "Zur Lobby",
+  "Connection lost. Please try again.": "Verbindung unterbrochen. Bitte erneut versuchen.",
   "/20 · Validation": "/20 · Kontrolle",
   "80 turns": "80 Halbzüge",
   "80 turns without a capture or promotion.": "80 Halbzüge ohne Schlag oder Beförderung.",

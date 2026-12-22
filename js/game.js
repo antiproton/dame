@@ -18,9 +18,9 @@ if(international||variant==='en'){
 }
 let g,historyList,notes,ms,sel,last,duel=false,paused=false,timer,end
 function mode(v){if(v!==duel){duel=v;resetGame()}}
-function resetGame(){
+function resetGame(idle=false){
  g={b:Array.from({length:side*side},(_,i)=>(i%side+row(i))%2?(row(i)<side/2-1?-1:row(i)>side/2?1:0):0),s:1,only:-1,q:0}
- historyList=[];notes=[];sel=-1;last=[];paused=false;draw()
+ historyList=[];notes=[];sel=-1;last=[];paused=idle;draw()
 }
 let audioCtx, enabled=defaults?.sound??true
 const soundButton=document.getElementById('sound')
@@ -110,12 +110,17 @@ document.addEventListener('keydown',e=>{
 showResultButton.onclick=openResult
 document.getElementById('reviewGame').onclick=closeResult
 document.getElementById('restartGame').onclick=()=>{closeResult();resetGame()}
+document.getElementById('finishGame').onclick=()=>{
+ closeResult()
+ resetGame(true)
+ selector.focus?.()
+}
 function displayResult(repeat,kings){
  const set=(id,value)=>{document.getElementById(id).textContent=value}
  const loser=g.s>0?'White':'Red'
  const names={de:'German checkers',en:'English checkers',int:'International draughts'}
  set('matchType',(names[variant]||names.de)+' · '+(duel?'Bot vs. Bot':'Human vs. Bot'))
- set('resultTitle',kings?'Draw – King vs. king':end)
+ set('resultTitle',kings?'Draw – King vs. king':duel||ms.length?end:g.s===1?'You lost!':'You won!')
  set('reason',!ms.length
   ?loser+(g.b.some(p=>p*g.s>0)?' has no legal moves.':' has no pieces left.')
   :kings?'Neither king can capture immediately.'

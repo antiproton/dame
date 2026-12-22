@@ -57,7 +57,7 @@ el('chatForm').onsubmit=async event=>{
  el('chatError').textContent=''
  try{
   const response=await fetch('online/api.php',{method:'POST',headers:{'X-Dame':'1','Content-Type':'application/json'},
-   signal:AbortSignal.timeout(settings.timeoutMs),body:JSON.stringify({action:'chat',id,token,text,chatRev})})
+   signal:AbortSignal.timeout(settings.timeoutMs),body:JSON.stringify({action:'chat',id,token,text,chatRev,round:game.round??0})})
   const data=await response.json()
   if(!response.ok){el('chatError').textContent=data.error;return}
   if(input.value.trim()===text)input.value=''
@@ -88,6 +88,15 @@ function board(){
  }
 }
 function render(g){
+ const previous=game
+ if(previous?.end&&!g.end){
+  el('result').close()
+  el('summary').hidden=true
+  el('messages').replaceChildren()
+  el('message').value=''
+  el('chatError').textContent=''
+  chatRev=0
+ }
  if(!game||game.ready!==g.ready||game.end!==g.end)window.damePresence?.(g.id,token)
  game=g
  selected=g.s===g.me?g.only:-1
@@ -118,9 +127,16 @@ function render(g){
  if(g.end){
   el('confirmResign').close()
   el('summary').hidden=false
-  el('winner').textContent=g.end
+  const won=g.end===colour(g.me)+' wins!'
+  el('winner').textContent=g.end.startsWith('Draw')?g.end:won?'You won!':'You lost!'
+  const waiting=g.offer===g.me
+  el('rematch').disabled=waiting
+  el('rematch').hidden=!!g.left
+  el('rematch').textContent=waiting?'Waiting …':g.offer?'Accept rematch':'Next game'
+  el('rematchStatus').textContent=g.left?'Your opponent left the table.':waiting?'Waiting for your opponent to accept.':g.offer?'Your opponent wants another game.':''
+  el('leave').textContent=g.left?'Return to lobby':'End game'
   el('stats').textContent=(g.resigned?colour(g.resigned)+' resigned. ':'')+Math.ceil(g.notes.length/2)+' moves for White, '+Math.floor(g.notes.length/2)+' for Red. Remaining pieces: '+count(1)+' white and '+count(-1)+' red.'+(g.notes.length?' Last move: '+g.notes.at(-1):'')
-  el('result').showModal()
+  if(!el('result').open)el('result').showModal()
  }
 }
 const lobby=el('lobby')
@@ -173,7 +189,7 @@ function returnToLobby(message){
 }
 async function request(action,move){
  if(busy){
-  if(action==='resign')queued={action}
+  if(action==='leave'||action==='rematch'||action==='resign')queued={action,round:game?.round}
   else if(polling&&action==='move'&&queued?.action!=='resign')queued={action,move,rev:game.rev}
   return
  }
@@ -185,9 +201,9 @@ async function request(action,move){
  let delay=settings.gameMs,poll=true
  try{
   const res=await fetch('online/api.php',{method:'POST',headers:{'Content-Type':'application/json','X-Dame':'1'},signal:ctrl.signal,
-   body:JSON.stringify({action,id,token,public:true,v:el('kind').value,rev:game?.rev,chatRev,move})})
+   body:JSON.stringify({action,id,token,public:true,v:el('kind').value,rev:game?.rev,round:game?.round??0,chatRev,move})})
   const data=await res.json()
-  if(data.cancelled){
+  if(data.cancelled||(action==='leave'&&res.ok)){
    poll=false
    localStorage.removeItem(secretKey(id))
    if(localStorage.getItem(recent)===id)localStorage.removeItem(recent)
@@ -201,6 +217,7 @@ async function request(action,move){
     return
    }
    if(res.status===404){
+    el('result').close()
     localStorage.removeItem(secretKey(id))
     if(localStorage.getItem(recent)===id)localStorage.removeItem(recent)
     el('match').hidden=true
@@ -236,10 +253,11 @@ async function request(action,move){
    render(data)
   }
   showChat(data)
-  poll=!game.end
+  poll=!game.left
  }catch{
   if(!game&&!id){returnToLobby('Could not create game. Please try again.');return}
   delay=settings.retryMs
+  if(game?.end)el('rematchStatus').textContent='Connection lost. Please try again.'
   el('connection').textContent=id?'Connection lost. Retrying in '+settings.retryMs/1000+' seconds …':'Could not create game. Please try again.'
  }finally{
   clearTimeout(timeout)
@@ -247,8 +265,9 @@ async function request(action,move){
   if(!id)el('start').disabled=false
   const pending=queued
   queued=null
-  if(pending?.action==='resign'&&game?.ready&&!game.end)request('resign')
-  else if(pending&&poll&&game?.rev===pending.rev&&delay===settings.gameMs)request('move',pending.move)
+  if(['leave','rematch'].includes(pending?.action)&&game?.end&&game.round===pending.round)request(pending.action)
+  else if(pending?.action==='resign'&&game?.ready&&!game.end)request('resign')
+  else if(pending?.action==='move'&&poll&&game?.rev===pending.rev&&delay===settings.gameMs)request('move',pending.move)
   else if(id&&poll)timer=setTimeout(()=>request('state'),document.hidden?settings.backgroundMs:delay)
  }
 }
@@ -262,13 +281,15 @@ el('confirmLoss').onclick=()=>{
  el('confirmResign').close()
  if(game?.ready&&!game.end)return request('resign')
 }
+el('rematch').onclick=()=>request('rematch')
+el('leave').onclick=()=>request('leave')
 el('summary').onclick=()=>el('result').showModal()
 el('closeResult').onclick=()=>el('result').close()
 el('cancel').onclick=()=>request('cancel')
 lobby.oncancel=()=>{location.href='index.php'}
 el('start').onclick=()=>request(id?'join':'create')
 window.addEventListener('hashchange',()=>location.reload())
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&game&&!game.end)request('state')})
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&game&&!game.left)request('state')})
 try{
  token=localStorage.getItem(secretKey(id))||Array.from(crypto.getRandomValues(new Uint8Array(32)),x=>x.toString(16).padStart(2,'0')).join('')
  localStorage.setItem('dame.online.check','1')

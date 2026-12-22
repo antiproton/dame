@@ -141,8 +141,27 @@ if(!$me){
     if($action!=='join')fail('Join the game first.',403);
     $g['red']=$hash; $me=-1; $g['rev']++; $write=true;
 }
+// A new round needs two distinct seats. Never reset the revision counter.
+if($action==='rematch'||$action==='leave'){
+    if(!$g['end']||($p['round']??null)!==($g['round']??0))fail('The game state has changed.',409);
+    if($action==='leave'){
+        $g['left']=$me;
+        unset($g['offer']);
+    }elseif(isset($g['left'])){
+        fail('Your opponent left the table.',409);
+    }elseif(($g['offer']??0)===-$me){
+        $previousRevision=$g['rev'];
+        $g=initialGame($g['v'])+['white'=>$g['white'],'red'=>$g['red'],'round'=>($g['round']??0)+1];
+        $g['rev']=$previousRevision;
+    }else{
+        $g['offer']=$me;
+    }
+    $g['rev']++;
+    $write=true;
+}
 // 1.6.2 · Either seated player may resign, even during the opponent's turn.
 if($action==='resign'){
+    if(($p['round']??0)!==($g['round']??0))fail('The game state has changed.',409);
     if(!$g['red']||$g['end'])fail('No game in progress.',409);
     $g['resigned']=$me;
     $g['end']=$me===1?'Red wins!':'White wins!';
@@ -158,6 +177,7 @@ if($action==='move'){
     $write=true;
 }
 if($action==='chat'){
+    if(($p['round']??0)!==($g['round']??0))fail('The game state has changed.',409);
     if(!$g['red']||$g['end'])fail('Chat is only available during the game.',409);
     $text=$p['text']??null;
     $limit=DAME_PUBLIC['chatLength'];

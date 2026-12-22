@@ -11,6 +11,7 @@
  * Change: 22.12.2026 | 1.6.5 | Configuration
  * Change: 22.12.2026 | 1.6.6 | English interface and documentation
  * Change: 22.12.2026 | 1.6.7 | German and English interface
+ * Change: 22.12.2026 | 1.6.8 | Post-game actions and rematches
  */
 require_once __DIR__.'/version.php';
 require_once __DIR__.'/config.php';
@@ -87,7 +88,9 @@ input{width:100%;padding:10px;background:#1b1116;color:inherit;border:1px solid 
 <p id="consequence"></p>
 <div class="row"><button id="keepPlaying" autofocus>Keep playing</button><button id="confirmLoss">Resign</button></div>
 </dialog>
-<dialog id="result"><h2 id="winner"></h2><p id="stats"></p><button class="gold" id="closeResult">View board</button></dialog>
+<dialog id="result"><h2 id="winner"></h2><p id="stats"></p><p id="rematchStatus" role="status"></p>
+<button class="gold" id="rematch">Next game</button>
+<div class="row"><button id="closeResult" autofocus>View board</button><button id="leave">End game</button></div></dialog>
 <footer>Dame · Version <?= DAME_VERSION ?> · Online</footer>
 <script src="online/presence.js?v=<?= DAME_VERSION ?>"></script>
 <script src="online/game.js?v=<?= DAME_VERSION ?>"></script><script defer src="js/language.js?v=<?= DAME_VERSION ?>"></script></html>

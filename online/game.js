@@ -21,7 +21,7 @@ try{
 }catch{}
 const soundSwitch=el('onlineSound')
 function soundLabel(){
- soundSwitch.textContent=soundOn?'Sound on':'Sound off'
+ soundSwitch.textContent=soundOn?'Sound off':'Sound on'
  soundSwitch.setAttribute('aria-pressed',String(soundOn))
 }
 soundLabel()

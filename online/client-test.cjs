@@ -77,9 +77,11 @@ module.exports=async(page,base)=>{
   assert.equal(client.sounds.filter(x=>x==='audio/chat.mp3').length,1)
  }
  r.els.onlineSound.onclick()
+ assert.equal(r.els.onlineSound.textContent,r.evalJS('soundOn')?'Sound off':'Sound on')
  r.evalJS('chatSound()')
  assert.equal(r.sounds.filter(x=>x==='audio/chat.mp3').length,1)
  r.els.onlineSound.onclick()
+ assert.equal(r.els.onlineSound.textContent,r.evalJS('soundOn')?'Sound off':'Sound on')
  const [a,t]=w.evalJS('game.legal[0]')
  await w.evalJS("request('state')")
  w.els.board.children[a].onclick()

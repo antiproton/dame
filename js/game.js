@@ -28,7 +28,7 @@ let audioCtx, enabled=defaults?.sound??true
 const soundButton=document.getElementById('sound')
 try{const saved=localStorage.getItem('dame.sound');if(saved)enabled=saved==='on'}catch{}
 function soundLabel(){
- soundButton.textContent=enabled?'Sound on':'Sound off'
+ soundButton.textContent=enabled?'Sound off':'Sound on'
  soundButton.setAttribute('aria-pressed',String(enabled))
 }
 soundLabel()

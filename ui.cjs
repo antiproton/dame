@@ -83,3 +83,7 @@ for(const fallback of [false,true]){
  assert(run('!summary.open && shade.hidden && !end'))
 }
 console.log('Final capture, fallback and reload OK')
+const soundTest=boot()
+assert.equal(soundTest('soundButton.textContent'),'Sound off')
+assert.equal(soundTest('toggleSound();soundButton.textContent'),'Sound on')
+assert.equal(soundTest('toggleSound();soundButton.textContent'),'Sound off')

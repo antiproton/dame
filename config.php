@@ -5,6 +5,7 @@
  * Change: 1.6.6
  * UTF-8 without BOM. Times in seconds unless marked “Ms” (milliseconds).
  * Change: 22.12.2026 | 1.6.7 | German and English interface
+ * Change: 24.12.2026 | 1.6.9 | Home page game offers
  */
 
 // Empty = private temp folder. DAME_DATA_DIR overrides the path.
@@ -12,7 +13,7 @@ const DAME_STORAGE = '';
 const DAME_IDLE = 3600;          // Game and chat
 const DAME_SWEEP = 30;           // Cleanup interval
 const DAME_ABANDONED = 300;      // Abandoned offers
-const DAME_OFFLINE = 30;         // Presence and lobby
+const DAME_OFFLINE = 30;         // Presence and offers
 const DAME_GAME_LIMIT = 1000;
 const DAME_USER_LIMIT = 5000;
 const DAME_CHAT_HISTORY = 50;
@@ -24,7 +25,11 @@ const DAME_PUBLIC = [
     'chatLength' => 240,
     'smileys' => ['🙂','😄','😂','😉','😍','😮','😅','😢','👍','👏','🤝','🏆'],
     'gameMs' => 1000,
-    'lobbyMs' => 2000,
+    'offerRefreshMs' => 2000,
+    'autoShowOffers' => true,
+    'directJoin' => false,      // Join a single offer when clicking Waiting players
+    'showWaitTime' => true,
+    'offerOrder' => 'oldest',   // oldest or newest
     'backgroundMs' => 5000,
     'presenceMs' => 10000,
     'timeoutMs' => 10000,

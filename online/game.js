@@ -100,13 +100,9 @@ function render(g){
  if(!game||game.ready!==g.ready||game.end!==g.end)window.damePresence?.(g.id,token)
  game=g
  selected=g.s===g.me?g.only:-1
- el('lobby').close()
  el('match').hidden=false
- el('kind').value=g.v
  el('discipline').textContent=({de:'German checkers · 8×8',int:'International draughts · 10×10',en:'English checkers · 8×8'})[g.v]
- el('invite').hidden=g.ready
  el('resign').hidden=!g.ready||!!g.end
- if(!g.ready)el('waiting').textContent=g.public?'Table '+id.slice(0,6).toUpperCase()+' is visible in the lobby. Keep this window open.':'This is a private game. Create a new game to appear in the lobby.'
  el('mine').className=g.me===1?'white':''
  el('other').className=g.me===1?'':'white'
  el('you').textContent='You · '+colour(g.me)
@@ -134,58 +130,10 @@ function render(g){
   el('rematch').hidden=!!g.left
   el('rematch').textContent=waiting?'Waiting …':g.offer?'Accept rematch':'Next game'
   el('rematchStatus').textContent=g.left?'Your opponent left the table.':waiting?'Waiting for your opponent to accept.':g.offer?'Your opponent wants another game.':''
-  el('leave').textContent=g.left?'Return to lobby':'End game'
+  el('leave').textContent=g.left?'Back to home':'End game'
   el('stats').textContent=(g.resigned?colour(g.resigned)+' resigned. ':'')+Math.ceil(g.notes.length/2)+' moves for White, '+Math.floor(g.notes.length/2)+' for Red. Remaining pieces: '+count(1)+' white and '+count(-1)+' red.'+(g.notes.length?' Last move: '+g.notes.at(-1):'')
   if(!el('result').open)el('result').showModal()
  }
-}
-const lobby=el('lobby')
-let lobbyTimer,previousOffers=null
-async function refresh(){
- clearTimeout(lobbyTimer)
- if(id||game)return
- try{
-  const res=await fetch('online/api.php',{method:'POST',headers:{'Content-Type':'application/json','X-Dame':'1'},
-   signal:AbortSignal.timeout(settings.timeoutMs),body:JSON.stringify({action:'list',token})})
-  const data=await res.json()
-  if(id||game)return
-  if(!res.ok)throw Error()
-  const key=JSON.stringify(data.offers)
-  if(previousOffers===key)return
-  previousOffers=key
-  const offers=el('offers')
-  offers.replaceChildren()
-  if(!data.offers.length)offers.textContent='No open games yet. Start one!'
-  for(const entry of data.offers){
-   const line=document.createElement('div'),label=document.createElement('span')
-   const number=document.createElement('small'),button=document.createElement('button')
-   label.textContent=({de:'German checkers',int:'International draughts',en:'English checkers'})[entry.v]
-   number.textContent='Table '+entry.id.slice(0,6).toUpperCase()
-   label.append(number)
-   const mine=localStorage.getItem(secretKey(entry.id))
-   button.textContent=mine?'Resume':'Join'
-   button.onclick=()=>{
-    if(busy||id)return
-    id=entry.id
-    if(mine)token=mine
-    return request(mine?'state':'join')
-   }
-   line.append(label,button)
-   offers.append(line)
-  }
- }catch{
-  previousOffers=null
-  el('offers').textContent='Lobby unavailable. Retrying …'
- }finally{
-  if(!id&&!game)lobbyTimer=setTimeout(refresh,document.hidden?settings.backgroundMs:settings.lobbyMs)
- }
-}
-function returnToLobby(message){
- id=''
- el('lobbyError').textContent=message
- if(!lobby.open)lobby.showModal()
- previousOffers=null
- refresh()
 }
 async function request(action,move){
  if(busy){
@@ -196,24 +144,23 @@ async function request(action,move){
  polling=action==='state' 
  busy=true
  clearTimeout(timer)
- el('start').disabled=true
  const ctrl=new AbortController(),timeout=setTimeout(()=>ctrl.abort(),settings.timeoutMs)
  let delay=settings.gameMs,poll=true
  try{
   const res=await fetch('online/api.php',{method:'POST',headers:{'Content-Type':'application/json','X-Dame':'1'},signal:ctrl.signal,
-   body:JSON.stringify({action,id,token,public:true,v:el('kind').value,rev:game?.rev,round:game?.round??0,chatRev,move})})
+   body:JSON.stringify({action,id,token,rev:game?.rev,round:game?.round??0,chatRev,move})})
   const data=await res.json()
   if(data.cancelled||(action==='leave'&&res.ok)){
    poll=false
    localStorage.removeItem(secretKey(id))
    if(localStorage.getItem(recent)===id)localStorage.removeItem(recent)
-   location.replace('online.php')
+   location.replace('index.php')
    return
   }
   if(!res.ok){
    if(!game){
     poll=false
-    returnToLobby(data.error)
+    el('connection').textContent=data.error
     return
    }
    if(res.status===404){
@@ -224,7 +171,7 @@ async function request(action,move){
     el('messages').replaceChildren()
     game=null
     poll=false
-    returnToLobby(data.error)
+    el('connection').textContent=data.error
     return
    }
    el('connection').textContent=data.error
@@ -233,16 +180,9 @@ async function request(action,move){
    return
   }
   el('connection').textContent=''
-  if(data.invite){
+  if(data.invite||data.ready===false){
    poll=false
-   if(!lobby.open)lobby.showModal()
-   el('offers').hidden=true
-   el('title').textContent='Join game'
-   el('intro').textContent='You play Red. White moves first.'
-   el('kind').value=data.v
-   el('kind').disabled=true
-   el('start').textContent='Join as Red'
-   el('start').disabled=false
+   location.replace('index.php')
    return
   }
   if(!data.same){
@@ -255,14 +195,12 @@ async function request(action,move){
   showChat(data)
   poll=!game.left
  }catch{
-  if(!game&&!id){returnToLobby('Could not create game. Please try again.');return}
   delay=settings.retryMs
   if(game?.end)el('rematchStatus').textContent='Connection lost. Please try again.'
   el('connection').textContent=id?'Connection lost. Retrying in '+settings.retryMs/1000+' seconds …':'Could not create game. Please try again.'
  }finally{
   clearTimeout(timeout)
   busy=false
-  if(!id)el('start').disabled=false
   const pending=queued
   queued=null
   if(['leave','rematch'].includes(pending?.action)&&game?.end&&game.round===pending.round)request(pending.action)
@@ -285,27 +223,10 @@ el('rematch').onclick=()=>request('rematch')
 el('leave').onclick=()=>request('leave')
 el('summary').onclick=()=>el('result').showModal()
 el('closeResult').onclick=()=>el('result').close()
-el('cancel').onclick=()=>request('cancel')
-lobby.oncancel=()=>{location.href='index.php'}
-el('start').onclick=()=>request(id?'join':'create')
 window.addEventListener('hashchange',()=>location.reload())
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&game&&!game.left)request('state')})
 try{
- token=localStorage.getItem(secretKey(id))||Array.from(crypto.getRandomValues(new Uint8Array(32)),x=>x.toString(16).padStart(2,'0')).join('')
- localStorage.setItem('dame.online.check','1')
- localStorage.removeItem('dame.online.check')
- if(idPattern.test(id))request('state')
- else if(id)el('connection').textContent='Invalid invitation link.'
- else{
-  lobby.showModal()
-  refresh()
-  const v=new URLSearchParams(location.search).get('v')
-  el('kind').value=['de','en','int'].includes(v)?v:settings.variant
-  el('start').disabled=false
-  const last=localStorage.getItem(recent)
-  if(idPattern.test(last)){
-   el('resume').hidden=false
-   el('resume').onclick=()=>{location.hash=last}
-  }
- }
+ token=localStorage.getItem(secretKey(id))
+ if(idPattern.test(id)&&token)request('state')
+ else location.replace('index.php')
 }catch{el('connection').textContent='Allow local storage for this site.'}

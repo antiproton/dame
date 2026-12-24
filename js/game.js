@@ -7,7 +7,7 @@ if(defaults){
 const selector=document.getElementById('variant')
 if(playingWeights)document.getElementById("modelInfo").hidden=false
 selector.value=variant
-document.getElementById('onlineLink').href='online.php?v='+variant
+
 selector.onchange=()=>location.search='?v='+selector.value
 document.documentElement.style.setProperty('--side',side)
 if(international||variant==='en'){

@@ -18,5 +18,6 @@
  * Change: 22.12.2026 | 1.6.6 | English interface and documentation
  * Change: 22.12.2026 | 1.6.7 | German and English interface
  * Change: 22.12.2026 | 1.6.8 | Post-game actions and rematches
+ * Change: 24.12.2026 | 1.6.9 | Home page game offers
  */
-const DAME_VERSION = '1.6.8';
+const DAME_VERSION = '1.6.9';

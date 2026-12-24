@@ -101,7 +101,7 @@ if($action==='list'){
         $path="$dir/$key.json";
         if(!is_file($path)||filemtime($path)<=$cutoff)continue;
         $offer=json_decode(file_get_contents($path),true);
-        if(!empty($offer['public'])&&!$offer['red'])$offers[]=['id'=>$key,'v'=>$offer['v']];
+        if(!empty($offer['public'])&&!$offer['red'])$offers[]=['id'=>$key,'v'=>$offer['v'],'age'=>max(0,time()-filemtime($path))];
     }
     reply(['offers'=>$offers]);
 }

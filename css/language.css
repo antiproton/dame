@@ -3,5 +3,3 @@
 [data-language] button:hover{background:#ffffff18}
 [data-language] button[aria-pressed=true]{background:#ffd595;color:#301a10}
 [data-language] button:focus-visible{outline:2px solid white;outline-offset:1px}
-#lobby [data-language]{float:right;margin-left:10px}
-#lobby #offers{clear:both}

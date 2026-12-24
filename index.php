@@ -17,6 +17,7 @@
  * Change: 22.12.2026 | 1.6.6 | English interface and documentation
  * Change: 22.12.2026 | 1.6.7 | German and English interface
  * Change: 22.12.2026 | 1.6.8 | Post-game actions and rematches
+ * Change: 24.12.2026 | 1.6.9 | Home page game offers
  */
 require_once __DIR__ . '/version.php';
 require_once __DIR__.'/config.php';
@@ -30,11 +31,13 @@ header('Content-Type: text/html; charset=UTF-8');
 <header><h1><svg><use href="#c"/></svg>Dame</h1><button id="sound" aria-pressed="true" onclick="toggleSound()">Sound on</button><button onclick="rules.showModal()"><svg viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>Rules</button><div class="sizing"><label for="sizeSlider">Board size <output id="sizeValue" for="sizeSlider"></output></label>
 <input id="sizeSlider" type="range" min="260" max="<?= DAME_PUBLIC['boardMax'] ?>" step="1" value="560"></div><span data-language></span></header>
 <div class="presence" data-presence title="Online counts browser profiles. Active games have both players present.">
-<span>Online <b data-online>–</b></span><span>Active games <b data-active>–</b></span><span>Waiting players <b data-waiting>–</b></span>
+<span>Online <b data-online>–</b></span><span>Active games <b data-active>–</b></span><button id="waitingPlayers" aria-haspopup="dialog">Waiting players <b data-waiting>–</b></button>
 </div>
 <main><section><div class="player"><i></i><span id="red"></span><small id="rc"></small><em id="rt"></em></div><div id="board"></div><div class="player"><i class="white"></i><span id="ivory"></span><small id="wc"></small><em id="wt"></em></div></section>
 <aside><article><h2>Game</h2><select aria-label="Variant" id="variant" style="width:100%;margin-bottom:12px"><option value="de">German checkers · 8×8</option><option value="int">International draughts · 10×10</option><option value="en">English checkers · 8×8</option></select><label>Game mode</label><div class="pair"><button id="human" onclick="mode(false)">Human vs. Bot</button><button id="bots" onclick="mode(true)">Bot vs. Bot</button></div>
-<a id="onlineLink" style="display:block;text-align:center;padding:11px;color:#ffd595;border:1px solid #ffffff30;border-radius:9px;text-decoration:none;margin-top:8px" href="online.php">Human vs. Human · Lobby</a>
+<button type="button" id="makeOffer" aria-haspopup="dialog">Create online game offer</button>
+<button type="button" id="resumeOnline" hidden>Resume online game</button>
+<small id="offerNotice" role="status"></small>
 <label for="level">Difficulty</label><select id="level"><option value="1">Easy</option><option value="3" selected>Medium</option><option value="5">Hard</option></select>
 <small hidden id="modelInfo">Trained model · Medium and Hard</small>
 
@@ -57,6 +60,19 @@ header('Content-Type: text/html; charset=UTF-8');
  <button class="gold" id="restartGame">Next game</button>
  <div class="row"><button id="reviewGame" autofocus>View board</button><button id="finishGame">End game</button></div>
 </dialog>
+<dialog id="offerForm" aria-labelledby="createTitle">
+<h2 id="createTitle">Create online game offer</h2>
+<p>You play White. The game opens when someone joins.</p>
+<label for="offerKind">Variant</label>
+<select id="offerKind"><option value="de">German checkers · 8×8</option><option value="int">International draughts · 10×10</option><option value="en">English checkers · 8×8</option></select>
+<button class="gold" id="publish">Publish offer</button>
+<button id="cancelForm">Cancel</button><p id="createError" role="alert"></p>
+</dialog>
+<dialog id="openOffers" aria-labelledby="offersTitle">
+<h2 id="offersTitle">Open game offers</h2>
+<div id="offers"></div><p role="alert" id="joinError"></p>
+<button id="closeOffers">Close</button>
+</dialog>
 <dialog id="rules"><h2>Game rules</h2><p>White starts at the bottom and moves first. Men move one square diagonally forward and capture by jumping forward.</p><p>Captures are mandatory. Choose any available capture, then keep jumping with the same piece until no further capture is possible.</p><p>A man reaching the far rank becomes a king and ends its turn. Kings move any distance diagonally and land immediately beyond a captured piece.</p><p>A player with no legal move loses. House rules for all variants: The game is drawn if only two opposing kings remain and neither can capture, if the same position occurs three times with the same side to move, or after 80 turns without a capture or promotion.</p><button class="gold" onclick="rules.close()">Got it</button></dialog>
 <script type="text/javascript" src="online/presence.js?v=<?= DAME_VERSION ?>"></script>
 <script src="js/rules.js?v=<?= DAME_VERSION ?>"></script>
@@ -64,4 +80,5 @@ header('Content-Type: text/html; charset=UTF-8');
 <script src="bots/white/bot.js?v=<?= DAME_VERSION ?>"></script>
 <script src="bots/red/bot.js?v=<?= DAME_VERSION ?>"></script>
 <script src="js/game.js?v=<?= DAME_VERSION ?>"></script>
+<script defer src="online/offers.js?v=<?= DAME_VERSION ?>"></script>
 <script defer src="js/language.js?v=<?= DAME_VERSION ?>"></script></html>

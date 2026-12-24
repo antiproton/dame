@@ -2,6 +2,18 @@
 (()=>{
 'use strict'
 const german={
+  "Withdraw your offer before joining another game.": "Ziehe zuerst dein eigenes Angebot zurück, um einer anderen Partie beizutreten.",
+  "Create online game offer": "Online-Spielangebot machen",
+  "Open game offers": "Offene Spielangebote",
+  "You play White. The game opens when someone joins.": "Du spielst Weiß. Sobald jemand beitritt, öffnet sich die Partie.",
+  "Publish offer": "Angebot veröffentlichen",
+  "Resume online game": "Online-Partie fortsetzen",
+  "Back to home": "Zur Startseite",
+  "No open offers.": "Keine offenen Spielangebote.",
+  "Offer published. Waiting for Red …": "Angebot veröffentlicht. Warten auf Rot …",
+  "Unable to connect. Please try again.": "Keine Verbindung. Bitte erneut versuchen.",
+  "Cancel": "Abbrechen",
+  "Close": "Schließen",
   "Next game": "Nächste Partie",
   "End game": "Spiel beenden",
   "You won!": "Du hast gewonnen!",
@@ -11,7 +23,6 @@ const german={
   "Your opponent left the table.": "Dein Gegner hat den Tisch verlassen.",
   "Accept rematch": "Revanche annehmen",
   "Waiting …": "Warten …",
-  "Return to lobby": "Zur Lobby",
   "Connection lost. Please try again.": "Verbindung unterbrochen. Bitte erneut versuchen.",
   "/20 · Validation": "/20 · Kontrolle",
   "80 turns": "80 Halbzüge",
@@ -127,8 +138,6 @@ const german={
   "Last move ·": "Letzter Zug ·",
   "Last move:": "Letzter Zug:",
   "Last round": "Letzte Runde",
-  "Lobby": "Zur Lobby",
-  "Lobby unavailable. Retrying …": "Lobby momentan nicht erreichbar. Neuer Versuch …",
   "Local game": "Lokales Spiel",
   "Local storage failed. Save the JSON file.": "Lokale Speicherung fehlgeschlagen. Bitte JSON speichern.",
   "Looking for open games …": "Suche nach offenen Partien …",
@@ -204,7 +213,6 @@ const german={
   "The game has already started.": "Die Partie hat bereits begonnen.",
   "The game state has changed.": "Spielstand hat sich geändert.",
   "The same position occurred three times with the same side to move.": "Dieselbe Stellung trat dreimal mit derselben Zugfarbe auf.",
-  "This is a private game. Create a new game to appear in the lobby.": "Alte private Partie. Für die öffentliche Lobby bitte ein neues Angebot erstellen.",
   "Time for B": "Zeit für B",
   "Timed results may vary by device.": "Mit Zeitlimit können Ergebnisse je nach Rechner abweichen.",
   "Timeouts": "Zeitlimits erreicht",
@@ -235,8 +243,6 @@ const german={
   "Wrong side to move": "Falsche Zugfarbe",
   "You": "Du",
   "You play Red. White moves first.": "Du spielst Rot. Weiß beginnt.",
-  "You play White. Anyone in this lobby can join as Red.": "Du spielst Weiß. Jeder Besucher dieser Lobby kann als Rot beitreten.",
-  "Your game is visible in the lobby. Keep this window open.": "Dein Angebot ist in der Lobby sichtbar. Lass dieses Fenster geöffnet.",
   "Your turn · Capture required": "Du bist am Zug · Schlagpflicht",
   "Your turn.": "Du bist am Zug.",
   "accepted": "übernommen",
@@ -248,7 +254,6 @@ const german={
   "forward only.": "vorwärts.",
   "has no legal moves.": "kann nicht mehr ziehen.",
   "has no pieces left.": "hat keine Steine mehr.",
-  "is visible in the lobby. Keep this window open.": "ist in der Lobby sichtbar. Lass dieses Fenster geöffnet.",
   "king": "Dame",
   "move any distance diagonally and can land on any empty square beyond a captured piece up to the next obstacle.": "ziehen diagonal beliebig weit und dürfen hinter dem Gegner auf jedem freien Feld bis zum nächsten Hindernis landen.",
   "move one square diagonally in either direction and jump adjacent opponents.": "ziehen ein Feld diagonal in beide Richtungen und überspringen direkt benachbarte Gegner.",
@@ -270,7 +275,6 @@ const german={
   "· Reference": "· Referenz",
   "· Strategy": "· Strategie"
 }
-german["Human vs. Human · Lobby"]="Mensch vs. Mensch · Lobby"
 const key='dame.language'
 const fallback=window.dameConfig?.language==='en'?'en':'de'
 let language=fallback

@@ -4,6 +4,8 @@ Play German checkers, English checkers or international draughts against a bot o
 
 [Play online](https://netreal.de/dame/)
 
+**Online play:** Publish a game offer from the home page. Select **Waiting players** to see available games. The host plays White and starts automatically when someone joins. Use separate browser profiles to test locally.
+
 ## Run locally
 
 Copy the project into `htdocs/dame/`, start Apache in XAMPP and open [http://localhost/dame/](http://localhost/dame/).

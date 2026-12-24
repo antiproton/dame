@@ -5,15 +5,20 @@ function client(page,base,hash='',store=new Map()){
  const item=()=>({style:{setProperty(){}},children:[],selectedOptions:[{text:'Dame'}],focus(){},setRangeText(icon,start,end){this.value=this.value.slice(0,start)+icon+this.value.slice(end)},setAttribute(){},showModal(){this.open=true},close(){this.open=false},append(...x){this.children.push(...x)},replaceChildren(){this.children=[]}})
  const els={},location={hash,search:'',href:base+'online.php'+hash,hostname:'localhost',replace(url){this.href=url}}
  for(const [,id] of page.matchAll(/ id="(\w+)"/g))els[id]=item()
- els.kind.value='de'
+ if(els.variant)els.variant.value='de'
+ let tick
  const ctx=vm.createContext({
   location,crypto:require('node:crypto').webcrypto,URLSearchParams,AbortSignal,AbortController,
   localStorage:{getItem:k=>store.get(k),setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k)},
-  document:{getElementById:k=>els[k],createElement:item,addEventListener(){}},
+  document:{querySelector:()=>Object.values(els).find(x=>x.open),getElementById:k=>els[k],createElement:item,addEventListener(){}},
   history:{replaceState(a,b,url){location.href=base+url}},
-  window:{dameConfig:JSON.parse(page.split('window.dameConfig=')[1].split(';</script>')[0]),addEventListener(){}},fetch:(url,opts)=>fetch(base+url,opts),clearTimeout,setTimeout:(fn,ms)=>ms===10000?setTimeout(fn,ms):null
+  window:{dameConfig:JSON.parse(page.split('window.dameConfig=')[1].split(';</script>')[0]),addEventListener(){}},fetch:(url,opts)=>fetch(base+url,opts),clearTimeout,setTimeout:(fn,ms)=>ms===10000?setTimeout(fn,ms):(tick=fn,null)
  })
  const evalJS=expr=>vm.runInContext(expr,ctx)
+ if(els.makeOffer){
+  evalJS(fs.readFileSync(__dirname+'/offers.js','utf8'))
+  return {els,evalJS,store,location,refresh:async()=>{for(let i=0;i<200&&!tick;i++)await new Promise(r=>setTimeout(r,10));await tick()}}
+ }
  evalJS(script)
  async function wait(){
   for(let i=0;i<200&&evalJS('busy');i++)await new Promise(r=>setTimeout(r,10))
@@ -23,16 +28,32 @@ function client(page,base,hash='',store=new Map()){
  return {els,evalJS,wait,store}
 }
 module.exports=async(page,base)=>{
- const w=client(page,base)
- await w.els.start.onclick()
- const hash='#'+w.evalJS('id')
- const r=client(page,base)
- await r.evalJS('refresh()')
- assert(r.els.lobby.open)
- assert.equal(r.els.offers.children[0].children[1].textContent,'Join')
- await r.els.offers.children[0].children[1].onclick()
- assert(!r.els.lobby.open)
- await w.evalJS("request('state')")
+ const home=await (await fetch(base+'index.php')).text()
+ const host=client(home,base),guest=client(home,base)
+ host.els.makeOffer.onclick()
+ assert(host.els.offerForm.open)
+ await host.els.publish.onclick()
+ assert.equal(host.els.makeOffer.textContent,'Withdraw offer')
+ await host.els.makeOffer.onclick()
+ assert(!host.store.has('dame.online.offer'))
+ host.els.makeOffer.onclick()
+ await host.els.publish.onclick()
+ await guest.refresh()
+ assert(guest.els.openOffers.open)
+ guest.els.closeOffers.onclick()
+ await guest.refresh()
+ assert(!guest.els.openOffers.open)
+ await guest.els.waitingPlayers.onclick()
+ assert(guest.els.openOffers.open)
+ await guest.els.offers.children[0].children[1].onclick()
+ await host.refresh()
+ const hash='#'+guest.location.href.split('#')[1]
+ assert.equal(hash.length,33)
+ assert.equal(host.location.href,'online.php'+hash)
+ const w=client(page,base,hash,host.store)
+ const r=client(page,base,hash,guest.store)
+ await w.wait()
+ await r.wait()
  w.els.message.value='Hello <b>Red</b>'
  w.els.message.selectionStart=w.els.message.selectionEnd=5
  w.els.smileys.children[0].onclick()

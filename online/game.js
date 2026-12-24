@@ -14,6 +14,28 @@ function saveSeat(){
  history.replaceState(null,'','online.php#'+id)
 }
 let chatRev=0
+let soundOn=settings.sound!==false
+try{
+ const saved=localStorage.getItem('dame.sound')
+ if(saved)soundOn=saved==='on'
+}catch{}
+const soundSwitch=el('onlineSound')
+function soundLabel(){
+ soundSwitch.textContent=soundOn?'Sound on':'Sound off'
+ soundSwitch.setAttribute('aria-pressed',String(soundOn))
+}
+soundLabel()
+soundSwitch.onclick=()=>{
+ soundOn=!soundOn
+ soundLabel()
+ try{localStorage.setItem('dame.sound',soundOn?'on':'off')}catch{}
+}
+function chatSound(){
+ if(!soundOn||!settings.chatSound||typeof Audio==='undefined')return
+ const sound=new Audio('audio/chat.mp3')
+ sound.volume=0.65
+ sound.play().catch(()=>{})
+}
 for(const icon of settings.smileys){
  const button=document.createElement('button')
  button.type='button'
@@ -30,12 +52,17 @@ for(const icon of settings.smileys){
  }
  el('smileys').append(button)
 }
-function showChat(data){
+function showChat(data,silent=false){
  if(!game?.ready)return
  el('chatBox').hidden=false
  el('chatForm').hidden=el('smileys').hidden=!!game.end
  if(!data.chat||data.chatRev<=chatRev)return
+ const added=Math.min(data.chat.length,data.chatRev-chatRev)
  chatRev=data.chatRev
+ if(!silent&&soundOn){
+  chatSound()
+  for(let i=1;i<added;i++)setTimeout(chatSound,220*i)
+ }
  const messages=el('messages')
  messages.replaceChildren()
  for(const item of data.chat){
@@ -185,6 +212,7 @@ async function request(action,move){
    location.replace('index.php')
    return
   }
+  const firstLoad=!game
   if(!data.same){
    id=data.id
    if(!game){
@@ -192,7 +220,7 @@ async function request(action,move){
    }
    render(data)
   }
-  showChat(data)
+  showChat(data,firstLoad)
   poll=!game.left
  }catch{
   delay=settings.retryMs

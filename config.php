@@ -6,6 +6,7 @@
  * UTF-8 without BOM. Times in seconds unless marked “Ms” (milliseconds).
  * Change: 22.12.2026 | 1.6.7 | German and English interface
  * Change: 24.12.2026 | 1.6.9 | Home page game offers
+ * Change: 24.12.2026 | 1.6.10 | Game audio notifications
  */
 
 // Empty = private temp folder. DAME_DATA_DIR overrides the path.
@@ -40,6 +41,7 @@ const DAME_PUBLIC = [
     'botDelayMs' => 720,
     'boardMax' => 800,          // at least 260
     'sound' => true,
+    'chatSound' => true,
     'maxGames' => 50000,        // Multiple of 40
     'trainingGames' => 200,     // Multiple of 40
     'benchmarkGames' => 100,    // Even number

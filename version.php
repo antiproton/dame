@@ -19,5 +19,6 @@
  * Change: 22.12.2026 | 1.6.7 | German and English interface
  * Change: 22.12.2026 | 1.6.8 | Post-game actions and rematches
  * Change: 24.12.2026 | 1.6.9 | Home page game offers
+ * Change: 24.12.2026 | 1.6.10 | Game audio notifications
  */
-const DAME_VERSION = '1.6.9';
+const DAME_VERSION = '1.6.10';

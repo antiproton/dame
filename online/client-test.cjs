@@ -7,7 +7,9 @@ function client(page,base,hash='',store=new Map()){
  for(const [,id] of page.matchAll(/ id="(\w+)"/g))els[id]=item()
  if(els.variant)els.variant.value='de'
  let tick
+ const sounds=[]
  const ctx=vm.createContext({
+  Audio:class{constructor(path){this.path=path}async play(){sounds.push(this.path)}},
   location,crypto:require('node:crypto').webcrypto,URLSearchParams,AbortSignal,AbortController,
   localStorage:{getItem:k=>store.get(k),setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k)},
   document:{querySelector:()=>Object.values(els).find(x=>x.open),getElementById:k=>els[k],createElement:item,addEventListener(){}},
@@ -25,7 +27,7 @@ function client(page,base,hash='',store=new Map()){
   assert(!evalJS('busy'))
   assert(!els.connection.textContent,els.connection.textContent)
  }
- return {els,evalJS,wait,store}
+ return {els,evalJS,wait,store,sounds}
 }
 module.exports=async(page,base)=>{
  const home=await (await fetch(base+'index.php')).text()
@@ -62,6 +64,15 @@ module.exports=async(page,base)=>{
  await r.evalJS("request('state')")
  assert.equal(r.els.messages.children[0].children[1],'Hello🙂 <b>Red</b>')
  assert.equal(w.els.message.value,'')
+ for(const client of [w,r]){
+  assert.equal(client.sounds.filter(x=>x==='audio/chat.mp3').length,1)
+  await client.evalJS("request('state')")
+  assert.equal(client.sounds.filter(x=>x==='audio/chat.mp3').length,1)
+ }
+ r.els.onlineSound.onclick()
+ r.evalJS('chatSound()')
+ assert.equal(r.sounds.filter(x=>x==='audio/chat.mp3').length,1)
+ r.els.onlineSound.onclick()
  const [a,t]=w.evalJS('game.legal[0]')
  await w.evalJS("request('state')")
  w.els.board.children[a].onclick()
@@ -75,6 +86,7 @@ module.exports=async(page,base)=>{
  await r.wait()
  const reload=client(page,base,hash,w.store)
  await reload.wait()
+ assert.equal(reload.sounds.length,0)
  assert.equal(reload.evalJS('game.me'),1)
  assert.equal(reload.evalJS('game.notes.length'),2)
  r.els.resign.onclick()

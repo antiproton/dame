@@ -21,6 +21,9 @@ function client(page,base,hash='',store=new Map()){
   evalJS(fs.readFileSync(__dirname+'/offers.js','utf8'))
   return {els,evalJS,store,location,refresh:async()=>{for(let i=0;i<200&&!tick;i++)await new Promise(r=>setTimeout(r,10));await tick()}}
  }
+ ctx.window.speechSynthesis={speak(line){sounds.push(line.text)},getVoices:()=>[],cancel(){}}
+ ctx.window.SpeechSynthesisUtterance=class{constructor(text){this.text=text}}
+ evalJS(fs.readFileSync(__dirname+'/../js/announcement.js','utf8'))
  evalJS(script)
  async function wait(){
   for(let i=0;i<200&&evalJS('busy');i++)await new Promise(r=>setTimeout(r,10))
@@ -56,6 +59,10 @@ module.exports=async(page,base)=>{
  const r=client(page,base,hash,guest.store)
  await w.wait()
  await r.wait()
+ for(const c of [w,r])assert.deepEqual(c.sounds,['Weiß ist am Zug.'])
+ const again=client(page,base,hash,w.store)
+ await again.wait()
+ assert.deepEqual(again.sounds,[])
  w.els.message.value='Hello <b>Red</b>'
  w.els.message.selectionStart=w.els.message.selectionEnd=5
  w.els.smileys.children[0].onclick()
@@ -101,6 +108,7 @@ module.exports=async(page,base)=>{
   assert.equal(c.els.winner.textContent,c===r?'You lost!':'You won!')
   assert(c.els.stats.textContent.includes('Red resigned.'))
  }
+ reload.store.set('dame.language','en')
  await reload.els.rematch.onclick()
  assert(reload.els.rematch.disabled)
  await reload.els.rematch.onclick()
@@ -110,6 +118,7 @@ module.exports=async(page,base)=>{
  await r.els.rematch.onclick()
  await reload.evalJS("request('state')")
  for(const c of [r,reload]){
+  assert.equal(c.sounds.at(-1),c===r?'Weiß ist am Zug.':'White to move.')
   assert(!c.els.result.open)
   assert(c.evalJS('game.round===1&&!game.end&&game.notes.length===0&&game.s===1'))
   assert.equal(c.els.messages.children.length,0)

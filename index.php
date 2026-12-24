@@ -18,6 +18,7 @@
  * Change: 22.12.2026 | 1.6.7 | German and English interface
  * Change: 22.12.2026 | 1.6.8 | Post-game actions and rematches
  * Change: 24.12.2026 | 1.6.9 | Home page game offers
+ * Change: 24.12.2026 | 1.6.11 | Opening announcement
  */
 require_once __DIR__ . '/version.php';
 require_once __DIR__.'/config.php';
@@ -74,6 +75,7 @@ header('Content-Type: text/html; charset=UTF-8');
 <button id="closeOffers">Close</button>
 </dialog>
 <dialog id="rules"><h2>Game rules</h2><p>White starts at the bottom and moves first. Men move one square diagonally forward and capture by jumping forward.</p><p>Captures are mandatory. Choose any available capture, then keep jumping with the same piece until no further capture is possible.</p><p>A man reaching the far rank becomes a king and ends its turn. Kings move any distance diagonally and land immediately beyond a captured piece.</p><p>A player with no legal move loses. House rules for all variants: The game is drawn if only two opposing kings remain and neither can capture, if the same position occurs three times with the same side to move, or after 80 turns without a capture or promotion.</p><button class="gold" onclick="rules.close()">Got it</button></dialog>
+<script type="text/javascript" src="js/announcement.js?v=<?= DAME_VERSION ?>"></script>
 <script type="text/javascript" src="online/presence.js?v=<?= DAME_VERSION ?>"></script>
 <script src="js/rules.js?v=<?= DAME_VERSION ?>"></script>
 <script src="bots/search.js?v=<?= DAME_VERSION ?>"></script>

@@ -14,6 +14,7 @@
  * Change: 22.12.2026 | 1.6.8 | Post-game actions and rematches
  * Change: 24.12.2026 | 1.6.9 | Home page game offers
  * Change: 24.12.2026 | 1.6.10 | Game audio notifications
+ * Change: 24.12.2026 | 1.6.11 | Opening announcement
  */
 require_once __DIR__.'/version.php';
 require_once __DIR__.'/config.php';
@@ -71,5 +72,6 @@ input{width:100%;padding:10px;background:#1b1116;color:inherit;border:1px solid 
 <button class="gold" id="rematch">Next game</button>
 <div class="row"><button id="closeResult" autofocus>View board</button><button id="leave">End game</button></div></dialog>
 <footer>Dame · Version <?= DAME_VERSION ?> · Online</footer>
+<script type="text/javascript" src="js/announcement.js?v=<?= DAME_VERSION ?>"></script>
 <script src="online/presence.js?v=<?= DAME_VERSION ?>"></script>
 <script src="online/game.js?v=<?= DAME_VERSION ?>"></script><script defer src="js/language.js?v=<?= DAME_VERSION ?>"></script></html>

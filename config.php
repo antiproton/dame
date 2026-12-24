@@ -7,6 +7,7 @@
  * Change: 22.12.2026 | 1.6.7 | German and English interface
  * Change: 24.12.2026 | 1.6.9 | Home page game offers
  * Change: 24.12.2026 | 1.6.10 | Game audio notifications
+ * Change: 24.12.2026 | 1.6.11 | Opening announcement
  */
 
 // Empty = private temp folder. DAME_DATA_DIR overrides the path.
@@ -42,6 +43,7 @@ const DAME_PUBLIC = [
     'boardMax' => 800,          // at least 260
     'sound' => true,
     'chatSound' => true,
+    'startAnnouncement' => true,
     'maxGames' => 50000,        // Multiple of 40
     'trainingGames' => 200,     // Multiple of 40
     'benchmarkGames' => 100,    // Even number

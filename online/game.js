@@ -27,6 +27,7 @@ function soundLabel(){
 soundLabel()
 soundSwitch.onclick=()=>{
  soundOn=!soundOn
+ if(!soundOn)window.openingVoice?.stop()
  soundLabel()
  try{localStorage.setItem('dame.sound',soundOn?'on':'off')}catch{}
 }
@@ -116,6 +117,16 @@ function board(){
 }
 function render(g){
  const previous=game
+ if(g.end||g.notes.length)window.openingVoice?.stop()
+ else if(g.ready&&g.s===1&&(!previous||previous.round!==g.round)){
+  const mark=id+':'+(g.round??0)
+  let fresh=true
+  try{
+   fresh=localStorage.getItem('dame.opening.'+id)!==mark
+   localStorage.setItem('dame.opening.'+id,mark)
+  }catch{}
+  if(fresh&&soundOn)window.openingVoice?.announce()
+ }
  if(previous?.end&&!g.end){
   el('result').close()
   el('summary').hidden=true

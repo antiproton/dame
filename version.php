@@ -20,5 +20,6 @@
  * Change: 22.12.2026 | 1.6.8 | Post-game actions and rematches
  * Change: 24.12.2026 | 1.6.9 | Home page game offers
  * Change: 24.12.2026 | 1.6.10 | Game audio notifications
+ * Change: 24.12.2026 | 1.6.11 | Opening announcement
  */
-const DAME_VERSION = '1.6.10';
+const DAME_VERSION = '1.6.11';

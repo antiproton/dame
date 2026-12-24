@@ -21,6 +21,8 @@ function mode(v){if(v!==duel){duel=v;resetGame()}}
 function resetGame(idle=false){
  g={b:Array.from({length:side*side},(_,i)=>(i%side+row(i))%2?(row(i)<side/2-1?-1:row(i)>side/2?1:0):0),s:1,only:-1,q:0}
  historyList=[];notes=[];sel=-1;last=[];paused=idle;draw()
+ if(!idle&&enabled)window.openingVoice?.announce()
+ else window.openingVoice?.stop()
 }
 let audioCtx, enabled=defaults?.sound??true
 const soundButton=document.getElementById('sound')
@@ -56,11 +58,13 @@ function tone(...notes){
 }
 function toggleSound(){
  enabled=!enabled
+ if(!enabled)window.openingVoice?.stop()
  soundLabel()
  try{localStorage.setItem('dame.sound',enabled?'on':'off')}catch{}
  if(enabled){unlock();tone(660)}
 }
 function play(m){
+ window.openingVoice?.stop()
  const before=g.b[m[0]]
  if(g.only<0){historyList.push({g,last});notes.push(nameOf(m[0]))}
  notes[notes.length-1]+=(m[2]<0?'–':'×')+nameOf(m[1])

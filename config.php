@@ -8,6 +8,7 @@
  * Change: 24.12.2026 | 1.6.9 | Home page game offers
  * Change: 24.12.2026 | 1.6.10 | Game audio notifications
  * Change: 24.12.2026 | 1.6.11 | Opening announcement
+ * Change: 24.12.2026 | 1.6.13 | Read incoming chat messages aloud
  */
 
 // Empty = private temp folder. DAME_DATA_DIR overrides the path.
@@ -43,6 +44,9 @@ const DAME_PUBLIC = [
     'boardMax' => 800,          // at least 260
     'sound' => true,
     'chatSound' => true,
+    'chatSpeech' => true,         // Default, independent of chat notifications
+    'chatSpeechRate' => 1.0,     // 0.1 to 10
+    'chatSpeechVolume' => 1.0,   // 0 to 1
     'startAnnouncement' => true,
     'maxGames' => 50000,        // Multiple of 40
     'trainingGames' => 200,     // Multiple of 40

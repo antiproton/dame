@@ -31,6 +31,28 @@ soundSwitch.onclick=()=>{
  soundLabel()
  try{localStorage.setItem('dame.sound',soundOn?'on':'off')}catch{}
 }
+const readSwitch=el('readChat')
+let readEnabled=settings.chatSpeech===true
+try{
+ const saved=localStorage.getItem('dame.chatSpeech')
+ if(saved!==null&&saved!==undefined)readEnabled=saved==='on'
+}catch{}
+function speechNotice(){
+ el('speechNotice').textContent='Speech unavailable'
+}
+function updateSpeech(){
+ readSwitch.disabled=!window.chatVoice?.supported
+ if(readSwitch.disabled){readEnabled=false;speechNotice()}
+ readSwitch.textContent=readEnabled?'Stop reading':'Read aloud'
+}
+readSwitch.onclick=()=>{
+ readEnabled=!readEnabled
+ if(!readEnabled)window.chatVoice?.stop()
+ el('speechNotice').textContent=''
+ try{localStorage.setItem('dame.chatSpeech',readEnabled?'on':'off')}catch{}
+ updateSpeech()
+}
+updateSpeech()
 function chatSound(){
  if(!soundOn||!settings.chatSound||typeof Audio==='undefined')return
  const sound=new Audio('audio/chat.mp3')
@@ -63,6 +85,11 @@ function showChat(data,silent=false){
  if(!silent&&soundOn){
   chatSound()
   for(let i=1;i<added;i++)setTimeout(chatSound,220*i)
+ }
+ if(!silent&&readEnabled){
+  for(const item of data.chat.slice(-added)){
+   if(item.side===-game.me)window.chatVoice.read(item.text,speechNotice)
+  }
  }
  const messages=el('messages')
  messages.replaceChildren()
@@ -128,6 +155,7 @@ function render(g){
   if(fresh&&soundOn)window.openingVoice?.announce()
  }
  if(previous?.end&&!g.end){
+  window.chatVoice?.stop()
   el('result').close()
   el('summary').hidden=true
   el('messages').replaceChildren()

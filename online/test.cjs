@@ -8,7 +8,7 @@ const code=fs.readFileSync(path.join(root,'js/rules.js'),'utf8')
 async function run(){
  await new Promise((ok,no)=>{server.once('error',no);server.stderr.on('data',d=>{if(d.toString().includes('started'))ok()});server.once('exit',()=>no(Error('server failed')))})
  const page=await (await fetch(base+'online.php')).text()
- assert(page.includes('online/game.js?v=1.6.12'))
+ assert(page.includes('online/game.js?v=1.6.13'))
  const clip=await fetch(base+'audio/chat.mp3')
  assert.equal(clip.status,200)
  assert((await clip.arrayBuffer()).byteLength>1000)

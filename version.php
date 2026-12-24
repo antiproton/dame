@@ -22,5 +22,6 @@
  * Change: 24.12.2026 | 1.6.10 | Game audio notifications
  * Change: 24.12.2026 | 1.6.11 | Opening announcement
  * Change: 24.12.2026 | 1.6.12 | Sound button shows the next action
+ * Change: 24.12.2026 | 1.6.13 | Read incoming chat messages aloud
  */
-const DAME_VERSION = '1.6.12';
+const DAME_VERSION = '1.6.13';

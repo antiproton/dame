@@ -16,6 +16,7 @@
  * Change: 24.12.2026 | 1.6.10 | Game audio notifications
  * Change: 24.12.2026 | 1.6.11 | Opening announcement
  * Change: 24.12.2026 | 1.6.12 | Sound button shows the next action
+ * Change: 24.12.2026 | 1.6.13 | Read incoming chat messages aloud
  */
 require_once __DIR__.'/version.php';
 require_once __DIR__.'/config.php';
@@ -35,6 +36,7 @@ input{width:100%;padding:10px;background:#1b1116;color:inherit;border:1px solid 
 #match{--size:min(94vw,610px,72vh)}
 #resign,#confirmLoss{color:#ffb6a8;border-color:#e48a7759}
 #resign{width:100%}
+#readChat{flex:0 0 auto;font-size:13px;padding:8px}#speechNotice:empty{display:none}
 #messages{max-height:145px;overflow:auto;overflow-wrap:anywhere;font-size:14px;line-height:1.5;margin:10px 0}
 #messages div{padding:4px 0}#messages strong{color:#ffd595}#messages .mine strong{color:#abe3c0}
 #chatForm{display:flex;gap:6px}#message{min-width:0;font:inherit;font-size:16px}
@@ -58,7 +60,8 @@ input{width:100%;padding:10px;background:#1b1116;color:inherit;border:1px solid 
 <h2 id="discipline"></h2><p id="status" role="status"></p>
 <button id="resign" hidden>Resign</button>
 <button id="summary" hidden>Game summary</button>
-</article><article id="chatBox" hidden><h2>Game chat</h2>
+</article><article id="chatBox" hidden><div class="row"><h2>Game chat</h2><button type="button" id="readChat">Read aloud</button></div>
+<small id="speechNotice" role="status"></small>
 <div id="messages" role="log" aria-label="Messages"></div>
 <form id="chatForm"><input id="message" aria-label="Message" placeholder="Message …"  autocomplete="off" required><button id="send">Send</button></form>
 <small id="chatError" role="alert"></small>

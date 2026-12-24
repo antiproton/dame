@@ -2,6 +2,9 @@
 (()=>{
 'use strict'
 const german={
+  "Read aloud": "Vorlesen an",
+  "Stop reading": "Vorlesen aus",
+  "Speech unavailable": "Sprachausgabe nicht verfügbar",
   "Withdraw your offer before joining another game.": "Ziehe zuerst dein eigenes Angebot zurück, um einer anderen Partie beizutreten.",
   "Create online game offer": "Online-Spielangebot machen",
   "Open game offers": "Offene Spielangebote",

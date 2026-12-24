@@ -21,7 +21,7 @@ function client(page,base,hash='',store=new Map()){
   evalJS(fs.readFileSync(__dirname+'/offers.js','utf8'))
   return {els,evalJS,store,location,refresh:async()=>{for(let i=0;i<200&&!tick;i++)await new Promise(r=>setTimeout(r,10));await tick()}}
  }
- ctx.window.speechSynthesis={speak(line){sounds.push(line.text)},getVoices:()=>[],cancel(){}}
+ ctx.window.speechSynthesis={speak(line){sounds.push(line.text);line.onend()},getVoices:()=>[],cancel(){}}
  ctx.window.SpeechSynthesisUtterance=class{constructor(text){this.text=text}}
  evalJS(fs.readFileSync(__dirname+'/../js/announcement.js','utf8'))
  evalJS(script)
@@ -71,6 +71,26 @@ module.exports=async(page,base)=>{
  await r.evalJS("request('state')")
  assert.equal(r.els.messages.children[0].children[1],'Hello🙂 <b>Red</b>')
  assert.equal(w.els.message.value,'')
+ const spoken='Hello🙂 <b>Red</b>'
+ assert(!w.sounds.includes(spoken))
+ assert.equal(r.sounds.filter(x=>x===spoken).length,1)
+ const restoredRed=client(page,base,hash,r.store)
+ await restoredRed.wait()
+ assert.deepEqual(restoredRed.sounds,[])
+ assert.equal(r.els.readChat.textContent,'Stop reading')
+ r.els.readChat.onclick()
+ assert.equal(r.els.readChat.textContent,'Read aloud')
+ const muted=client(page,base,hash,r.store)
+ await muted.wait()
+ assert.equal(muted.els.readChat.textContent,'Read aloud')
+ muted.evalJS("showChat({chatRev:2,chat:[{side:1,text:'Muted'}]})")
+ assert.deepEqual(muted.sounds,['audio/chat.mp3'])
+ muted.els.readChat.onclick()
+ muted.els.onlineSound.onclick()
+ muted.evalJS("showChat({chatRev:5,chat:[{side:1,text:'One'},{side:-1,text:'Own'},{side:1,text:'Two'}]})")
+ assert.deepEqual(muted.sounds,['audio/chat.mp3','One','Two'])
+ muted.els.onlineSound.onclick()
+ r.els.readChat.onclick()
  for(const client of [w,r]){
   assert.equal(client.sounds.filter(x=>x==='audio/chat.mp3').length,1)
   await client.evalJS("request('state')")

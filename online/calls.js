@@ -5,12 +5,18 @@ window.calls=(()=>{
  const peer=$('peerVideo'),self=$('selfVideo'),note=$('callNote')
  let current=null,revision=0,round=-1,pending=false
  const stopTracks=stream=>stream?.getTracks().forEach(t=>t.stop())
+ // Reserve space for the remote picture only once a frame is available.
+ function displayPeer(){
+  peer.hidden=!(current?.mode==='video'&&peer.videoWidth>0&&peer.readyState>=2)
+ }
+ for(const event of ['loadeddata','resize','playing','emptied'])peer.addEventListener(event,displayPeer)
  function release(){
   const old=current
   current=null
   clearTimeout(old?.timer)
   old?.pc?.close()
   stopTracks(old?.stream)
+  peer.hidden=true
   peer.srcObject=self.srcObject=null
   $('screens').hidden=$('playCall').hidden=true
  }

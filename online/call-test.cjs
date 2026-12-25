@@ -58,6 +58,10 @@ async function test(){
     assert.equal(await p.inputValue('#callMode'),mode)
     assert.equal(await p.isVisible('#startCall'),false)
     assert.deepEqual(await p.evaluate(()=>tracks.filter(t=>t.readyState==='live').map(t=>t.kind).sort()),mode==='video'?['audio','video']:['audio'])
+    if(mode==='video'){
+     await p.waitForFunction(()=>document.querySelector('#selfVideo').videoWidth>0)
+     assert(await p.evaluate(()=>document.querySelector('#selfVideo').offsetWidth===document.querySelector('#screens').clientWidth))
+    }else assert(!await p.isVisible('#screens'))
     if(process.env.SIGNAL_ONLY==='1')continue
     await p.waitForFunction(video=>{
      const v=document.querySelector('#peerVideo')

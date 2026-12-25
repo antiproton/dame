@@ -26,6 +26,7 @@
  * Change: 25.12.2026 | 1.6.21 | Optional peer-to-peer calls
  * Change: 25.12.2026 | 1.6.22 | Single call mode selector
  * Change: 25.12.2026 | 1.6.23 | Start with chat selection only
+ * Change: 25.12.2026 | 1.6.24 | Full-width camera previews
  */
 require_once __DIR__.'/version.php';
 require_once __DIR__.'/config.php';
@@ -61,9 +62,9 @@ input{width:100%;padding:10px;background:#1b1116;color:inherit;border:1px solid 
 #calls #callChoice{margin-top:0}
 #calls .row:not(:has(button:not([hidden]))){margin-top:0}
 #calls [hidden]{display:none}
-#screens{position:relative;margin-top:12px}
+#screens{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin:12px 0}
 #screens video{width:100%;display:block;border-radius:10px;background:#1f1316}
-#screens #selfVideo{position:absolute;width:28%;bottom:6px;right:6px;border:1px solid #ffd595;transform:scaleX(-1)}
+#screens #selfVideo{transform:scaleX(-1)}
 #hangup{color:#ffb6ab}
 </style>
 <svg style="display:none"><symbol id="c" viewBox="0 0 24 24"><path d="M4 17 2 6l6 5 4-8 4 8 6-5-2 11Z M5 21h14"/></symbol></svg>
@@ -82,7 +83,7 @@ input{width:100%;padding:10px;background:#1b1116;color:inherit;border:1px solid 
 <button id="summary" hidden>Game summary</button>
 </article><article id="calls" hidden>
 <small hidden id="callNote" role="status"></small>
-<div id="screens" hidden><video id="peerVideo" autoplay playsinline></video><video id="selfVideo" autoplay muted playsinline></video></div>
+<div id="screens" hidden><video id="peerVideo" hidden autoplay playsinline></video><video id="selfVideo" autoplay muted playsinline></video></div>
 <div class="row" id="callChoice">
 <select id="callMode" aria-label="Choose chat"><option value="">Choose chat</option><option value="text">Text chat</option><option value="voice">Voice chat</option><option value="video">Video chat</option></select>
 <button id="startCall" hidden>Call now</button></div>

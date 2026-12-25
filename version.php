@@ -33,5 +33,6 @@
  * Change: 25.12.2026 | 1.6.21 | Optional peer-to-peer calls
  * Change: 25.12.2026 | 1.6.22 | Single call mode selector
  * Change: 25.12.2026 | 1.6.23 | Start with chat selection only
+ * Change: 25.12.2026 | 1.6.24 | Full-width camera previews
  */
-const DAME_VERSION = '1.6.23';
+const DAME_VERSION = '1.6.24';

@@ -19,6 +19,7 @@
  * Change: 24.12.2026 | 1.6.13 | Read incoming chat messages aloud
  * Change: 25.12.2026 | 1.6.15 | Shared move sounds
  * Change: 25.12.2026 | 1.6.16 | Collapsible history and turn indicator
+ * Change: 25.12.2026 | 1.6.17 | Turn indicator in player rows
  */
 require_once __DIR__.'/version.php';
 require_once __DIR__.'/config.php';
@@ -55,9 +56,9 @@ input{width:100%;padding:10px;background:#1b1116;color:inherit;border:1px solid 
 </div>
 <p id="connection" role="alert"></p>
 <main id="match" hidden><section>
-<div class="player"><i id="other"></i><span id="opponent"></span><small id="away"></small></div>
+<div class="player"><i id="other"></i><span id="opponent"></span><small id="away"></small><em id="awayTurn"></em></div>
 <div id="board"></div>
-<div class="player"><i id="mine"></i><span id="you"></span><small id="home"></small></div>
+<div class="player"><i id="mine"></i><span id="you"></span><small id="home"></small><em id="homeTurn"></em></div>
 </section><aside><article>
 <h2 id="discipline"></h2><p id="status" role="status"></p>
 <button id="resign" hidden>Resign</button>
@@ -69,7 +70,6 @@ input{width:100%;padding:10px;background:#1b1116;color:inherit;border:1px solid 
 <small id="chatError" role="alert"></small>
 <div id="smileys" role="group" aria-label="Smileys"></div></article>
 <article>
-<div id="historyTurn"></div>
 <details class="moves" open ontoggle="if(this.open) this.lastElementChild.scrollTop=this.lastElementChild.scrollHeight">
 <summary><span>Move history</span></summary>
 <div id="history"></div>

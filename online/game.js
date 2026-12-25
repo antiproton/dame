@@ -184,7 +184,8 @@ function render(g){
  el('home').textContent=count(g.me)+' pieces'
  el('away').textContent=count(-g.me)+' pieces'
  el('status').textContent=g.end||(!g.ready?'Waiting for Red …':g.s!==g.me?colour(g.s)+' to move.':g.only>=0?'Keep capturing with the same piece.':g.legal[0][2]>=0?'Your turn · Capture required':'Your turn.')
- el('historyTurn').textContent=g.end||(!g.ready?'Waiting for Red …':colour(g.s)+' to move.')
+ el('homeTurn').textContent=g.ready&&!g.end&&g.s===g.me?'To move':''
+ el('awayTurn').textContent=g.ready&&!g.end&&g.s!==g.me?'To move':''
  const log=el('history')
  log.replaceChildren()
  for(let i=0;i<g.notes.length;i+=2){

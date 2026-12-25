@@ -26,5 +26,6 @@
  * Change: 25.12.2026 | 1.6.14 | Offer button and data directory
  * Change: 25.12.2026 | 1.6.15 | Shared move sounds
  * Change: 25.12.2026 | 1.6.16 | Collapsible history and turn indicator
+ * Change: 25.12.2026 | 1.6.17 | Turn indicator in player rows
  */
-const DAME_VERSION = '1.6.16';
+const DAME_VERSION = '1.6.17';

@@ -60,8 +60,8 @@ section{max-width:var(--boardMax,800px);width:min(100%,var(--size,608px));flex-s
 #makeOffer[aria-haspopup]:enabled:active{transform:translateY(2px);box-shadow:0 1px 0 #9c5e19}
 #makeOffer:focus-visible{outline-offset:4px}
 
-#historyTurn{color:#ffd595;font-weight:600;margin-bottom:12px}
 .moves summary{cursor:pointer;font:25px Georgia,serif}
 .moves summary::marker{font-size:16px;color:#ffd595}
 .moves #count{float:right;font:14px/29px system-ui,sans-serif}
 .moves #history{margin-top:14px;border-top:1px solid #ffffff20;padding-top:6px}
+@media(max-width:440px){.player{flex-wrap:wrap;height:auto;min-height:39px;gap:4px 8px;padding:6px}.player em:empty{display:none}}

@@ -21,6 +21,7 @@
  * Change: 25.12.2026 | 1.6.16 | Collapsible history and turn indicator
  * Change: 25.12.2026 | 1.6.17 | Turn indicator in player rows
  * Change: 25.12.2026 | 1.6.18 | Collapse move history by default
+ * Change: 25.12.2026 | 1.6.19 | Show personal turn status above the board
  */
 require_once __DIR__.'/version.php';
 require_once __DIR__.'/config.php';
@@ -57,9 +58,9 @@ input{width:100%;padding:10px;background:#1b1116;color:inherit;border:1px solid 
 </div>
 <p id="connection" role="alert"></p>
 <main id="match" hidden><section>
-<div class="player"><i id="other"></i><span id="opponent"></span><small id="away"></small><em id="awayTurn"></em></div>
+<div class="player"><i id="other"></i><span id="opponent"></span><small id="away"></small><em id="awayTurn" role="status"></em></div>
 <div id="board"></div>
-<div class="player"><i id="mine"></i><span id="you"></span><small id="home"></small><em id="homeTurn"></em></div>
+<div class="player"><i id="mine"></i><span id="you"></span><small id="home"></small></div>
 </section><aside><article>
 <h2 id="discipline"></h2><p id="status" role="status"></p>
 <button id="resign" hidden>Resign</button>

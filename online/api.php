@@ -182,6 +182,13 @@ if($action==='move'){
     playStep($g,$move);
     $write=true;
 }
+// 25.12.2026 · Notify the other seat without creating a message or extending game life.
+if($action==='openChat'){
+    if(!$g['red']||$g['end']||($p['round']??null)!==($g['round']??0))fail('No game in progress.',409);
+    $g['chatOpen'][$me]=($g['chatOpen'][$me]??0)+1;
+    if(!storeData($file,$g,filemtime($file)))fail($error,503);
+    reply(['ok'=>true]);
+}
 if($action==='chat'){
     if(($p['round']??0)!==($g['round']??0))fail('The game state has changed.',409);
     if(!$g['red']||$g['end'])fail('Chat is only available during the game.',409);
@@ -196,6 +203,7 @@ if($action==='chat'){
         if($now-$item['at']<DAME_CHAT_COOLDOWN)fail('Please wait a moment.',429);
         break;
     }
+    $g['chatOpen'][$me]=($g['chatOpen'][$me]??0)+1;
     $g['chatRev']=($g['chatRev']??0)+1;
     $g['chat'][]=['side'=>$me,'text'=>$text,'at'=>$now];
     $g['chat']=array_slice($g['chat'],-DAME_CHAT_HISTORY);
@@ -245,6 +253,7 @@ if($write&&!storeData($file,$g,$action==='chat'?filemtime($file):null))fail($err
 if($write&&$g['red']&&is_file($marker))unlink($marker);
 if($action==='chat'||($action==='state'&&($p['rev']??null)===$g['rev'])){
     $response=['same'=>true];
+    if(isset($g['chatOpen']))$response['chatOpen']=$g['chatOpen'];
     if(($p['callRev']??0)!==($g['callRev']??0)){
         $response['call']=$g['call']??null;
         $response['callRev']=$g['callRev']??0;

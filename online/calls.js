@@ -3,6 +3,7 @@ window.calls=(()=>{
  const $=key=>document.getElementById(key)
  const supported=window.isSecureContext&&navigator.mediaDevices?.getUserMedia&&window.RTCPeerConnection
  const peer=$('peerVideo'),self=$('selfVideo'),note=$('callNote')
+ let lastOpen=0
  let current=null,revision=0,round=-1,pending=false
  const stopTracks=stream=>stream?.getTracks().forEach(t=>t.stop())
  // Reserve space for the remote picture only once a frame is available.
@@ -34,10 +35,24 @@ window.calls=(()=>{
   start.hidden=!media||!supported||current?.mode===mode.value
   start.textContent=current?'Switch mode':'Call now'
  }
- mode.onchange=()=>{
+ function openText(){
+  mode.value='text'
+  choice()
+  $('messages').scrollTop=$('messages').scrollHeight
+ }
+ mode.onchange=async()=>{
   if(!current)note.textContent=supported?'Direct connection. Your peer may see your IP address.':'Use HTTPS or localhost with WebRTC.'
   choice()
-  if(mode.value==='text')$('messages').scrollTop=$('messages').scrollHeight
+  if(mode.value!=='text')return
+  openText()
+  const requestedRound=round
+  try{
+   const response=await fetch('online/api.php',{method:'POST',headers:{'X-Dame':'1','Content-Type':'application/json'},
+    signal:AbortSignal.timeout(settings.timeoutMs),body:JSON.stringify({action:'openChat',id,token,round})})
+   if(!response.ok)throw Error()
+  }catch{
+   if(round===requestedRound)$('chatError').textContent='Could not open chat for your opponent.'
+  }
  }
  function show(message){
   const incoming=current?.stage==='invite'&&!current.owner
@@ -51,6 +66,7 @@ window.calls=(()=>{
  }
  function reset(){
   release()
+  lastOpen=0
   revision=0
   round=-1
   mode.value=''
@@ -157,6 +173,11 @@ window.calls=(()=>{
    round=game.round??0
    $('calls').hidden=false
    show(supported?'Direct connection. Your peer may see your IP address.':'Use HTTPS or localhost with WebRTC.')
+  }
+  const requested=data.chatOpen?.[-game.me]??0
+  if(requested>lastOpen){
+   lastOpen=requested
+   if(!pending&&!current&&!data.call)openText()
   }
   if(!settings.calls||!supported||!(data.callRev>revision))return
   if(pending&&data.call?.from===game.me&&!current)return

@@ -2,6 +2,7 @@
 (()=>{
 'use strict'
 const german={
+  "Could not open chat for your opponent.": "Der Chat konnte beim Gegner nicht geöffnet werden.",
   "Choose chat": "Chat auswählen",
   "Text chat": "Textchat",
   "Call mode": "Anrufart",

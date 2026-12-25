@@ -38,9 +38,21 @@ async function test(){
   }
   await a.selectOption('#callMode','text')
   assert(await a.isVisible('#chatBox'))
+  await b.waitForSelector('#chatBox')
+  assert.equal(await b.inputValue('#callMode'),'text')
+  assert.equal(await b.locator('#messages').innerText(),'')
+  await b.selectOption('#callMode','')
   assert(!await a.isVisible('#startCall'))
   await a.selectOption('#callMode','')
   assert(!await a.isVisible('#chatBox'))
+  await b.selectOption('#callMode','text')
+  await a.waitForSelector('#chatBox')
+  await a.selectOption('#callMode','')
+  await b.fill('#message','Hello')
+  await b.click('#send')
+  await a.waitForSelector('#chatBox')
+  await a.getByText('Hello',{exact:false}).first().waitFor()
+  console.log('Text chat opens in both directions and on incoming messages')
   await a.selectOption('#callMode','video')
   assert.equal(await b.isVisible('#acceptCall'),false)
   await a.click('#startCall')
@@ -80,8 +92,12 @@ async function test(){
    await p.waitForFunction(()=>document.querySelector('#callMode').value==='')
    assert(!await p.isVisible('#startCall'))
    assert(!await p.isVisible('#callNote'))
+  }
+  for(const p of pages){
+   const other=p===a?b:a
    for(const selected of ['text','video','voice','']){
     await p.selectOption('#callMode',selected)
+    if(selected==='text')await other.waitForSelector('#chatBox')
     assert.equal(await p.isVisible('#chatBox'),selected==='text')
     assert.equal(await p.isVisible('#startCall'),['voice','video'].includes(selected))
    }

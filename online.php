@@ -28,6 +28,7 @@
  * Change: 25.12.2026 | 1.6.23 | Start with chat selection only
  * Change: 25.12.2026 | 1.6.24 | Full-width camera previews
  * Change: 25.12.2026 | 1.6.25 | Restore chat selection after hangup
+ * Change: 25.12.2026 | 1.6.26 | Open text chat for both players
  */
 require_once __DIR__.'/version.php';
 require_once __DIR__.'/config.php';

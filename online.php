@@ -24,6 +24,7 @@
  * Change: 25.12.2026 | 1.6.19 | Show personal turn status above the board
  * Change: 25.12.2026 | 1.6.20 | Show turn and capture instructions only above the board
  * Change: 25.12.2026 | 1.6.21 | Optional peer-to-peer calls
+ * Change: 25.12.2026 | 1.6.22 | Single call mode selector
  */
 require_once __DIR__.'/version.php';
 require_once __DIR__.'/config.php';
@@ -53,6 +54,7 @@ input{width:100%;padding:10px;background:#1b1116;color:inherit;border:1px solid 
 #smileys button:hover,#smileys button:focus-visible{background:#ffffff20}
 #chatError:empty{display:none}
 #calls .row{margin-top:10px;flex-wrap:wrap}
+#callMode{flex:1;min-width:120px;padding:10px}
 #calls button{flex:1;padding:10px;min-width:100px}
 #calls small{display:block;line-height:1.45;margin-top:8px;color:#ffd595}
 #calls [hidden]{display:none}
@@ -79,7 +81,10 @@ input{width:100%;padding:10px;background:#1b1116;color:inherit;border:1px solid 
 <h2>Calls · Test</h2>
 <small id="callNote" role="status"></small>
 <div id="screens" hidden><video id="peerVideo" autoplay playsinline></video><video id="selfVideo" autoplay muted playsinline></video></div>
-<div class="row"><button id="voiceCall">Voice chat</button><button id="videoCall">Video chat</button>
+<div class="row" id="callChoice">
+<select id="callMode" aria-label="Call mode"><option value="voice">Voice chat</option><option value="video">Video chat</option></select>
+<button id="startCall">Call now</button></div>
+<div class="row">
 <button id="acceptCall" class="gold" hidden>Accept</button><button id="declineCall" hidden>Decline</button>
 <button id="playCall" hidden>Play audio</button><button id="muteCall" hidden>Mute</button><button id="hangup" hidden>Hang up</button></div>
 </article><article id="chatBox" hidden><div class="row"><h2>Game chat</h2><button type="button" id="readChat">Read aloud</button></div>

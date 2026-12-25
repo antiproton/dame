@@ -14,6 +14,14 @@ window.calls=(()=>{
   peer.srcObject=self.srcObject=null
   $('screens').hidden=$('playCall').hidden=true
  }
+ const mode=$('callMode'),start=$('startCall')
+ function choice(){
+  $('callChoice').hidden=!supported||!!current&&current.stage!=='live'
+  mode.disabled=start.disabled=pending
+  start.hidden=current?.mode===mode.value
+  start.textContent=current?'Switch mode':'Call now'
+ }
+ mode.onchange=choice
  function show(message){
   const incoming=current?.stage==='invite'&&!current.owner
   const live=current?.stage==='live'
@@ -21,10 +29,7 @@ window.calls=(()=>{
   $('hangup').hidden=!current||incoming
   $('muteCall').hidden=!live
   $('muteCall').textContent=current?.muted?'Unmute':'Mute'
-  for(const mode of ['video','voice']){
-   $(mode+'Call').hidden=!supported||!!current&&(!live||mode===current.mode)
-   $(mode+'Call').disabled=pending
-  }
+  choice()
   note.textContent=message
  }
  function reset(){
@@ -70,7 +75,7 @@ window.calls=(()=>{
     update(data)
    }
   }catch{if(!current)show('Call failed. Check permissions and network.')}
-  finally{pending=false;for(const m of ['video','voice'])$(m+'Call').disabled=false}
+  finally{pending=false;choice()}
  }
  function checkMedia(c){
   if(current!==c||c.stage!=='live')return
@@ -143,6 +148,7 @@ window.calls=(()=>{
    current={key:call.key,round,owner:call.from===game.me,mode:call.mode}
   }
   const c=current
+  mode.value=call.mode
   c.stage=call.stage
   clearTimeout(c.timer)
   c.timer=setTimeout(()=>{if(current===c)end(true)},settings.callTimeout*1000)
@@ -156,7 +162,7 @@ window.calls=(()=>{
   checkMedia(c)
   advance(c,call).catch(()=>{if(current===c)end(true)})
  }
- for(const m of ['video','voice'])$(m+'Call').onclick=()=>invite(m)
+ start.onclick=()=>invite(mode.value)
  $('acceptCall').onclick=()=>{
   if(!current||current.consent)return
   current.consent=true

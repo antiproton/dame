@@ -31,17 +31,24 @@ async function test(){
   }
   const [a,b]=pages
   const idle=()=>Promise.all(pages.map(p=>p.waitForFunction(()=>tracks.every(t=>t.readyState==='ended'))))
-  await a.click('#videoCall')
+  await a.waitForSelector('#callMode')
+  assert.equal(await a.inputValue('#callMode'),'voice')
+  await a.selectOption('#callMode','video')
+  assert.equal(await b.isVisible('#acceptCall'),false)
+  await a.click('#startCall')
   await b.click('#declineCall')
-  await a.waitForSelector('#voiceCall')
+  await a.waitForSelector('#startCall')
   for(const p of pages)assert.equal(await p.evaluate(()=>tracks.length),0)
   for(const mode of ['voice','video','voice']){
-   await a.click('#'+mode+'Call')
+   await a.selectOption('#callMode',mode)
+   await a.click('#startCall')
    await b.waitForSelector('#acceptCall')
    await idle()
    await b.click('#acceptCall')
    for(const p of pages){
     await p.waitForSelector('#muteCall')
+    assert.equal(await p.inputValue('#callMode'),mode)
+    assert.equal(await p.isVisible('#startCall'),false)
     assert.deepEqual(await p.evaluate(()=>tracks.filter(t=>t.readyState==='live').map(t=>t.kind).sort()),mode==='video'?['audio','video']:['audio'])
     if(process.env.SIGNAL_ONLY==='1')continue
     await p.waitForFunction(video=>{

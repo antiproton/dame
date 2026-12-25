@@ -31,5 +31,6 @@
  * Change: 25.12.2026 | 1.6.19 | Show personal turn status above the board
  * Change: 25.12.2026 | 1.6.20 | Show turn and capture instructions only above the board
  * Change: 25.12.2026 | 1.6.21 | Optional peer-to-peer calls
+ * Change: 25.12.2026 | 1.6.22 | Single call mode selector
  */
-const DAME_VERSION = '1.6.21';
+const DAME_VERSION = '1.6.22';

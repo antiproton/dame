@@ -1,11 +1,12 @@
 <?php
 /** 22.12.2026 · 1.6.4 · Remove idle games and chat */
-require_once dirname(__DIR__).'/config.php';
+require_once __DIR__.'/storage.php';
 function purgeGames(string $dir, int $cutoff): int {
     $count=0;
-    foreach(glob("$dir/*.json") as $entry){
-        if(!preg_match('/^[a-f0-9]{32}\.json$/D',basename($entry)))continue;
-        $open=substr($entry,0,-5).'.open';
+    $suffix=dataSuffix($dir);
+    foreach(glob("$dir/*$suffix") as $entry){
+        if(!preg_match('/^[a-f0-9]{32}$/D',basename($entry,$suffix)))continue;
+        $open=substr($entry,0,-strlen($suffix)).'.open';
         if(filemtime($entry)<=$cutoff||(is_file($open)&&filemtime($open)<time()-DAME_ABANDONED)){
             if(!unlink($entry))throw new RuntimeException('Cleanup failed');
             if(is_file($open))unlink($open);

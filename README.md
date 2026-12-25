@@ -14,7 +14,7 @@ Requires PHP 8.1+. No database required.
 
 ## Hosting
 
-Use HTTPS and configure defaults in `config.php`. Set `DAME_DATA_DIR` to a private, writable directory outside the web root. Games and chat expire after one hour of inactivity. Run `php online/cleanup.php` via cron for cleanup without traffic.
+Use HTTPS and configure defaults in `config.php`. Upload `data/.htaccess` and give PHP write access to `data/`. Verify that Apache returns HTTP 403 for a test file in that folder. Keep runtime files out of Git and preserve them during updates. Alternatively set `DAME_DATA_DIR` to a private directory outside the web root. On first use the default directory imports unexpired games from the previous temporary folder on the same installation. Verify the migration before removing old copies. Games and chat expire after one hour of inactivity. Run `php online/cleanup.php` via cron for cleanup without traffic.
 
 ## Tests
 

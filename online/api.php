@@ -26,11 +26,18 @@ $error='Game storage unavailable.';
 if(is_link($dir)||(!is_dir($dir)&&!@mkdir($dir,0700)&&!is_dir($dir)))fail($error,503);
 $dir=realpath($dir);
 $root=realpath($_SERVER['DOCUMENT_ROOT']);
-if(!$dir||!is_writable($dir)||($root&&str_starts_with($dir.DIRECTORY_SEPARATOR,$root.DIRECTORY_SEPARATOR)))fail($error,503);
-if(PHP_OS_FAMILY!=='Windows'&&((fileperms($dir)&0077)||(function_exists('posix_geteuid')&&fileowner($dir)!==posix_geteuid())))fail($error,503);
-$file="$dir/$id.json";
+if(!$dir||!is_writable($dir))fail($error,503);
+if(projectData($dir)){
+    if(!is_file("$dir/.htaccess")||!preg_match('/^Require all denied$/mi',str_replace("\r",'',file_get_contents("$dir/.htaccess"))))fail($error,503);
+}else{
+    if($root&&str_starts_with($dir.DIRECTORY_SEPARATOR,$root.DIRECTORY_SEPARATOR))fail($error,503);
+    if(PHP_OS_FAMILY!=='Windows'&&((fileperms($dir)&0077)||(function_exists('posix_geteuid')&&fileowner($dir)!==posix_geteuid())))fail($error,503);
+}
+$suffix=dataSuffix($dir);
+$file="$dir/$id$suffix";
 $lock=fopen("$dir/games.lock",'c');
 if(!$lock||!flock($lock,LOCK_EX))fail($error,503);
+if(!migrateGames($dir))fail($error,503);
 $cutoff=time()-DAME_IDLE;
 $stamp="$dir/last-cleanup";
 if($create||!is_file($stamp)||filemtime($stamp)<=time()-DAME_SWEEP){
@@ -46,8 +53,8 @@ $live=time()-DAME_OFFLINE;
 $marker="$dir/$id.open";
 if($action==='presence'){
     // Store only pseudonymous browser hashes and validated seats until timeout.
-    $path="$dir/presence.json";
-    $liveData=is_file($path)?json_decode(file_get_contents($path),true):[];
+    $path="$dir/presence$suffix";
+    $liveData=is_file($path)?readData($path):[];
     $now=time();
     $users=$liveData['users']??[];
     $rooms=$liveData['rooms']??[];
@@ -57,9 +64,9 @@ if($action==='presence'){
     $player=$p['player']??null;
     $key=$p['id']??null;
     if(is_string($key)&&preg_match('/^[a-f0-9]{32}$/D',$key)&&is_string($player)){
-        $gameFile="$dir/$key.json";
+        $gameFile="$dir/$key$suffix";
         if(is_file($gameFile)){
-            $room=json_decode(file_get_contents($gameFile),true);
+            $room=readData($gameFile);
             foreach(['white','red'] as $side){
                 if(isset($room[$side])&&hash_equals($room[$side],hash('sha256',$player))){
                     $rooms[$key][$side]=[$hash,$now];
@@ -72,12 +79,12 @@ if($action==='presence'){
         foreach($seats as $side=>[$user,$at]){
             if($at<=$live)unset($seats[$side]);
         }
-        $gameFile="$dir/$key.json";
+        $gameFile="$dir/$key$suffix";
         if(!$seats||!is_file($gameFile)||filemtime($gameFile)<=$cutoff){
             unset($rooms[$key]);
             continue;
         }
-        $room=json_decode(file_get_contents($gameFile),true);
+        $room=readData($gameFile);
         if(!$room||$room['end']){
             unset($rooms[$key]);
             continue;
@@ -89,8 +96,7 @@ if($action==='presence'){
             $waiting[$seats['white'][0]]=true;
         }
     }
-    $json=json_encode(compact('users','rooms'),JSON_THROW_ON_ERROR);
-    if(file_put_contents("$path.tmp",$json)!==strlen($json)||!rename("$path.tmp",$path))fail($error,503);
+    if(!storeData($path,compact('users','rooms')))fail($error,503);
     reply(['online'=>count($users),'active'=>$active,'waiting'=>count($waiting)]);
 }
 if($action==='list'){
@@ -98,9 +104,9 @@ if($action==='list'){
     foreach(glob("$dir/*.open") as $entry){
         $key=basename($entry,'.open');
         if(!preg_match('/^[a-f0-9]{32}$/D',$key)||filemtime($entry)<$live)continue;
-        $path="$dir/$key.json";
+        $path="$dir/$key$suffix";
         if(!is_file($path)||filemtime($path)<=$cutoff)continue;
-        $offer=json_decode(file_get_contents($path),true);
+        $offer=readData($path);
         if(!empty($offer['public'])&&!$offer['red'])$offers[]=['id'=>$key,'v'=>$offer['v'],'age'=>max(0,time()-filemtime($path))];
     }
     reply(['offers'=>$offers]);
@@ -114,7 +120,7 @@ if($create){
     $g['white']=$hash; $g['red']=null;
 }else{
     if(!is_file($file)||filemtime($file)<=$cutoff)fail('Game not found or expired.',404);
-    $g=json_decode(file_get_contents($file),true);
+    $g=readData($file);
     if(!is_array($g))fail($error,503);
 }
 $me=hash_equals($g['white'],$hash)?1:($g['red']&&hash_equals($g['red'],$hash)?-1:0);
@@ -195,17 +201,7 @@ if($action==='chat'){
     $g['chat']=array_slice($g['chat'],-DAME_CHAT_HISTORY);
     $write=true;
 }
-if($write){
-    $json=json_encode($g,JSON_THROW_ON_ERROR);
-    $tmp=$file.'.tmp';
-    // Chat updates keep the timestamp of the last game action.
-    if(file_put_contents($tmp,$json)!==strlen($json)
-       ||($action==='chat'&&!touch($tmp,filemtime($file)))
-       ||!rename($tmp,$file)){
-        if(is_file($tmp))unlink($tmp);
-        fail($error,503);
-    }
-}
+if($write&&!storeData($file,$g,$action==='chat'?filemtime($file):null))fail($error,503);
 if($write&&$g['red']&&is_file($marker))unlink($marker);
 if($action==='chat'||($action==='state'&&($p['rev']??null)===$g['rev'])){
     $response=['same'=>true];

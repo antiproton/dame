@@ -9,10 +9,11 @@
  * Change: 24.12.2026 | 1.6.10 | Game audio notifications
  * Change: 24.12.2026 | 1.6.11 | Opening announcement
  * Change: 24.12.2026 | 1.6.13 | Read incoming chat messages aloud
+ * Change: 25.12.2026 | 1.6.14 | Offer button and data directory
  */
 
-// Empty = private temp folder. DAME_DATA_DIR overrides the path.
-const DAME_STORAGE = '';
+// Default: protected project data directory. DAME_DATA_DIR overrides the path.
+const DAME_STORAGE = __DIR__.'/data';
 const DAME_IDLE = 3600;          // Game and chat
 const DAME_SWEEP = 30;           // Cleanup interval
 const DAME_ABANDONED = 300;      // Abandoned offers
@@ -55,7 +56,7 @@ const DAME_PUBLIC = [
 ];
 
 function dameDirectory(): string {
-    return getenv('DAME_DATA_DIR') ?: (DAME_STORAGE ?: sys_get_temp_dir().'/dame-'.substr(hash('sha256',realpath(__DIR__.'/online')),0,20));
+    return getenv('DAME_DATA_DIR') ?: (DAME_STORAGE ?: __DIR__.'/data');
 }
 function dameSettings(): string {
     return json_encode(DAME_PUBLIC,JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_THROW_ON_ERROR);

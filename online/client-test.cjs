@@ -2,7 +2,7 @@
 const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict')
 const script=fs.readFileSync(__dirname+'/game.js','utf8')
 function client(page,base,hash='',store=new Map()){
- const item=()=>({style:{setProperty(){}},children:[],selectedOptions:[{text:'Dame'}],focus(){},setRangeText(icon,start,end){this.value=this.value.slice(0,start)+icon+this.value.slice(end)},setAttribute(){},showModal(){this.open=true},close(){this.open=false},append(...x){this.children.push(...x)},replaceChildren(){this.children=[]}})
+ const item=()=>({style:{setProperty(){}},children:[],selectedOptions:[{text:'Dame'}],focus(){},setRangeText(icon,start,end){this.value=this.value.slice(0,start)+icon+this.value.slice(end)},setAttribute(k,v){this[k]=v},removeAttribute(k){delete this[k]},showModal(){this.open=true},close(){this.open=false},append(...x){this.children.push(...x)},replaceChildren(){this.children=[]}})
  const els={},location={hash,search:'',href:base+'online.php'+hash,hostname:'localhost',replace(url){this.href=url}}
  for(const [,id] of page.matchAll(/ id="(\w+)"/g))els[id]=item()
  if(els.variant)els.variant.value='de'
@@ -38,9 +38,11 @@ module.exports=async(page,base)=>{
  host.els.makeOffer.onclick()
  assert(host.els.offerForm.open)
  await host.els.publish.onclick()
- assert.equal(host.els.makeOffer.textContent,'Withdraw offer')
+ assert.equal(host.els.makeOffer.textContent,'Cancel game offer')
+ assert(!host.els.makeOffer['aria-haspopup'])
  await host.els.makeOffer.onclick()
  assert(!host.store.has('dame.online.offer'))
+ assert.equal(host.els.makeOffer['aria-haspopup'],'dialog')
  host.els.makeOffer.onclick()
  await host.els.publish.onclick()
  await guest.refresh()

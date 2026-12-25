@@ -20,6 +20,7 @@
  * Change: 24.12.2026 | 1.6.9 | Home page game offers
  * Change: 24.12.2026 | 1.6.11 | Opening announcement
  * Change: 24.12.2026 | 1.6.12 | Sound button shows the next action
+ * Change: 25.12.2026 | 1.6.14 | Offer button and data directory
  */
 require_once __DIR__ . '/version.php';
 require_once __DIR__.'/config.php';

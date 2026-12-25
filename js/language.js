@@ -240,7 +240,7 @@ const german={
   "White starts at the bottom and moves first. Men move one square diagonally forward and capture": "Weiß beginnt unten. Einfache Steine ziehen ein Feld diagonal vorwärts und schlagen",
   "White starts at the bottom and moves first. Men move one square diagonally forward and capture by jumping forward.": "Weiß beginnt unten. Ein einfacher Stein zieht ein Feld schräg vorwärts und schlägt vorwärts durch Überspringen.",
   "Wins": "Siege",
-  "Withdraw offer": "Angebot zurückziehen",
+  "Cancel game offer": "Spielangebot abbrechen",
   "Without a time limit, the same seed and settings reproduce the same moves.": "Gleicher Seed und gleiche Einstellungen ergeben dieselben Spielzüge ohne Zeitlimit.",
   "Worker unavailable": "Worker nicht verfügbar",
   "Wrong side to move": "Falsche Zugfarbe",

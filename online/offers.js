@@ -19,7 +19,9 @@ async function call(action,id,token,v){
 }
 function controls(){
  const own=localStorage.getItem(hostKey)
- make.textContent=own?'Withdraw offer':'Create online game offer'
+ make.textContent=own?'Cancel game offer':'Create online game offer'
+ if(own)make.removeAttribute('aria-haspopup')
+ else make.setAttribute('aria-haspopup','dialog')
  make.disabled=busy
  get('publish').disabled=busy
  const last=localStorage.getItem(recent)

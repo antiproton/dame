@@ -225,7 +225,7 @@ async function request(action,move){
  let delay=settings.gameMs,poll=true
  try{
   const res=await fetch('online/api.php',{method:'POST',headers:{'Content-Type':'application/json','X-Dame':'1'},signal:ctrl.signal,
-   body:JSON.stringify({action,id,token,rev:game?.rev,round:game?.round??0,chatRev,move})})
+   body:JSON.stringify({action,id,token,rev:game?.rev,round:game?.round??0,chatRev,move,callRev:window.calls?.revision})})
   const data=await res.json()
   if(data.cancelled||(action==='leave'&&res.ok)){
    poll=false
@@ -246,6 +246,7 @@ async function request(action,move){
     if(localStorage.getItem(recent)===id)localStorage.removeItem(recent)
     el('match').hidden=true
     el('messages').replaceChildren()
+    window.calls?.reset()
     game=null
     poll=false
     el('connection').textContent=data.error
@@ -270,6 +271,7 @@ async function request(action,move){
    }
    render(data)
   }
+  window.calls?.update(data)
   showChat(data,firstLoad)
   poll=!game.left
  }catch{

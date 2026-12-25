@@ -30,5 +30,6 @@
  * Change: 25.12.2026 | 1.6.18 | Collapse move history by default
  * Change: 25.12.2026 | 1.6.19 | Show personal turn status above the board
  * Change: 25.12.2026 | 1.6.20 | Show turn and capture instructions only above the board
+ * Change: 25.12.2026 | 1.6.21 | Optional peer-to-peer calls
  */
-const DAME_VERSION = '1.6.20';
+const DAME_VERSION = '1.6.21';

@@ -10,6 +10,7 @@
  * Change: 24.12.2026 | 1.6.11 | Opening announcement
  * Change: 24.12.2026 | 1.6.13 | Read incoming chat messages aloud
  * Change: 25.12.2026 | 1.6.14 | Offer button and data directory
+ * Change: 25.12.2026 | 1.6.21 | Optional peer-to-peer calls
  */
 
 // Default: protected project data directory. DAME_DATA_DIR overrides the path.
@@ -26,6 +27,9 @@ const DAME_CHAT_COOLDOWN = 1;    // Per-player delay
 // Public values only
 const DAME_PUBLIC = [
     'language' => 'de',          // Default interface: de or en
+    'calls' => true,            // Experimental, online games only
+    'callTimeout' => 60,        // Seconds per setup step
+    'iceServers' => [],         // Public browser configuration, no permanent secrets
     'chatLength' => 240,
     'smileys' => ['🙂','😄','😂','😉','😍','😮','😅','😢','👍','👏','🤝','🏆'],
     'gameMs' => 1000,

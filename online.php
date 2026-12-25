@@ -23,6 +23,7 @@
  * Change: 25.12.2026 | 1.6.18 | Collapse move history by default
  * Change: 25.12.2026 | 1.6.19 | Show personal turn status above the board
  * Change: 25.12.2026 | 1.6.20 | Show turn and capture instructions only above the board
+ * Change: 25.12.2026 | 1.6.21 | Optional peer-to-peer calls
  */
 require_once __DIR__.'/version.php';
 require_once __DIR__.'/config.php';
@@ -51,6 +52,14 @@ input{width:100%;padding:10px;background:#1b1116;color:inherit;border:1px solid 
 #smileys button{padding:3px 4px;font-size:20px;line-height:1.3;border:0;background:transparent}
 #smileys button:hover,#smileys button:focus-visible{background:#ffffff20}
 #chatError:empty{display:none}
+#calls .row{margin-top:10px;flex-wrap:wrap}
+#calls button{flex:1;padding:10px;min-width:100px}
+#calls small{display:block;line-height:1.45;margin-top:8px;color:#ffd595}
+#calls [hidden]{display:none}
+#screens{position:relative;margin-top:12px}
+#screens video{width:100%;display:block;border-radius:10px;background:#1f1316}
+#screens #selfVideo{position:absolute;width:28%;bottom:6px;right:6px;border:1px solid #ffd595;transform:scaleX(-1)}
+#hangup{color:#ffb6ab}
 </style>
 <svg style="display:none"><symbol id="c" viewBox="0 0 24 24"><path d="M4 17 2 6l6 5 4-8 4 8 6-5-2 11Z M5 21h14"/></symbol></svg>
 <header><h1><svg><use href="#c"/></svg>Dame · Online</h1><button id="onlineSound" aria-pressed="true">Sound off</button><a href="index.php">← Local game</a><span data-language></span></header>
@@ -66,6 +75,13 @@ input{width:100%;padding:10px;background:#1b1116;color:inherit;border:1px solid 
 <h2 id="discipline"></h2><p hidden id="status" role="status"></p>
 <button id="resign" hidden>Resign</button>
 <button id="summary" hidden>Game summary</button>
+</article><article id="calls" hidden>
+<h2>Calls · Test</h2>
+<small id="callNote" role="status"></small>
+<div id="screens" hidden><video id="peerVideo" autoplay playsinline></video><video id="selfVideo" autoplay muted playsinline></video></div>
+<div class="row"><button id="voiceCall">Voice chat</button><button id="videoCall">Video chat</button>
+<button id="acceptCall" class="gold" hidden>Accept</button><button id="declineCall" hidden>Decline</button>
+<button id="playCall" hidden>Play audio</button><button id="muteCall" hidden>Mute</button><button id="hangup" hidden>Hang up</button></div>
 </article><article id="chatBox" hidden><div class="row"><h2>Game chat</h2><button type="button" id="readChat">Read aloud</button></div>
 <small id="speechNotice" role="status"></small>
 <div id="messages" role="log" aria-label="Messages"></div>
@@ -90,4 +106,5 @@ input{width:100%;padding:10px;background:#1b1116;color:inherit;border:1px solid 
 <script type="text/javascript" src="js/announcement.js?v=<?= DAME_VERSION ?>"></script>
 <script src="js/move-sounds.js?v=<?= DAME_VERSION ?>"></script>
 <script src="online/presence.js?v=<?= DAME_VERSION ?>"></script>
+<script src="online/calls.js?v=<?= DAME_VERSION ?>"></script>
 <script src="online/game.js?v=<?= DAME_VERSION ?>"></script><script defer src="js/language.js?v=<?= DAME_VERSION ?>"></script></html>

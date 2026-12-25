@@ -12,7 +12,7 @@ function reply($data,$status=200){
 }
 function fail($msg,$status=400){reply(['error'=>$msg],$status);}
 if($_SERVER['REQUEST_METHOD']!=='POST'||($_SERVER['HTTP_X_DAME']??'')!=='1')fail('POST required.',405);
-$p=json_decode(file_get_contents('php://input',false,null,0,max(2049,1024+12*DAME_PUBLIC['chatLength'])),true);
+$p=json_decode(file_get_contents('php://input',false,null,0,max(65536,1024+12*DAME_PUBLIC['chatLength'])),true);
 $action=$p['action']??'';
 $token=$p['token']??'';
 if(!is_string($token)||!preg_match('/^[a-f0-9]{64}$/D',$token))fail('Missing player key.');
@@ -201,10 +201,54 @@ if($action==='chat'){
     $g['chat']=array_slice($g['chat'],-DAME_CHAT_HISTORY);
     $write=true;
 }
+// 25.12.2026 · Call signaling uses the same seat checks and lock as game moves.
+if($action==='call'){
+    if(!DAME_PUBLIC['calls']||!$g['red']||$g['end']||($p['round']??null)!==($g['round']??0))
+        fail('Call unavailable.',409);
+    $op=$p['op']??'';
+    $c=$g['call']??null;
+    $stage=$c['stage']??'';
+    $owner=($c['from']??0)===$me;
+    if($op==='invite'){
+        $mode=$p['mode']??'';
+        if(!in_array($mode,['video','voice'],true))fail('Invalid mode.');
+        if($c&&($p['key']??'')!==$c['key']&&$c['until']>time())fail('Busy.',409);
+        $c=['key'=>bin2hex(random_bytes(16)),'from'=>$me,'mode'=>$mode];
+    }elseif(!$c||($p['key']??null)!==$c['key']){
+        fail('Call expired.',409);
+    }elseif($op==='stop'){
+        $c=null;
+    }elseif($c['until']<=time()||!match($op){
+        'accept'=>!$owner&&$stage==='invite',
+        'offer'=>$owner&&$stage==='accept',
+        'answer'=>!$owner&&$stage==='offer',
+        'live'=>$owner&&$stage==='answer',
+        default=>false
+    })fail('Invalid call state.',409);
+    if($c){
+        unset($c['sdp']);
+        if($op==='offer'||$op==='answer'){
+            $sdp=$p['sdp']??null;
+            if(!is_string($sdp)||strlen($sdp)>48000||!str_starts_with($sdp,'v=0'))fail('Invalid description.');
+            $c['sdp']=$sdp;
+        }
+        $c['stage']=$op;
+        $c['until']=time()+($op==='live'?DAME_IDLE:DAME_PUBLIC['callTimeout']);
+    }
+    $g['call']=$c;
+    $g['callRev']=($g['callRev']??0)+1;
+    if(!storeData($file,$g,filemtime($file)))fail($error,503);
+    reply(['call'=>$c,'callRev'=>$g['callRev']]);
+}
+if($g['end'])unset($g['call'],$g['callRev']);
 if($write&&!storeData($file,$g,$action==='chat'?filemtime($file):null))fail($error,503);
 if($write&&$g['red']&&is_file($marker))unlink($marker);
 if($action==='chat'||($action==='state'&&($p['rev']??null)===$g['rev'])){
     $response=['same'=>true];
+    if(($p['callRev']??0)!==($g['callRev']??0)){
+        $response['call']=$g['call']??null;
+        $response['callRev']=$g['callRev']??0;
+    }
     if(($p['chatRev']??0)!==($g['chatRev']??0)){
         $response['chat']=$g['chat']??[];
         $response['chatRev']=$g['chatRev']??0;

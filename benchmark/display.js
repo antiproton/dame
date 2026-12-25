@@ -147,7 +147,7 @@ $('export').onclick=()=>{
 window.addEventListener('pagehide',()=>{if(worker)halt('Paused',true)})
 try{
  const old=JSON.parse(localStorage.getItem(storageKey))
- if(['1.4.4','1.4.5','1.5.0','1.6.0','1.6.1','1.6.2','1.6.3','1.6.4','1.6.5','1.6.6','1.6.7','1.6.8','1.6.9','1.6.10','1.6.11','1.6.12','1.6.13','1.6.14','1.6.15','1.6.16','1.6.17','1.6.18','1.6.19',release].includes(old?.version)&&old.cfg.bots.length===2&&old.n===old.outcomes.length&&old.n<=old.cfg.games){
+ if(['1.4.4','1.4.5','1.5.0','1.6.0','1.6.1','1.6.2','1.6.3','1.6.4','1.6.5','1.6.6','1.6.7','1.6.8','1.6.9','1.6.10','1.6.11','1.6.12','1.6.13','1.6.14','1.6.15','1.6.16','1.6.17','1.6.18','1.6.19','1.6.20',release].includes(old?.version)&&old.cfg.bots.length===2&&old.n===old.outcomes.length&&old.n<=old.cfg.games){
   const c=old.cfg,b=c.bots.find(x=>x.id==='B')
   $('discipline').value=c.variant
   $('first').value=c.bots[0].id

@@ -24,6 +24,7 @@
  * Change: 25.12.2026 | 1.6.15 | Shared move sounds
  * Change: 25.12.2026 | 1.6.16 | Collapsible history and turn indicator
  * Change: 25.12.2026 | 1.6.17 | Turn indicator in player rows
+ * Change: 25.12.2026 | 1.6.18 | Collapse move history by default
  */
 require_once __DIR__ . '/version.php';
 require_once __DIR__.'/config.php';
@@ -52,7 +53,7 @@ header('Content-Type: text/html; charset=UTF-8');
 <button class="gold" onclick="resetGame()"><svg viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></svg>New game</button>
 <div class="row"><button id="undo" onclick="back()"><svg viewBox="0 0 24 24"><path d="m8 4-6 6 6 6M2 10h13a6 6 0 0 1 6 6v3"/></svg>Undo</button><button id="pause" onclick="paused=!paused;draw()"></button></div><div id="hint" role="status"></div><button hidden id="showResult">Game summary</button></article>
 <article>
-<details class="moves" open ontoggle="if(this.open) this.lastElementChild.scrollTop=this.lastElementChild.scrollHeight">
+<details class="moves" ontoggle="if(this.open) this.lastElementChild.scrollTop=this.lastElementChild.scrollHeight">
 <summary><span>Move history</span><span id="count"></span></summary>
 <div id="log"></div>
 </details>

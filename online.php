@@ -20,6 +20,7 @@
  * Change: 25.12.2026 | 1.6.15 | Shared move sounds
  * Change: 25.12.2026 | 1.6.16 | Collapsible history and turn indicator
  * Change: 25.12.2026 | 1.6.17 | Turn indicator in player rows
+ * Change: 25.12.2026 | 1.6.18 | Collapse move history by default
  */
 require_once __DIR__.'/version.php';
 require_once __DIR__.'/config.php';
@@ -70,7 +71,7 @@ input{width:100%;padding:10px;background:#1b1116;color:inherit;border:1px solid 
 <small id="chatError" role="alert"></small>
 <div id="smileys" role="group" aria-label="Smileys"></div></article>
 <article>
-<details class="moves" open ontoggle="if(this.open) this.lastElementChild.scrollTop=this.lastElementChild.scrollHeight">
+<details class="moves" ontoggle="if(this.open) this.lastElementChild.scrollTop=this.lastElementChild.scrollHeight">
 <summary><span>Move history</span></summary>
 <div id="history"></div>
 </details>

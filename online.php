@@ -18,6 +18,7 @@
  * Change: 24.12.2026 | 1.6.12 | Sound button shows the next action
  * Change: 24.12.2026 | 1.6.13 | Read incoming chat messages aloud
  * Change: 25.12.2026 | 1.6.15 | Shared move sounds
+ * Change: 25.12.2026 | 1.6.16 | Collapsible history and turn indicator
  */
 require_once __DIR__.'/version.php';
 require_once __DIR__.'/config.php';
@@ -67,7 +68,13 @@ input{width:100%;padding:10px;background:#1b1116;color:inherit;border:1px solid 
 <form id="chatForm"><input id="message" aria-label="Message" placeholder="Message …"  autocomplete="off" required><button id="send">Send</button></form>
 <small id="chatError" role="alert"></small>
 <div id="smileys" role="group" aria-label="Smileys"></div></article>
-<article><h2>Move history</h2><div id="history"></div></article></aside></main>
+<article>
+<div id="historyTurn"></div>
+<details class="moves" open ontoggle="if(this.open) this.lastElementChild.scrollTop=this.lastElementChild.scrollHeight">
+<summary><span>Move history</span></summary>
+<div id="history"></div>
+</details>
+</article></aside></main>
 <dialog id="confirmResign" aria-labelledby="question">
 <h2 id="question">Resign this game?</h2>
 <p id="consequence"></p>

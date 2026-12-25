@@ -25,5 +25,6 @@
  * Change: 24.12.2026 | 1.6.13 | Read incoming chat messages aloud
  * Change: 25.12.2026 | 1.6.14 | Offer button and data directory
  * Change: 25.12.2026 | 1.6.15 | Shared move sounds
+ * Change: 25.12.2026 | 1.6.16 | Collapsible history and turn indicator
  */
-const DAME_VERSION = '1.6.15';
+const DAME_VERSION = '1.6.16';

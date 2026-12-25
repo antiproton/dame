@@ -148,6 +148,7 @@ function draw(){
  if(p)el.innerHTML='<i class="'+(p>0?'white':'')+'">'+(Math.abs(p)==2?'<svg><use href="#c"/></svg>':'')+'</i>'
  board.append(el)
  })
+ document.getElementById('historyTurn').textContent=end||(g.s>0?'White':'Red')+' to move.'
  count.textContent=notes.length+(notes.length===1?' Move':' Moves')
  log.innerHTML=notes.length?'':'<p>No moves yet</p>'
  for(let i=0;i<notes.length;i+=2)log.innerHTML+='<div><span>'+(1+i/2)+'.</span><b>'+notes[i]+'</b><span>'+(notes[i+1]||'')+'</span></div>'

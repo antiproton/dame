@@ -22,6 +22,7 @@
  * Change: 25.12.2026 | 1.6.17 | Turn indicator in player rows
  * Change: 25.12.2026 | 1.6.18 | Collapse move history by default
  * Change: 25.12.2026 | 1.6.19 | Show personal turn status above the board
+ * Change: 25.12.2026 | 1.6.20 | Show turn and capture instructions only above the board
  */
 require_once __DIR__.'/version.php';
 require_once __DIR__.'/config.php';
@@ -62,7 +63,7 @@ input{width:100%;padding:10px;background:#1b1116;color:inherit;border:1px solid 
 <div id="board"></div>
 <div class="player"><i id="mine"></i><span id="you"></span><small id="home"></small></div>
 </section><aside><article>
-<h2 id="discipline"></h2><p id="status" role="status"></p>
+<h2 id="discipline"></h2><p hidden id="status" role="status"></p>
 <button id="resign" hidden>Resign</button>
 <button id="summary" hidden>Game summary</button>
 </article><article id="chatBox" hidden><div class="row"><h2>Game chat</h2><button type="button" id="readChat">Read aloud</button></div>

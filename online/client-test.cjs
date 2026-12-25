@@ -118,6 +118,7 @@ module.exports=async(page,base)=>{
  assert.equal(r.evalJS('game.s'),-1)
  assert.equal(w.els.awayTurn.textContent,'Red to move.')
  assert.equal(r.els.awayTurn.textContent,'Your turn.')
+ for(const c of [w,r])assert.equal(c.els.status.hidden,true)
  await r.evalJS("request('state')")
  for(const c of [w,r])assert.deepEqual(c.sounds.filter(Number.isFinite),[260])
  w.els.onlineSound.onclick()

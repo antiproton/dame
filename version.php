@@ -29,5 +29,6 @@
  * Change: 25.12.2026 | 1.6.17 | Turn indicator in player rows
  * Change: 25.12.2026 | 1.6.18 | Collapse move history by default
  * Change: 25.12.2026 | 1.6.19 | Show personal turn status above the board
+ * Change: 25.12.2026 | 1.6.20 | Show turn and capture instructions only above the board
  */
-const DAME_VERSION = '1.6.19';
+const DAME_VERSION = '1.6.20';

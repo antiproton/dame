@@ -32,7 +32,15 @@ async function test(){
   const [a,b]=pages
   const idle=()=>Promise.all(pages.map(p=>p.waitForFunction(()=>tracks.every(t=>t.readyState==='ended'))))
   await a.waitForSelector('#callMode')
-  assert.equal(await a.inputValue('#callMode'),'voice')
+  for(const p of pages){
+   assert.equal(await p.inputValue('#callMode'),'')
+   for(const selector of ['#chatBox','#startCall','#callNote','#screens'])assert.equal(await p.isVisible(selector),false)
+  }
+  await a.selectOption('#callMode','text')
+  assert(await a.isVisible('#chatBox'))
+  assert(!await a.isVisible('#startCall'))
+  await a.selectOption('#callMode','')
+  assert(!await a.isVisible('#chatBox'))
   await a.selectOption('#callMode','video')
   assert.equal(await b.isVisible('#acceptCall'),false)
   await a.click('#startCall')

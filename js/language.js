@@ -2,6 +2,8 @@
 (()=>{
 'use strict'
 const german={
+  "Choose chat": "Chat auswählen",
+  "Text chat": "Textchat",
   "Call mode": "Anrufart",
   "Call now": "Anrufen",
   "Switch mode": "Wechseln",

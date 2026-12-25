@@ -79,7 +79,6 @@ for(const icon of settings.smileys){
 }
 function showChat(data,silent=false){
  if(!game?.ready)return
- el('chatBox').hidden=false
  el('chatForm').hidden=el('smileys').hidden=!!game.end
  if(!data.chat||data.chatRev<=chatRev)return
  const added=Math.min(data.chat.length,data.chatRev-chatRev)

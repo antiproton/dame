@@ -16,12 +16,23 @@ window.calls=(()=>{
  }
  const mode=$('callMode'),start=$('startCall')
  function choice(){
-  $('callChoice').hidden=!supported||!!current&&current.stage!=='live'
+  const media=mode.value==='voice'||mode.value==='video'
+  $('chatBox').hidden=mode.value!=='text'
+  note.hidden=!media
+  $('callChoice').hidden=!!current&&current.stage!=='live'
+  for(const option of mode.options){
+   if(['voice','video'].includes(option.value))option.hidden=!settings.calls
+   else option.disabled=!!current
+  }
   mode.disabled=start.disabled=pending
-  start.hidden=current?.mode===mode.value
+  start.hidden=!media||!supported||current?.mode===mode.value
   start.textContent=current?'Switch mode':'Call now'
  }
- mode.onchange=choice
+ mode.onchange=()=>{
+  if(!current)note.textContent=supported?'Direct connection. Your peer may see your IP address.':'Use HTTPS or localhost with WebRTC.'
+  choice()
+  if(mode.value==='text')$('messages').scrollTop=$('messages').scrollHeight
+ }
  function show(message){
   const incoming=current?.stage==='invite'&&!current.owner
   const live=current?.stage==='live'
@@ -36,6 +47,8 @@ window.calls=(()=>{
   release()
   revision=0
   round=-1
+  mode.value=''
+  $('chatBox').hidden=true
   $('calls').hidden=true
  }
  async function send(op,c,extra={}){
@@ -131,14 +144,14 @@ window.calls=(()=>{
   }
  }
  function update(data){
-  if(!settings.calls||!game?.ready||game.end){reset();return}
+  if(!game?.ready||game.end){reset();return}
   if(round!==(game.round??0)){
    reset()
    round=game.round??0
    $('calls').hidden=false
    show(supported?'Direct connection. Your peer may see your IP address.':'Use HTTPS or localhost with WebRTC.')
   }
-  if(!supported||!(data.callRev>revision))return
+  if(!settings.calls||!supported||!(data.callRev>revision))return
   if(pending&&data.call?.from===game.me&&!current)return
   revision=data.callRev
   const call=data.call

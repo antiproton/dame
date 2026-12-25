@@ -32,5 +32,6 @@
  * Change: 25.12.2026 | 1.6.20 | Show turn and capture instructions only above the board
  * Change: 25.12.2026 | 1.6.21 | Optional peer-to-peer calls
  * Change: 25.12.2026 | 1.6.22 | Single call mode selector
+ * Change: 25.12.2026 | 1.6.23 | Start with chat selection only
  */
-const DAME_VERSION = '1.6.22';
+const DAME_VERSION = '1.6.23';

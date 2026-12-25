@@ -25,6 +25,7 @@
  * Change: 25.12.2026 | 1.6.20 | Show turn and capture instructions only above the board
  * Change: 25.12.2026 | 1.6.21 | Optional peer-to-peer calls
  * Change: 25.12.2026 | 1.6.22 | Single call mode selector
+ * Change: 25.12.2026 | 1.6.23 | Start with chat selection only
  */
 require_once __DIR__.'/version.php';
 require_once __DIR__.'/config.php';
@@ -57,6 +58,8 @@ input{width:100%;padding:10px;background:#1b1116;color:inherit;border:1px solid 
 #callMode{flex:1;min-width:120px;padding:10px}
 #calls button{flex:1;padding:10px;min-width:100px}
 #calls small{display:block;line-height:1.45;margin-top:8px;color:#ffd595}
+#calls #callChoice{margin-top:0}
+#calls .row:not(:has(button:not([hidden]))){margin-top:0}
 #calls [hidden]{display:none}
 #screens{position:relative;margin-top:12px}
 #screens video{width:100%;display:block;border-radius:10px;background:#1f1316}
@@ -78,12 +81,11 @@ input{width:100%;padding:10px;background:#1b1116;color:inherit;border:1px solid 
 <button id="resign" hidden>Resign</button>
 <button id="summary" hidden>Game summary</button>
 </article><article id="calls" hidden>
-<h2>Calls · Test</h2>
-<small id="callNote" role="status"></small>
+<small hidden id="callNote" role="status"></small>
 <div id="screens" hidden><video id="peerVideo" autoplay playsinline></video><video id="selfVideo" autoplay muted playsinline></video></div>
 <div class="row" id="callChoice">
-<select id="callMode" aria-label="Call mode"><option value="voice">Voice chat</option><option value="video">Video chat</option></select>
-<button id="startCall">Call now</button></div>
+<select id="callMode" aria-label="Choose chat"><option value="">Choose chat</option><option value="text">Text chat</option><option value="voice">Voice chat</option><option value="video">Video chat</option></select>
+<button id="startCall" hidden>Call now</button></div>
 <div class="row">
 <button id="acceptCall" class="gold" hidden>Accept</button><button id="declineCall" hidden>Decline</button>
 <button id="playCall" hidden>Play audio</button><button id="muteCall" hidden>Mute</button><button id="hangup" hidden>Hang up</button></div>

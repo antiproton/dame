@@ -68,7 +68,8 @@ window.calls=(()=>{
  function end(failed=false){
   const c=current
   release()
-  show(failed?'Call failed. Check permissions and network.':'Call ended.')
+  if(!failed)mode.value=''
+  show(failed?'Call failed. Check permissions and network.':'')
   if(c)send('stop',c).then(data=>{if(c.round===round)update(data)}).catch(()=>{})
  }
  async function command(op,c,extra){
@@ -161,7 +162,15 @@ window.calls=(()=>{
   if(pending&&data.call?.from===game.me&&!current)return
   revision=data.callRev
   const call=data.call
-  if(!call){release();show('Call ended.');return}
+  if(!call){
+   // A delayed stop acknowledgement must not overwrite a new selection.
+   if(current){
+    release()
+    mode.value=''
+    show('')
+   }
+   return
+  }
   if(current?.key!==call.key){
    release()
    current={key:call.key,round,owner:call.from===game.me,mode:call.mode}

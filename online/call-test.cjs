@@ -45,7 +45,8 @@ async function test(){
   assert.equal(await b.isVisible('#acceptCall'),false)
   await a.click('#startCall')
   await b.click('#declineCall')
-  await a.waitForSelector('#startCall')
+  await a.waitForFunction(()=>document.querySelector('#callMode').value==='')
+  assert.equal(await b.inputValue('#callMode'),'')
   for(const p of pages)assert.equal(await p.evaluate(()=>tracks.length),0)
   for(const mode of ['voice','video','voice']){
    await a.selectOption('#callMode',mode)
@@ -75,7 +76,17 @@ async function test(){
   }
   await b.click('#hangup')
   await idle()
-  console.log('Decline, consent, mode switch, mute and hangup OK')
+  for(const p of pages){
+   await p.waitForFunction(()=>document.querySelector('#callMode').value==='')
+   assert(!await p.isVisible('#startCall'))
+   assert(!await p.isVisible('#callNote'))
+   for(const selected of ['text','video','voice','']){
+    await p.selectOption('#callMode',selected)
+    assert.equal(await p.isVisible('#chatBox'),selected==='text')
+    assert.equal(await p.isVisible('#startCall'),['voice','video'].includes(selected))
+   }
+  }
+  console.log('Decline, consent, mode switch, mute, hangup and chat selection OK')
  }finally{await browser.close()}
 }
 test().catch(e=>{console.error(e);process.exitCode=1})

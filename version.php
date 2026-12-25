@@ -34,5 +34,6 @@
  * Change: 25.12.2026 | 1.6.22 | Single call mode selector
  * Change: 25.12.2026 | 1.6.23 | Start with chat selection only
  * Change: 25.12.2026 | 1.6.24 | Full-width camera previews
+ * Change: 25.12.2026 | 1.6.25 | Restore chat selection after hangup
  */
-const DAME_VERSION = '1.6.24';
+const DAME_VERSION = '1.6.25';

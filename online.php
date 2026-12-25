@@ -17,6 +17,7 @@
  * Change: 24.12.2026 | 1.6.11 | Opening announcement
  * Change: 24.12.2026 | 1.6.12 | Sound button shows the next action
  * Change: 24.12.2026 | 1.6.13 | Read incoming chat messages aloud
+ * Change: 25.12.2026 | 1.6.15 | Shared move sounds
  */
 require_once __DIR__.'/version.php';
 require_once __DIR__.'/config.php';
@@ -77,5 +78,6 @@ input{width:100%;padding:10px;background:#1b1116;color:inherit;border:1px solid 
 <div class="row"><button id="closeResult" autofocus>View board</button><button id="leave">End game</button></div></dialog>
 <footer>Dame · Version <?= DAME_VERSION ?> · Online</footer>
 <script type="text/javascript" src="js/announcement.js?v=<?= DAME_VERSION ?>"></script>
+<script src="js/move-sounds.js?v=<?= DAME_VERSION ?>"></script>
 <script src="online/presence.js?v=<?= DAME_VERSION ?>"></script>
 <script src="online/game.js?v=<?= DAME_VERSION ?>"></script><script defer src="js/language.js?v=<?= DAME_VERSION ?>"></script></html>

@@ -24,6 +24,11 @@ function client(page,base,hash='',store=new Map()){
  ctx.window.speechSynthesis={speak(line){sounds.push(line.text);line.onend()},getVoices:()=>[],cancel(){}}
  ctx.window.SpeechSynthesisUtterance=class{constructor(text){this.text=text}}
  evalJS(fs.readFileSync(__dirname+'/../js/announcement.js','utf8'))
+ ctx.AudioContext=class{
+  createOscillator(){return {frequency:{},connect:g=>g,start(){sounds.push(this.frequency.value)},stop(){}}}
+  createGain(){return {connect(){},gain:{setValueAtTime(){},linearRampToValueAtTime(){},exponentialRampToValueAtTime(){}}}}
+ }
+ evalJS(fs.readFileSync(__dirname+'/../js/move-sounds.js','utf8'))
  evalJS(script)
  async function wait(){
   for(let i=0;i<200&&evalJS('busy');i++)await new Promise(r=>setTimeout(r,10))
@@ -111,10 +116,17 @@ module.exports=async(page,base)=>{
  await w.wait()
  await r.evalJS("request('state')")
  assert.equal(r.evalJS('game.s'),-1)
+ await r.evalJS("request('state')")
+ for(const c of [w,r])assert.deepEqual(c.sounds.filter(Number.isFinite),[260])
+ w.els.onlineSound.onclick()
  const [from,to]=r.evalJS('game.legal[0]')
  r.els.board.children[63-from].onclick()
  r.els.board.children[63-to].onclick()
  await r.wait()
+ await w.evalJS("request('state')")
+ assert.deepEqual(w.sounds.filter(Number.isFinite),[260])
+ assert.deepEqual(r.sounds.filter(Number.isFinite),[260,260])
+ w.els.onlineSound.onclick()
  const reload=client(page,base,hash,w.store)
  await reload.wait()
  assert.equal(reload.sounds.length,0)

@@ -24,7 +24,7 @@ function resetGame(idle=false){
  if(!idle&&enabled)window.openingVoice?.announce()
  else window.openingVoice?.stop()
 }
-let audioCtx, enabled=defaults?.sound??true
+let enabled=defaults?.sound??true
 const soundButton=document.getElementById('sound')
 try{const saved=localStorage.getItem('dame.sound');if(saved)enabled=saved==='on'}catch{}
 function soundLabel(){
@@ -32,30 +32,7 @@ function soundLabel(){
  soundButton.setAttribute('aria-pressed',String(enabled))
 }
 soundLabel()
-function unlock(){
- if(!enabled)return
- try{
-  audioCtx??=new AudioContext()
-  if(audioCtx.state==='suspended')audioCtx.resume().catch(()=>{})
- }catch{}
-}
-document.addEventListener('click',unlock,true)
-document.addEventListener('keydown',unlock,true)
-function tone(...notes){
- if(!enabled||!audioCtx)return
- try{
- notes.forEach((hz,i)=>{
-  const t=audioCtx.currentTime+i*.12, osc=audioCtx.createOscillator(), gain=audioCtx.createGain()
-  osc.type='sine'
-  osc.frequency.value=hz
-  gain.gain.setValueAtTime(0,t)
-  gain.gain.linearRampToValueAtTime(.14,t+.006)
-  gain.gain.exponentialRampToValueAtTime(.0001,t+.16)
-  osc.connect(gain).connect(audioCtx.destination)
-  osc.start(t);osc.stop(t+.17)
- })
- }catch{}
-}
+const {unlock,tone,move:playMoveSound}=createMoveSounds(()=>enabled)
 function toggleSound(){
  enabled=!enabled
  if(!enabled)window.openingVoice?.stop()
@@ -69,10 +46,7 @@ function play(m){
  if(g.only<0){historyList.push({g,last});notes.push(nameOf(m[0]))}
  notes[notes.length-1]+=(m[2]<0?'–':'×')+nameOf(m[1])
  g=after(g,m);sel=g.only;last=m;draw()
- if(end)end==='Draw'?tone(440,440):tone(523,659,784,1047)
- else if(Math.abs(before)<Math.abs(g.b[m[1]]))tone(523,784,1047)
- else if(m[2]>=0)tone(340,190)
- else tone(260)
+ playMoveSound(m,before,g.b[m[1]],end)
 }
 function back(){
  if(!historyList.length)return

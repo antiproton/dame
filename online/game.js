@@ -19,6 +19,7 @@ try{
  const saved=localStorage.getItem('dame.sound')
  if(saved)soundOn=saved==='on'
 }catch{}
+const moveSounds=createMoveSounds(()=>soundOn)
 const soundSwitch=el('onlineSound')
 function soundLabel(){
  soundSwitch.textContent=soundOn?'Sound off':'Sound on'
@@ -27,6 +28,7 @@ function soundLabel(){
 soundLabel()
 soundSwitch.onclick=()=>{
  soundOn=!soundOn
+ if(soundOn)moveSounds.unlock()
  if(!soundOn)window.openingVoice?.stop()
  soundLabel()
  try{localStorage.setItem('dame.sound',soundOn?'on':'off')}catch{}
@@ -164,6 +166,11 @@ function render(g){
   chatRev=0
  }
  if(!game||game.ready!==g.ready||game.end!==g.end)window.damePresence?.(g.id,token)
+ // A multiple capture extends the current notation without adding a turn.
+ if(previous && previous.round===g.round && g.last.length===3 &&
+    (previous.notes.length!==g.notes.length || previous.notes.at(-1)!==g.notes.at(-1))){
+  moveSounds.move(g.last,previous.b[g.last[0]],g.b[g.last[1]],g.end)
+ }
  game=g
  selected=g.s===g.me?g.only:-1
  el('match').hidden=false

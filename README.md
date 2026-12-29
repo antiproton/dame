@@ -1,4 +1,6 @@
-# Dame
+# Online Dame
+
+Choose a variant and a mode on the home page. Local games resume separately for each mode and variant.
 
 Play German checkers, English checkers or international draughts against a bot or another player online. Train and benchmark bots in your browser. Switch between German and English with **DE / EN**. Your browser remembers the choice.
 

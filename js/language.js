@@ -2,6 +2,19 @@
 (()=>{
 'use strict'
 const german={
+  "Home": "Startseite",
+  "Choose how to play": "Spielmodus wählen",
+  "Three variants. One board.": "Drei Varianten. Ein Brett.",
+  "Play online, challenge a bot or watch two bots compete.": "Spiele online, fordere einen Bot heraus oder beobachte zwei Bots im Duell.",
+  "Watch two bots play. Set the difficulty and move speed.": "Lass zwei Bots spielen. Bestimme Spielstärke und Zugtempo.",
+  "Play White against the bot at one of three difficulty levels.": "Spiele mit Weiß gegen den Bot in einer von drei Spielstärken.",
+  "Meet another player online with optional text, voice or video chat.": "Spiele online mit Text-, Sprach- oder Videochat nach Wahl.",
+  "Watch game": "Partie ansehen",
+  "Play against bot": "Gegen Bot spielen",
+  "Offer a game": "Spiel anbieten",
+  "Local": "Lokal",
+  "Human vs Human": "Mensch vs Mensch",
+  "Human vs Bot": "Mensch vs Bot",
   "Could not open chat for your opponent.": "Der Chat konnte beim Gegner nicht geöffnet werden.",
   "Choose chat": "Chat auswählen",
   "Text chat": "Textchat",

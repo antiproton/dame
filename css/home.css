@@ -1,0 +1,59 @@
+/* Online Dame · 29.12.2026 */
+.welcome{background:#160f14;color:#fff4e3;--accent:#ffd18a}
+.welcome .symbols{display:none}
+.shell{width:min(1120px,91%);margin:auto}
+.welcome a{text-decoration:none;color:inherit}
+.welcome nav,.brand,.lead,.heading,.actions,.duo{display:flex;align-items:center}
+.welcome nav{gap:28px;min-height:76px;color:#e5cdc3;font:600 14px system-ui}
+.welcome nav .brand{margin-right:auto;gap:12px;color:#fff2db;font:25px Georgia,serif}
+.brand svg{height:34px;width:34px;color:var(--accent)}
+.welcome .ruleLink{background:none;border:0;color:inherit;padding:8px 0}
+.welcome nav a:hover,.welcome .ruleLink:hover{color:var(--accent)}
+.intro{border-block:1px solid #ffc17a25;background:radial-gradient(ellipse at 70% 50%,#71333888,transparent 58%),linear-gradient(112deg,#411e25,#27141b 75%,#35181f);overflow:hidden}
+.lead{position:relative;min-height:clamp(355px,31vw,418px);justify-content:space-between}
+.copy{position:relative;z-index:1;padding:34px 0;width:51%}
+.welcome .presence{margin:0;padding:0;justify-content:flex-start;letter-spacing:.02em}
+.welcome .live .presence span:first-child:before{background:#90e0b0;box-shadow:0 0 10px #90e0b066}
+.welcome h1{display:block;font:normal clamp(62px,7vw,98px)/1.08 Georgia,serif;letter-spacing:-.05em;margin:19px 0 12px}
+.welcome h1 span{font-style:italic;color:var(--accent)}
+.copy p{font-size:clamp(17px,1.4vw,20px);color:#e9d4c9;max-width:430px;line-height:1.55;margin:0 0 28px}
+.actions{flex-wrap:wrap;gap:12px}
+.welcome #makeOffer,.welcome #waitingPlayers,.welcome #resumeOnline{width:auto;margin:0;font:650 15px system-ui;padding:13px 17px;border-radius:10px}
+.welcome #waitingPlayers{border-color:#f8cc994d;background:#1f12174d;color:#fff2df}
+.welcome #waitingPlayers:hover{background:#663239}
+.welcome #waitingPlayers b{color:var(--accent);margin-left:9px}
+.welcome #resumeOnline{margin-top:16px}
+.welcome [hidden]{display:none!important}
+.art{position:absolute;width:54%;height:auto;right:-2%;transform:rotate(-3deg);filter:drop-shadow(0 22px 14px #10060980);pointer-events:none}
+.welcome .choices{display:block;padding:34px 0 42px}
+.heading{justify-content:space-between;gap:15px;margin-bottom:19px}
+.heading h2{font-size:32px}
+.heading select{width:auto;color:#fce5cc;background:#291c22}
+.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.welcome .mode{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto 1fr auto;align-items:center;text-align:left;gap:0;position:relative;padding:24px;border-radius:18px;background:linear-gradient(135deg,#312128,#24191f);border:1px solid #fbd7ae24;color:inherit;font:16px system-ui;transition:.18s}
+.welcome #onlineMode{background:linear-gradient(125deg,#442129,#2e1920);border-color:#edaf715c}
+.welcome .mode:hover,.welcome #onlineMode:hover{border-color:var(--accent);transform:translateY(-3px)}
+.duo svg{border-radius:50%;width:43px;height:43px;padding:8px;background:#ffe5bd;color:#70432c;border:2px solid #42282c}
+.duo svg+svg{background:#982f39;color:#fff1cf;margin-left:-5px}
+.tag{font:600 11px system-ui;letter-spacing:.14em;text-transform:uppercase;color:#cfada9}
+#onlineMode .tag{color:#97d8ad}
+.mode strong,.description,.go{grid-column:1/-1}
+.mode strong{font:normal clamp(23px,2.1vw,30px) Georgia,serif;margin:18px 0 9px}
+.description{align-self:start;font-size:15px;color:#d9c2ba;line-height:1.55}
+.go{margin-top:22px;border-top:1px solid #ffffff17;padding-top:16px;color:var(--accent);font:600 15px system-ui}
+.go:after{content:'→';float:right;font-size:21px;line-height:1}
+.welcome footer{color:#bb9e99;font-size:13px}
+@media(max-width:980px){
+ .welcome nav{gap:16px}.welcome .mode{padding:18px}.modes{gap:12px}.lead .copy{width:53%}
+ .art{right:-4%}.actions{gap:9px}.welcome #makeOffer,.welcome #waitingPlayers{font-size:14px;padding:11px 12px}
+}
+@media(max-width:780px){
+ .welcome nav{flex-wrap:wrap;justify-content:space-between;padding:15px 0;gap:12px;font-size:13px}
+ .welcome nav [data-language]{order:-1}.welcome nav .brand{order:-2;width:calc(100% - 115px);font-size:22px}
+ .lead{flex-direction:column}.lead .copy{width:100%;padding:28px 0 0;text-align:center}
+ .copy p{margin:0 auto 20px;font-size:16px}.welcome h1{font-size:clamp(45px,12vw,70px);margin:14px 0 10px}
+ .welcome .presence,.actions{justify-content:center}.art{position:static;width:min(92%,390px);margin:16px auto}
+ .modes{grid-template-columns:1fr}.heading{flex-wrap:wrap}.heading h2{font-size:26px}
+ .welcome .choices{padding-top:23px}.mode strong{margin-top:12px}.go{margin-top:15px}
+ .welcome #resumeOnline{margin:14px auto 0}
+}

@@ -8,16 +8,18 @@ const selector=document.getElementById('variant')
 if(playingWeights)document.getElementById("modelInfo").hidden=false
 selector.value=variant
 
-selector.onchange=()=>location.search='?v='+selector.value
+const entry=new URLSearchParams(location.search).get('play')
+const openBoard=(bots,v)=>location.search='?play='+(bots?'bots':'human')+'&v='+v
+selector.onchange=()=>openBoard(duel,selector.value)
 document.documentElement.style.setProperty('--side',side)
-if(international||variant==='en'){
- const paragraphs=document.querySelectorAll('#rules p')
- paragraphs[0].textContent='White starts at the bottom and moves first. Men move one square diagonally forward and capture '+(international?'forward and backward.':'forward only.')
- paragraphs[1].textContent='Captures and follow-up jumps are mandatory. '+(international?'Choose a sequence that captures the most pieces. Captured pieces block the board until the turn ends.':'Choose any available capture sequence.')
- paragraphs[2].textContent='A man ending its turn on the far rank becomes a king. Kings '+(international?'move any distance diagonally and can land on any empty square beyond a captured piece up to the next obstacle.':'move one square diagonally in either direction and jump adjacent opponents.')
-}
+updateRuleText(variant)
 let g,historyList,notes,ms,sel,last,duel=false,paused=false,timer,end
-function mode(v){if(v!==duel){duel=v;resetGame()}}
+function mode(v){
+ if(v===duel)return
+ if(entry)return openBoard(v,variant)
+ duel=v
+ resetGame()
+}
 function resetGame(idle=false){
  g={b:Array.from({length:side*side},(_,i)=>(i%side+row(i))%2?(row(i)<side/2-1?-1:row(i)>side/2?1:0):0),s:1,only:-1,q:0}
  historyList=[];notes=[];sel=-1;last=[];paused=idle;draw()
@@ -158,7 +160,8 @@ function draw(){
  if(!end)closeResult()
  if(!end&&!paused&&auto)timer=setTimeout(()=>play((g.s===1?whiteBot:redBot)(g,ms,+level.value)),duel?+speed.value:(defaults?.botDelayMs??720))
 }
-const slot=variant==='de'?'dame.game.v1':'dame.game.v1.'+variant
+const legacySlot=variant==='de'?'dame.game.v1':'dame.game.v1.'+variant
+const slot=entry?legacySlot+'.'+entry:legacySlot
 const slider=document.getElementById('sizeSlider')
 let preferred=0
 function resizeBoard(){
@@ -182,7 +185,8 @@ function saveGame(){
 }
 function restoreGame(){
  try{
-  const v=JSON.parse(localStorage.getItem(slot))
+  const v=JSON.parse(localStorage.getItem(slot)??localStorage.getItem(legacySlot))
+  if(entry&&v?.duel!==(entry==='bots'))return false
   const valid=p=>p&&Array.isArray(p.b)&&p.b.length===side*side&&p.b.every(x=>[-2,-1,0,1,2,3].includes(x))&&
    [1,-1].includes(p.s)&&Number.isInteger(p.only)&&p.only>=-1&&p.only<side*side&&Number.isInteger(p.q)
   if(!v||!valid(v.g)||!Array.isArray(v.last)||!Array.isArray(v.notes)||
@@ -202,6 +206,7 @@ slider.onchange=saveGame
 window.addEventListener('resize',resizeBoard)
 level.onchange=saveGame
 speed.onchange=draw
+duel=entry==='bots'
 const restored=restoreGame()
 resizeBoard()
 if(restored)draw()

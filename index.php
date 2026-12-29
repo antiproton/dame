@@ -25,17 +25,20 @@
  * Change: 25.12.2026 | 1.6.16 | Collapsible history and turn indicator
  * Change: 25.12.2026 | 1.6.17 | Turn indicator in player rows
  * Change: 25.12.2026 | 1.6.18 | Collapse move history by default
+ * Change: 29.12.2026 | 1.7.0 | Online Dame home page
  */
 require_once __DIR__ . '/version.php';
 require_once __DIR__.'/config.php';
 header('Cache-Control: no-cache');
 header('Content-Type: text/html; charset=UTF-8');
+$home=!isset($_GET['play'])&&!isset($_GET['v']);
 ?>
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dame</title><script>window.dameConfig=<?= dameSettings() ?>;</script>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Online Dame</title><script>window.dameConfig=<?= dameSettings() ?>;</script>
 <link rel="stylesheet" href="css/language.css?v=<?= DAME_VERSION ?>">
 <link rel="stylesheet" href="css/dame.css?v=<?= DAME_VERSION ?>">
+<?php if($home): require __DIR__.'/home.php'; else: ?>
 <svg style="display:none"><symbol id="c" viewBox="0 0 24 24"><path d="M4 17 2 6l6 5 4-8 4 8 6-5-2 11Z M5 21h14"/></symbol></svg>
-<header><h1><svg><use href="#c"/></svg>Dame</h1><button id="sound" aria-pressed="true" onclick="toggleSound()">Sound off</button><button onclick="rules.showModal()"><svg viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>Rules</button><div class="sizing"><label for="sizeSlider">Board size <output id="sizeValue" for="sizeSlider"></output></label>
+<header><h1><a style="color:inherit;text-decoration:none;font-size:22px" href="index.php">← Online Dame</a></h1><button id="sound" aria-pressed="true" onclick="toggleSound()">Sound off</button><button onclick="rules.showModal()"><svg viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>Rules</button><div class="sizing"><label for="sizeSlider">Board size <output id="sizeValue" for="sizeSlider"></output></label>
 <input id="sizeSlider" type="range" min="260" max="<?= DAME_PUBLIC['boardMax'] ?>" step="1" value="560"></div><span data-language></span></header>
 <div class="presence" data-presence title="Online counts browser profiles. Active games have both players present.">
 <span>Online <b data-online>–</b></span><span>Active games <b data-active>–</b></span><button id="waitingPlayers" aria-haspopup="dialog">Waiting players <b data-waiting>–</b></button>
@@ -72,6 +75,7 @@ header('Content-Type: text/html; charset=UTF-8');
  <button class="gold" id="restartGame">Next game</button>
  <div class="row"><button id="reviewGame" autofocus>View board</button><button id="finishGame">End game</button></div>
 </dialog>
+<?php endif ?>
 <dialog id="offerForm" aria-labelledby="createTitle">
 <h2 id="createTitle">Create online game offer</h2>
 <p>You play White. The game opens when someone joins.</p>
@@ -88,11 +92,14 @@ header('Content-Type: text/html; charset=UTF-8');
 <dialog id="rules"><h2>Game rules</h2><p>White starts at the bottom and moves first. Men move one square diagonally forward and capture by jumping forward.</p><p>Captures are mandatory. Choose any available capture, then keep jumping with the same piece until no further capture is possible.</p><p>A man reaching the far rank becomes a king and ends its turn. Kings move any distance diagonally and land immediately beyond a captured piece.</p><p>A player with no legal move loses. House rules for all variants: The game is drawn if only two opposing kings remain and neither can capture, if the same position occurs three times with the same side to move, or after 80 turns without a capture or promotion.</p><button class="gold" onclick="rules.close()">Got it</button></dialog>
 <script type="text/javascript" src="js/announcement.js?v=<?= DAME_VERSION ?>"></script>
 <script type="text/javascript" src="online/presence.js?v=<?= DAME_VERSION ?>"></script>
+<script src="js/rule-text.js?v=<?= DAME_VERSION ?>"></script>
+<?php if(!$home): ?>
 <script src="js/move-sounds.js?v=<?= DAME_VERSION ?>"></script>
 <script src="js/rules.js?v=<?= DAME_VERSION ?>"></script>
 <script src="bots/search.js?v=<?= DAME_VERSION ?>"></script>
 <script src="bots/white/bot.js?v=<?= DAME_VERSION ?>"></script>
 <script src="bots/red/bot.js?v=<?= DAME_VERSION ?>"></script>
 <script src="js/game.js?v=<?= DAME_VERSION ?>"></script>
+<?php endif ?>
 <script defer src="online/offers.js?v=<?= DAME_VERSION ?>"></script>
 <script defer src="js/language.js?v=<?= DAME_VERSION ?>"></script></html>

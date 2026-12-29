@@ -26,6 +26,7 @@
  * Change: 25.12.2026 | 1.6.17 | Turn indicator in player rows
  * Change: 25.12.2026 | 1.6.18 | Collapse move history by default
  * Change: 29.12.2026 | 1.7.0 | Online Dame home page
+ * Change: 29.12.2026 | Add Online Dame favicon
  */
 require_once __DIR__ . '/version.php';
 require_once __DIR__.'/config.php';
@@ -33,7 +34,9 @@ header('Cache-Control: no-cache');
 header('Content-Type: text/html; charset=UTF-8');
 $home=!isset($_GET['play'])&&!isset($_GET['v']);
 ?>
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Online Dame</title><script>window.dameConfig=<?= dameSettings() ?>;</script>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Online Dame</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg?v=<?= DAME_VERSION ?>">
+<script>window.dameConfig=<?= dameSettings() ?>;</script>
 <link rel="stylesheet" href="css/language.css?v=<?= DAME_VERSION ?>">
 <link rel="stylesheet" href="css/dame.css?v=<?= DAME_VERSION ?>">
 <?php if($home): require __DIR__.'/home.php'; else: ?>

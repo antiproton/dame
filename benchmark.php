@@ -10,6 +10,7 @@
  * Change: 22.12.2026 | 1.6.5 | Configuration
  * Change: 22.12.2026 | 1.6.6 | English interface and documentation
  * Change: 22.12.2026 | 1.6.7 | German and English interface
+ * Change: 29.12.2026 | Add Online Dame favicon
  */
 require_once __DIR__ . '/version.php';
 require_once __DIR__.'/config.php';
@@ -17,7 +18,9 @@ header('Cache-Control: no-cache');
 header('Content-Type: text/html; charset=UTF-8');
 ?>
 <!doctype html><html lang="en" data-version="<?= DAME_VERSION ?>"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bot benchmark · Dame</title><script>window.dameConfig=<?= dameSettings() ?>;</script><link rel="stylesheet" href="css/language.css?v=<?= DAME_VERSION ?>">
+<title>Bot benchmark · Dame</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg?v=<?= DAME_VERSION ?>">
+<script>window.dameConfig=<?= dameSettings() ?>;</script><link rel="stylesheet" href="css/language.css?v=<?= DAME_VERSION ?>">
 <link rel="stylesheet" href="benchmark/style.css?v=<?= DAME_VERSION ?>">
 <header><a href="index.php">← Back to Dame</a><span>Version <?= DAME_VERSION ?></span><span data-language></span></header>
 <h1>Bot benchmark</h1>

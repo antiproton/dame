@@ -29,6 +29,7 @@
  * Change: 25.12.2026 | 1.6.24 | Full-width camera previews
  * Change: 25.12.2026 | 1.6.25 | Restore chat selection after hangup
  * Change: 25.12.2026 | 1.6.26 | Open text chat for both players
+ * Change: 29.12.2026 | Add Online Dame favicon
  */
 require_once __DIR__.'/version.php';
 require_once __DIR__.'/config.php';
@@ -36,7 +37,9 @@ header('Cache-Control: no-store');
 header('Referrer-Policy: no-referrer');
 ?>
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Online game · Dame</title><script>window.dameConfig=<?= dameSettings() ?>;</script>
+<title>Online game · Dame</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg?v=<?= DAME_VERSION ?>">
+<script>window.dameConfig=<?= dameSettings() ?>;</script>
 <link rel="stylesheet" href="css/language.css?v=<?= DAME_VERSION ?>">
 <link rel="stylesheet" href="css/dame.css?v=<?= DAME_VERSION ?>">
 <style>

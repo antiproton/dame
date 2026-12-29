@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <title>Online Dame</title>
+  <defs>
+    <radialGradient id="stone" cx=".35" cy=".2" r=".8">
+      <stop stop-color="#f56150"/>
+      <stop offset=".65" stop-color="#be2635"/>
+      <stop offset="1" stop-color="#790f22"/>
+    </radialGradient>
+  </defs>
+  <circle cx="16" cy="17" r="15" fill="#530f1c"/>
+  <circle cx="16" cy="15.5" r="14.5" fill="url(#stone)" stroke="#ffba72" stroke-width="1.5"/>
+  <path fill="#ffe59e" d="M5 10 12 14 16 6 20 14 27 10 24 20H8ZM9 22H23V24H9Z"/>
+</svg>

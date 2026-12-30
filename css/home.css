@@ -19,7 +19,6 @@
 .copy p{font-size:clamp(17px,1.4vw,20px);color:#e9d4c9;max-width:430px;line-height:1.55;margin:0 0 28px}
 .actions{flex-wrap:wrap;gap:12px}
 .welcome #makeOffer,.welcome #resumeOnline{width:auto;margin:0;font:650 15px system-ui;padding:13px 17px;border-radius:10px}
-.welcome #waitingPlayers{border:none;padding:5px 0;color:inherit}
 .welcome #waitingPlayers:hover{text-decoration:underline;color:var(--accent)}
 .welcome #waitingPlayers b{color:var(--accent);margin-left:6px}
 .welcome #resumeOnline{margin-top:16px}

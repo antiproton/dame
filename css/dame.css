@@ -42,7 +42,7 @@ section{max-width:var(--boardMax,800px);width:min(100%,var(--size,608px));flex-s
 #lobby .presence{justify-content:flex-start;padding:0;gap:5px 13px}
 @media(max-width:480px){.presence{font-size:12px;gap:5px 9px}}
 /* Home page offers */
-#waitingPlayers{font:inherit;color:#ffd595;background:transparent;padding:4px 8px;white-space:nowrap;gap:0}
+#waitingPlayers{font:inherit;font-weight:700;color:#fff4df;background:#321f25;border:1px solid #deb986;border-radius:9px;padding:8px 12px;white-space:nowrap;gap:0}
 #makeOffer,#resumeOnline{width:100%;margin-top:8px;color:#ffd595}
 #offerNotice:not(:empty){display:block;color:#ffda99;margin:10px 0}
 #openOffers,#offerForm{width:min(440px,94vw);max-height:88vh;overflow:auto}

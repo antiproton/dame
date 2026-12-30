@@ -13,7 +13,7 @@ let busy=false,requestNumber=0,timer,known=new Set(),departing=false
 const notice=text=>{get('offerNotice').textContent=text}
 async function call(action,id,token,v){
  const res=await fetch('online/api.php',{method:'POST',headers:{'X-Dame':'1','Content-Type':'application/json'},
-  signal:AbortSignal.timeout(cfg.timeoutMs),body:JSON.stringify({action,id,token,v,public:true})})
+  signal:AbortSignal.timeout(cfg.timeoutMs),body:JSON.stringify({action,id,token,v,public:true,profile:action==='create'?localStorage.getItem('dame.presence.v1'):undefined})})
  const data=await res.json()
  if(!res.ok)throw Object.assign(Error(data.error),{status:res.status})
  return data
@@ -72,8 +72,9 @@ async function act(action,id){
   if(action==='create'){
    const data=await call(action,null,token,get('offerKind').value)
    localStorage.setItem(seat(data.id),token)
-   localStorage.setItem(hostKey,data.id)
    form.close()
+   if(data.ready)return openGame(data.id)
+   localStorage.setItem(hostKey,data.id)
    notice('Offer published. Waiting for Red …')
    window.damePresence?.(data.id,token)
   }else if(action==='cancel'){

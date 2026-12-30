@@ -99,16 +99,41 @@ if($action==='presence'){
     if(!storeData($path,compact('users','rooms')))fail($error,503);
     reply(['online'=>count($users),'active'=>$active,'waiting'=>count($waiting)]);
 }
-if($action==='list'){
+// 30.12.2026 · Match public offers inside the existing exclusive game lock.
+$matchRequest=$create&&($p['public']??false)===true;
+$profile=$p['profile']??null;
+$profileHash=is_string($profile)&&preg_match('/^[a-f0-9]{64}$/D',$profile)?hash('sha256',$profile):null;
+if($action==='list'||$matchRequest){
     $offers=[];
+    $oldest=null;
     foreach(glob("$dir/*.open") as $entry){
         $key=basename($entry,'.open');
         if(!preg_match('/^[a-f0-9]{32}$/D',$key)||filemtime($entry)<$live)continue;
         $path="$dir/$key$suffix";
         if(!is_file($path)||filemtime($path)<=$cutoff)continue;
         $offer=readData($path);
-        if(!empty($offer['public'])&&!$offer['red'])$offers[]=['id'=>$key,'v'=>$offer['v'],'age'=>max(0,time()-filemtime($path))];
+        if(empty($offer['public'])||$offer['red']||$offer['end'])continue;
+        if(!$matchRequest){
+            $offers[]=['id'=>$key,'v'=>$offer['v'],'age'=>max(0,time()-filemtime($path))];
+            continue;
+        }
+        if($profileHash!==null&&($offer['hostProfile']??null)===$profileHash)
+            fail('Withdraw your offer before joining another game.',409);
+        if($offer['v']!==($p['v']??null)||hash_equals($offer['white'],$hash))continue;
+        $created=$offer['offeredAt']??filemtime($path);
+        if($oldest===null||$created<$oldest){
+            $oldest=$created;
+            $id=$key;
+            $file=$path;
+            $marker=$entry;
+        }
     }
+    if($oldest!==null){
+        $create=false;
+        $action='join';
+    }
+}
+if($action==='list'){
     // Check the saved seat under the game lock without refreshing the idle timer.
     $last=$p['id']??null;
     $resume=false;
@@ -129,6 +154,10 @@ if($create){
     if($count>=DAME_GAME_LIMIT||file_exists($file))fail('No games available right now.',503);
     $g=initialGame($v);
     $g['public']=($p['public']??false)===true;
+    if($matchRequest){
+        $g['hostProfile']=$profileHash;
+        $g['offeredAt']=microtime(true);
+    }
     $g['white']=$hash; $g['red']=null;
 }else{
     if(!is_file($file)||filemtime($file)<=$cutoff)fail('Game not found or expired.',404);
@@ -157,6 +186,7 @@ if(!$me){
     if($g['red'])fail('Both seats are taken. Reopen this game in your original browser.',403);
     if($action==='state')reply(['invite'=>true,'v'=>$g['v']]);
     if($action!=='join')fail('Join the game first.',403);
+    unset($g['hostProfile'],$g['offeredAt']);
     $g['red']=$hash; $me=-1; $g['rev']++; $write=true;
 }
 // A new round needs two distinct seats. Never reset the revision counter.
@@ -277,5 +307,5 @@ if($action==='chat'||($action==='state'&&($p['rev']??null)===$g['rev'])){
     reply($response);
 }
 $g['ready']=!!$g['red'];
-unset($g['white'],$g['red'],$g['seen']);
+unset($g['white'],$g['red'],$g['seen'],$g['hostProfile'],$g['offeredAt']);
 reply($g+['id'=>$id,'me'=>$me]);

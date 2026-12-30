@@ -47,7 +47,7 @@ const german={
   "Withdraw your offer before joining another game.": "Ziehe zuerst dein eigenes Angebot zurück, um einer anderen Partie beizutreten.",
   "Create online game offer": "Online-Spielangebot machen",
   "Open game offers": "Offene Spielangebote",
-  "You play White. The game opens when someone joins.": "Du spielst Weiß. Sobald jemand beitritt, öffnet sich die Partie.",
+  "Matching offers start automatically. The first player plays White, the second Red.": "Bei gleicher Variante startet die Partie automatisch. Wer zuerst anbietet, spielt Weiß, der zweite Spieler Rot.",
   "Publish offer": "Angebot veröffentlichen",
   "Resume online game": "Online-Partie fortsetzen",
   "Back to home": "Zur Startseite",

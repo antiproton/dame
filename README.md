@@ -6,7 +6,7 @@ Play German checkers, English checkers or international draughts against a bot o
 
 [Play online](https://netreal.de/dame/)
 
-**Online play:** Publish a game offer from the home page. Select **Waiting players** to see available games. The host plays White and starts automatically when someone joins. Use separate browser profiles to test locally.
+**Online play:** Publish a game offer from the home page. Select **Waiting players** to see available games. Offers for the same variant match automatically. The first player has White, the second Red. Use separate browser profiles to test locally.
 
 **Experimental calls:** Choose voice or video during an online game. Both players must agree again when switching modes. Use HTTPS or localhost. Direct WebRTC may expose peer IP addresses. No audio or video is stored. The protected game file temporarily holds connection details. Set `calls` or `iceServers` in `config.php`. Some networks require STUN or TURN.
 

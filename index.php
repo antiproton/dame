@@ -28,6 +28,7 @@
  * Change: 29.12.2026 | 1.7.0 | Online Dame home page
  * Change: 29.12.2026 | Add Online Dame favicon
  * Change: 30.12.2026 | 1.7.2 | Live player counts
+ * Change: 30.12.2026 | 1.7.3 | Match public offers by variant
  */
 require_once __DIR__ . '/version.php';
 require_once __DIR__.'/config.php';
@@ -82,7 +83,7 @@ $home=!isset($_GET['play'])&&!isset($_GET['v']);
 <?php endif ?>
 <dialog id="offerForm" aria-labelledby="createTitle">
 <h2 id="createTitle">Create online game offer</h2>
-<p>You play White. The game opens when someone joins.</p>
+<p>Matching offers start automatically. The first player plays White, the second Red.</p>
 <label for="offerKind">Variant</label>
 <select id="offerKind"><option value="de">German checkers · 8×8</option><option value="int">International draughts · 10×10</option><option value="en">English checkers · 8×8</option></select>
 <button class="gold" id="publish">Publish offer</button>

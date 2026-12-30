@@ -39,5 +39,6 @@
  * Change: 29.12.2026 | 1.7.0 | Online Dame home page
  * Change: 30.12.2026 | 1.7.1 | Verify saved online seats before resuming
  * Change: 30.12.2026 | 1.7.2 | Live player counts
+ * Change: 30.12.2026 | 1.7.3 | Match public offers by variant
  */
-const DAME_VERSION = '1.7.2';
+const DAME_VERSION = '1.7.3';

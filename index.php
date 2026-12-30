@@ -27,6 +27,7 @@
  * Change: 25.12.2026 | 1.6.18 | Collapse move history by default
  * Change: 29.12.2026 | 1.7.0 | Online Dame home page
  * Change: 29.12.2026 | Add Online Dame favicon
+ * Change: 30.12.2026 | 1.7.2 | Live player counts
  */
 require_once __DIR__ . '/version.php';
 require_once __DIR__.'/config.php';
@@ -44,7 +45,7 @@ $home=!isset($_GET['play'])&&!isset($_GET['v']);
 <header><h1><a style="color:inherit;text-decoration:none;font-size:22px" href="index.php">← Online Dame</a></h1><button id="sound" aria-pressed="true" onclick="toggleSound()">Sound off</button><button onclick="rules.showModal()"><svg viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>Rules</button><div class="sizing"><label for="sizeSlider">Board size <output id="sizeValue" for="sizeSlider"></output></label>
 <input id="sizeSlider" type="range" min="260" max="<?= DAME_PUBLIC['boardMax'] ?>" step="1" value="560"></div><span data-language></span></header>
 <div class="presence" data-presence title="Online counts browser profiles. Active games have both players present.">
-<span>Online <b data-online>–</b></span><span>Active games <b data-active>–</b></span><button id="waitingPlayers" aria-haspopup="dialog">Waiting players <b data-waiting>–</b></button>
+<span>Players online <b data-online>–</b></span><span>Active games <b data-active>–</b></span><button id="waitingPlayers" aria-haspopup="dialog">Waiting players <b data-waiting>–</b></button>
 </div>
 <main><section><div class="player"><i></i><span id="red"></span><small id="rc"></small><em id="rt"></em></div><div id="board"></div><div class="player"><i class="white"></i><span id="ivory"></span><small id="wc"></small><em id="wt"></em></div></section>
 <aside><article><h2>Game</h2><select aria-label="Variant" id="variant" style="width:100%;margin-bottom:12px"><option value="de">German checkers · 8×8</option><option value="int">International draughts · 10×10</option><option value="en">English checkers · 8×8</option></select><label>Game mode</label><div class="pair"><button id="human" onclick="mode(false)">Human vs. Bot</button><button id="bots" onclick="mode(true)">Bot vs. Bot</button></div>

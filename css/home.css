@@ -12,16 +12,16 @@
 .intro{border-block:1px solid #ffc17a25;background:radial-gradient(ellipse at 70% 50%,#71333888,transparent 58%),linear-gradient(112deg,#411e25,#27141b 75%,#35181f);overflow:hidden}
 .lead{position:relative;min-height:clamp(355px,31vw,418px);justify-content:space-between}
 .copy{position:relative;z-index:1;padding:34px 0;width:51%}
-.welcome .presence{margin:0;padding:0;justify-content:flex-start;letter-spacing:.02em}
+.welcome .presence{margin:18px 0 0;gap:6px clamp(10px,1.4vw,20px);padding:0;justify-content:flex-start;letter-spacing:.02em}
 .welcome .live .presence span:first-child:before{background:#90e0b0;box-shadow:0 0 10px #90e0b066}
 .welcome h1{display:block;font:normal clamp(62px,7vw,98px)/1.08 Georgia,serif;letter-spacing:-.05em;margin:19px 0 12px}
 .welcome h1 span{font-style:italic;color:var(--accent)}
 .copy p{font-size:clamp(17px,1.4vw,20px);color:#e9d4c9;max-width:430px;line-height:1.55;margin:0 0 28px}
 .actions{flex-wrap:wrap;gap:12px}
-.welcome #makeOffer,.welcome #waitingPlayers,.welcome #resumeOnline{width:auto;margin:0;font:650 15px system-ui;padding:13px 17px;border-radius:10px}
-.welcome #waitingPlayers{border-color:#f8cc994d;background:#1f12174d;color:#fff2df}
-.welcome #waitingPlayers:hover{background:#663239}
-.welcome #waitingPlayers b{color:var(--accent);margin-left:9px}
+.welcome #makeOffer,.welcome #resumeOnline{width:auto;margin:0;font:650 15px system-ui;padding:13px 17px;border-radius:10px}
+.welcome #waitingPlayers{border:none;padding:5px 0;color:inherit}
+.welcome #waitingPlayers:hover{text-decoration:underline;color:var(--accent)}
+.welcome #waitingPlayers b{color:var(--accent);margin-left:6px}
 .welcome #resumeOnline{margin-top:16px}
 .welcome [hidden]{display:none!important}
 .art{position:absolute;width:54%;height:auto;right:-2%;transform:rotate(-3deg);filter:drop-shadow(0 22px 14px #10060980);pointer-events:none}
@@ -45,7 +45,7 @@
 .welcome footer{color:#bb9e99;font-size:13px}
 @media(max-width:980px){
  .welcome nav{gap:16px}.welcome .mode{padding:18px}.modes{gap:12px}.lead .copy{width:53%}
- .art{right:-4%}.actions{gap:9px}.welcome #makeOffer,.welcome #waitingPlayers{font-size:14px;padding:11px 12px}
+ .art{right:-4%}.actions{gap:9px}.welcome #makeOffer{font-size:14px;padding:11px 12px}
 }
 @media(max-width:780px){
  .welcome nav{flex-wrap:wrap;justify-content:space-between;padding:15px 0;gap:12px;font-size:13px}

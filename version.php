@@ -38,5 +38,6 @@
  * Change: 25.12.2026 | 1.6.26 | Open text chat for both players
  * Change: 29.12.2026 | 1.7.0 | Online Dame home page
  * Change: 30.12.2026 | 1.7.1 | Verify saved online seats before resuming
+ * Change: 30.12.2026 | 1.7.2 | Live player counts
  */
-const DAME_VERSION = '1.7.1';
+const DAME_VERSION = '1.7.2';

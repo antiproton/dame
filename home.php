@@ -1,4 +1,5 @@
 <?php
+// 30.12.2026 · Group live counts below the game offer.
 /** Online Dame · Created 29.12.2026 · Home page and original board illustration. */
 if(!defined('DAME_VERSION')){header('Location: index.php');exit;}
 ?>
@@ -18,11 +19,14 @@ if(!defined('DAME_VERSION')){header('Location: index.php');exit;}
 <div class="intro">
  <div class="shell lead">
   <div class="copy" data-presence>
-   <div class="presence"><span>Online <b data-online>–</b></span><span>Active games <b data-active>–</b></span></div>
    <h1>Online <span>Dame</span></h1>
    <p>Play online, challenge a bot or watch two bots compete.</p>
    <div class="actions">
     <button id="makeOffer" aria-haspopup="dialog">Create online game offer</button>
+   </div>
+   <div class="presence" title="Online counts browser profiles. Active games have both players present.">
+    <span>Players online <b data-online>–</b></span>
+    <span>Active games <b data-active>–</b></span>
     <button id="waitingPlayers" aria-haspopup="dialog">Waiting players <b data-waiting>–</b></button>
    </div>
    <button id="resumeOnline" hidden>Resume online game</button>

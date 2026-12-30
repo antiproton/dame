@@ -30,6 +30,7 @@
  * Change: 25.12.2026 | 1.6.25 | Restore chat selection after hangup
  * Change: 25.12.2026 | 1.6.26 | Open text chat for both players
  * Change: 29.12.2026 | Add Online Dame favicon
+ * Change: 30.12.2026 | 1.7.2 | Live player counts
  */
 require_once __DIR__.'/version.php';
 require_once __DIR__.'/config.php';
@@ -75,7 +76,7 @@ input{width:100%;padding:10px;background:#1b1116;color:inherit;border:1px solid 
 <svg style="display:none"><symbol id="c" viewBox="0 0 24 24"><path d="M4 17 2 6l6 5 4-8 4 8 6-5-2 11Z M5 21h14"/></symbol></svg>
 <header><h1><svg><use href="#c"/></svg>Dame · Online</h1><button id="onlineSound" aria-pressed="true">Sound off</button><a href="index.php">← Local game</a><span data-language></span></header>
 <div class="presence" data-presence title="Online counts browser profiles. Active games have both players present.">
-<span>Online <b data-online>–</b></span><span>Active games <b data-active>–</b></span><span>Waiting players <b data-waiting>–</b></span>
+<span>Players online <b data-online>–</b></span><span>Active games <b data-active>–</b></span><span>Waiting players <b data-waiting>–</b></span>
 </div>
 <p id="connection" role="alert"></p>
 <main id="match" hidden><section>

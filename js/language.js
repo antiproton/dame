@@ -2,6 +2,7 @@
 (()=>{
 'use strict'
 const german={
+  "Players online": "Spieler online",
   "Home": "Startseite",
   "Choose how to play": "Spielmodus wählen",
   "Three variants. One board.": "Drei Varianten. Ein Brett.",

@@ -109,7 +109,19 @@ if($action==='list'){
         $offer=readData($path);
         if(!empty($offer['public'])&&!$offer['red'])$offers[]=['id'=>$key,'v'=>$offer['v'],'age'=>max(0,time()-filemtime($path))];
     }
-    reply(['offers'=>$offers]);
+    // Check the saved seat under the game lock without refreshing the idle timer.
+    $last=$p['id']??null;
+    $resume=false;
+    if(is_string($last)&&preg_match('/^[a-f0-9]{32}$/D',$last)){
+        $path="$dir/$last$suffix";
+        if(is_file($path)&&filemtime($path)>$cutoff){
+            $saved=readData($path);
+            if(!$saved)fail($error,503);
+            $resume=!empty($saved['red'])&&!$saved['end']&&
+                (hash_equals($saved['white'],$hash)||hash_equals($saved['red'],$hash));
+        }
+    }
+    reply(['offers'=>$offers,'resume'=>$resume]);
 }
 if($create){
     $v=$p['v']??'';

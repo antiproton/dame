@@ -234,6 +234,13 @@ async function request(action,move){
    return
   }
   if(!res.ok){
+   if(!game&&[403,404].includes(res.status)){
+    poll=false
+    if(localStorage.getItem(recent)===id)localStorage.removeItem(recent)
+    if(res.status===404)localStorage.removeItem(secretKey(id))
+    location.replace('index.php')
+    return
+   }
    if(!game){
     poll=false
     el('connection').textContent=data.error

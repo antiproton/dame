@@ -8,6 +8,7 @@ const hostKey='dame.online.offer',recent='dame.online.recent'
 const seat=id=>'dame.online.player.'+id
 const names={de:'German checkers',en:'English checkers',int:'International draughts'}
 const random=()=>Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>b.toString(16).padStart(2,'0')).join('')
+let verified=null
 let busy=false,requestNumber=0,timer,known=new Set(),departing=false
 const notice=text=>{get('offerNotice').textContent=text}
 async function call(action,id,token,v){
@@ -25,7 +26,7 @@ function controls(){
  make.disabled=busy
  get('publish').disabled=busy
  const last=localStorage.getItem(recent)
- get('resumeOnline').hidden=!!own||!last||!localStorage.getItem(seat(last))
+ get('resumeOnline').hidden=!!own||!last||last!==verified||!localStorage.getItem(seat(last))
 }
 function openGame(id){
  departing=true
@@ -97,7 +98,7 @@ async function act(action,id){
   if(!departing)refresh()
  }
 }
-async function refresh(manual=false){
+async function refresh(manual=false,resumeId=null){
  clearTimeout(timer)
  if(busy||departing)return
  const current=++requestNumber
@@ -112,8 +113,21 @@ async function refresh(manual=false){
    if(!manual&&!list.open)return
   }
   {
-   const data=await call('list',null,random())
+   const last=localStorage.getItem(recent)
+   const saved=last&&localStorage.getItem(seat(last))
+   const valid=last&&/^[a-f0-9]{32}$/.test(last)&&saved&&/^[a-f0-9]{64}$/.test(saved)
+   const data=await call('list',valid?last:null,valid?saved:random())
    if(current!==requestNumber||busy||localStorage.getItem(hostKey))return
+   verified=null
+   if(last&&localStorage.getItem(recent)===last&&localStorage.getItem(seat(last))===saved){
+    if(valid&&data.resume===true){
+     verified=last
+     if(resumeId===last)return openGame(last)
+    }else if(data.resume===false){
+     localStorage.removeItem(recent)
+     if(resumeId===last)notice('Game not found or expired.')
+    }
+   }
    const offers=data.offers.filter(o=>!localStorage.getItem(seat(o.id)))
    if(!own&&manual&&cfg.directJoin&&offers.length===1)return act('join',offers[0].id)
    draw(offers)
@@ -150,8 +164,8 @@ try{
  get('cancelForm').onclick=()=>form.close()
  get('closeOffers').onclick=()=>list.close()
  get('waitingPlayers').onclick=()=>refresh(true)
- get('resumeOnline').onclick=()=>openGame(localStorage.getItem(recent))
- window.addEventListener('pageshow',e=>{if(e.persisted){departing=false;refresh()}})
+ get('resumeOnline').onclick=()=>refresh(false,verified)
+ window.addEventListener('pageshow',e=>{if(e.persisted){departing=false;verified=null;controls();refresh()}})
  const pending=localStorage.getItem(hostKey)
  if(pending)window.damePresence?.(pending,localStorage.getItem(seat(pending)))
  controls()
